@@ -150,6 +150,10 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
+### 37. Families-first reskin to direction E (opened 2026-12-02)
+
+Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision, Carry forward). `brand.config.json` can carry the palette, fonts and radius; it cannot carry the split two-photo hero with its paired slideshow and pager, the stacked wordmark and nav pen sublabels, the sticky sage panel beside one unbroken session scroll, the mini-session status tiles, or the section order. Blocked on: the reskin session (reskin skill, then layout work in `src/`), and on Erin's real photos, including one whole session in order and photos chosen as hero pairs.
+
 (PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
 
 ### 36. render-og picks the latin-ext file of a variable font package (opened 2026-11-20)
