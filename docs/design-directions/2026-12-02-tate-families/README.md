@@ -23,12 +23,13 @@ Photos are Unsplash stand-ins (`photos/`, sources in `photos/SOURCES.txt`), chos
 
 Round 2 (same day): the first four mockups read as generic templates, so all four were rebuilt, each around one real reference from the Details library and one art concept, with real photographs and motion. Motion is skipped for automated screenshots and when the visitor asks for reduced motion.
 
-| Direction | Details reference (what was taken)                                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------- |
-| A         | M. Fisher "Discover Work": split serif title at opposite edges with a crosshair, numbered figure grid, rise-in |
-| B         | Goodside: giant wordmark, bordered intro band, drifting photo strip that eases to a stop on hover              |
-| C         | House of Honey: heavy wordmark with an italic accent, corner tags, full-bleed slideshow with a clip wipe       |
-| D         | No site reference: a photographer's own contact sheet, grease-pencil picks and taped proofs                    |
+| Direction | Details reference (what was taken)                                                                                                                                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A         | M. Fisher "Discover Work": split serif title at opposite edges with a crosshair, numbered figure grid, rise-in                                                                                                                                                                        |
+| B         | Goodside: giant wordmark, bordered intro band, drifting photo strip that eases to a stop on hover                                                                                                                                                                                     |
+| C         | House of Honey: heavy wordmark with an italic accent, corner tags, full-bleed slideshow with a clip wipe                                                                                                                                                                              |
+| D         | No site reference: a photographer's own contact sheet, grease-pencil picks and taped proofs                                                                                                                                                                                           |
+| E         | Nathan's picks: Avagyan (paired photos, tall words on the seam, one unbroken gallery), Jovana Rikalo (photos that change on their own with a numbered pager, cream "Meet" band, pen-script sublabels, workshop tiles), Brett Stanley (stacked wordmark, "Book your shoot" in the nav) |
 
 ## Archetype assignment
 
@@ -38,18 +39,19 @@ Round 2 (same day): the first four mockups read as generic templates, so all fou
 | B         | Poster / typographic  | The Wordmark and the Strip |
 | C         | Image-led / cinematic | Bright Rooms               |
 | D         | Index / directory     | The Contact Sheet          |
+| E         | Split-screen          | Side by Side               |
 
 ## Divergence table
 
-| Axis              | A The Gallery                                         | B Wordmark and Strip                                   | C Bright Rooms                                         | D Contact Sheet                                           |
-| ----------------- | ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------- |
-| Layout structure  | Asymmetric numbered figure grid, ruled catalogue rows | Full-width bands stacked between hairline rules        | Full-bleed colour-field bands, staggered three columns | Light-table grid with film strips and an index table      |
-| Nav pattern       | Fixed mix-blend header over everything                | Three-part bar with a centred "T" roundel              | Top bar of links ending in a "Book" arrow              | No nav bar: name and one boxed "Book" button              |
-| Hero structure    | Full-width photo, then a split title across the page  | Type-only: the wordmark fills the screen               | Full-bleed slideshow under a heavy wordmark            | Statement headline with a drawn circle, then film strips  |
-| Type pairing      | Cormorant Garamond + EB Garamond (all serif)          | Gloock + Schibsted Grotesk (display serif + grotesque) | Archivo Expanded 900 + Bodoni Moda italic              | Instrument Sans + IBM Plex Mono + Caveat for pencil notes |
-| Density           | Medium (about 70 words a screen, 7 sections)          | Airy (about 30 words a screen, 6 sections)             | Very airy, image first (about 20 words a screen, 7)    | Dense (about 130 words a screen, 8 sections)              |
-| Imagery treatment | Framed figures with numbers, one print hung on a wall | A drifting strip of uncropped photos, photo pills      | Edge-to-edge photographs wiping across the screen      | Contact-sheet frames, marked picks, taped proofs          |
-| Colour role       | Warm paper ground, one painted sage wall, no accent   | Pure white, black type, the photos are the only colour | Several bright grounds (sky, apricot, butter), tomato  | Grid-paper ground, one grease-pencil red for marks only   |
+| Axis              | A The Gallery                                         | B Wordmark and Strip                                   | C Bright Rooms                                         | D Contact Sheet                                           | E Side by Side                                                   |
+| ----------------- | ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| Layout structure  | Asymmetric numbered figure grid, ruled catalogue rows | Full-width bands stacked between hairline rules        | Full-bleed colour-field bands, staggered three columns | Light-table grid with film strips and an index table      | Split hero, then a sticky panel beside one unbroken photo scroll |
+| Nav pattern       | Fixed mix-blend header over everything                | Three-part bar with a centred "T" roundel              | Top bar of links ending in a "Book" arrow              | No nav bar: name and one boxed "Book" button              | Overlay links with pen-script sublabels, rose "Book" pill        |
+| Hero structure    | Full-width photo, then a split title across the page  | Type-only: the wordmark fills the screen               | Full-bleed slideshow under a heavy wordmark            | Statement headline with a drawn circle, then film strips  | Split: two photos side by side, tall words on the seam           |
+| Type pairing      | Cormorant Garamond + EB Garamond (all serif)          | Gloock + Schibsted Grotesk (display serif + grotesque) | Archivo Expanded 900 + Bodoni Moda italic              | Instrument Sans + IBM Plex Mono + Caveat for pencil notes | Big Shoulders Display + Marcellus + Karla, pen script accents    |
+| Density           | Medium (about 70 words a screen, 7 sections)          | Airy (about 30 words a screen, 6 sections)             | Very airy, image first (about 20 words a screen, 7)    | Dense (about 130 words a screen, 8 sections)              | Light (about 45 words a screen, 7 sections)                      |
+| Imagery treatment | Framed figures with numbers, one print hung on a wall | A drifting strip of uncropped photos, photo pills      | Edge-to-edge photographs wiping across the screen      | Contact-sheet frames, marked picks, taped proofs          | Paired photos changing together, one session in order            |
+| Colour role       | Warm paper ground, one painted sage wall, no accent   | Pure white, black type, the photos are the only colour | Several bright grounds (sky, apricot, butter), tomato  | Grid-paper ground, one grease-pencil red for marks only   | Cream ground, one sage panel, rose for every booking action      |
 
 ## The directions
 
@@ -76,3 +78,11 @@ Round 2 (same day): the first four mockups read as generic templates, so all fou
 - **Bet:** showing the craft (the roll, the picks, the print) makes parents trust the artist and want the wall piece.
 - **Rejects:** no hero photo, no polished cards, no centred text; the page is a working surface.
 - **Costs:** busy; the hand-drawn marks must stay crisp; needs a run of photos from one session to read as a roll.
+
+### E: Side by Side (split-screen)
+
+Added after round 2 from references Nathan sent (Avagyan, Jovana Rikalo, Brett Stanley).
+
+- **Bet:** the photographs do the selling, so the page is mostly pictures that change on their own and one unbroken session to scroll through.
+- **Rejects:** no long copy, no cards with shadows, no white page; the nav follows what parents look for (sessions, minis, wall art, client galleries), not genres.
+- **Costs:** needs about twenty strong photos, including one whole session in order; the hero must be curated as pairs.
