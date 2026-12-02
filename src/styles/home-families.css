@@ -92,6 +92,11 @@
 .ph__slide[data-on] {
   opacity: 1;
 }
+/* Later pairs wait until the page has loaded (PairedHero's script), so they don't share
+   bandwidth with the first pair. */
+.ph__slide[data-ph-later] {
+  display: none;
+}
 html.motion .ph__slide {
   transform: scale(1.06);
   transition:

@@ -58,6 +58,7 @@ const label = cta?.label || 'Book a session';
           data-ph-slide={i}
           data-on={i === 0 ? '' : undefined}
           data-first-viewport-exempt={i === 0 ? undefined : ''}
+          data-ph-later={i === 0 ? undefined : ''}
         >
           <FamilyPhoto
             image={pair[side]}
@@ -130,7 +131,15 @@ const label = cta?.label || 'Book a session';
         pause.textContent = paused ? 'Play' : 'Pause';
       });
     }
+    // The later pairs sit in the viewport behind the first, so `loading="lazy"` alone would
+    // fetch all of them at once and slow the first pair (the page's largest paint). They stay
+    // display:none (data-ph-later) until the page has loaded or someone uses the pager.
+    const release = () =>
+      hero.querySelectorAll('[data-ph-later]').forEach((el) => el.removeAttribute('data-ph-later'));
+    if (document.readyState === 'complete') release();
+    else window.addEventListener('load', release, { once: true });
     const show = (n: number) => {
+      release();
       at = (n + go.length) % go.length;
       halves.forEach((slides, k) => {
         const apply = () => slides.forEach((el, j) => el.toggleAttribute('data-on', j === at));
