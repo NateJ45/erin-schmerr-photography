@@ -41,9 +41,11 @@
   outline-offset: 3px;
 }
 .fam-pill--ghost {
+  /* --primary (not the fixed --color-primary) so the outline follows the palette's dark
+     column in the shared dark suites; it is the same rose on the light-only site. */
   background: transparent;
-  color: var(--color-primary);
-  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
 }
 .fam-pill--ghost:hover {
   background: var(--color-primary);
@@ -107,10 +109,11 @@ html.motion .ph__slide[data-on] {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgb(0 0 0 / 0.3) 0%,
-    rgb(0 0 0 / 0) 24%,
-    rgb(0 0 0 / 0) 52%,
-    rgb(0 0 0 / 0.58) 100%
+    rgb(0 0 0 / 0.62) 0%,
+    rgb(0 0 0 / 0.38) 11%,
+    rgb(0 0 0 / 0) 26%,
+    rgb(0 0 0 / 0) 46%,
+    rgb(0 0 0 / 0.78) 100%
   );
 }
 .ph__words {
@@ -188,12 +191,13 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   color: inherit;
   font: inherit;
   cursor: pointer;
-  opacity: 0.75;
+  /* Dimmed by colour, not opacity, so print and contrast checks read the real colour. */
+  color: rgb(255 255 255 / 0.82);
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
 }
 .ph__pager button:hover,
 .ph__pager button[aria-current='true'] {
-  opacity: 1;
+  color: #fff;
 }
 .ph__pager button[aria-current='true'] {
   border-bottom-color: #fff;
@@ -235,18 +239,28 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .meet__photo {
   position: relative;
   margin: 0;
+  /* Dark under the photo, so the white caption reads while it loads (or if it fails). */
+  background: #2a2420;
   aspect-ratio: 4 / 5;
   overflow: hidden;
 }
+/* The scrim sits on the figure, so the caption's own box is just its words over the dark foot. */
+.meet__photo::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+}
 .meet__photo figcaption {
   position: absolute;
+  z-index: 1;
   inset: auto 0 0 0;
-  padding: 4rem 1.25rem 1.1rem;
+  padding: 0 1.25rem 1.1rem;
   color: #fff;
   font-family: var(--font-display);
   font-size: clamp(1.6rem, 2.6vw, 2.3rem);
   letter-spacing: 0.06em;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
 }
 .meet__text p {
   max-width: 54ch;
@@ -268,8 +282,9 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .work {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  background: var(--color-secondary);
-  color: var(--color-tertiary);
+  /* The panel's own fixed pair (sage, sage ink), so no palette column can split them. */
+  background: #dfe7df;
+  color: #2f4a40;
 }
 .work__panel {
   position: sticky;
@@ -287,7 +302,10 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   font-weight: 400;
   font-size: clamp(2rem, 3.4vw, 3.2rem);
   line-height: 1.05;
-  color: inherit;
+  color: #2f4a40; /* the panel's ink, whatever a heading rule says */
+}
+.work .work__pen {
+  color: #2f4a40;
 }
 .work__pen {
   display: block;
@@ -346,6 +364,16 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .work__stream figure {
   position: relative;
   margin: 0;
+  background: #2a2420; /* the caption reads before the photo arrives */
+}
+/* A scrim under each caption, so white words read on any photograph. */
+.work__stream figure:has(figcaption)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 5rem;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
 }
 .work__row:not(.work__row--pair) figure {
   aspect-ratio: 3 / 2;
@@ -355,6 +383,7 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 }
 .work__stream figcaption {
   position: absolute;
+  z-index: 1;
   left: 14px;
   bottom: 10px;
   color: #fff;
@@ -427,7 +456,7 @@ a.minis__link:focus-visible {
   top: 50%;
   transform: translate(-50%, -50%);
   padding: 0.5rem 0.9rem;
-  background: rgb(255 255 255 / 0.92);
+  background: #fff;
   color: #2a2420; /* ink: --color-accent is sage in this palette */
   font-size: 0.78rem;
   font-weight: 600;
@@ -465,6 +494,7 @@ a.minis__link:focus-visible {
   min-height: 480px;
   overflow: hidden;
   color: #fff;
+  background: #2a2420; /* the words read before the photo arrives */
 }
 .wall > .fam-photo {
   position: absolute;
@@ -530,7 +560,7 @@ a.minis__link:focus-visible {
   font-family: var(--font-script);
   font-size: 2rem;
   line-height: 1.1;
-  color: var(--color-tertiary); /* sage ink: rose is kept for booking actions */
+  color: var(--secondary-accent); /* sage ink: rose is kept for booking actions */
 }
 .kq__marker {
   margin: 0 0 1rem;

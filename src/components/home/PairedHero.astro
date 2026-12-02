@@ -53,7 +53,12 @@ const label = cta?.label || 'Book a session';
   {(['left', 'right'] as const).map((side, s) => (
     <div class="ph__half" data-ph-half={side}>
       {set.map((pair, i) => (
-        <div class="ph__slide" data-ph-slide={i} data-on={i === 0 ? '' : undefined}>
+        <div
+          class="ph__slide"
+          data-ph-slide={i}
+          data-on={i === 0 ? '' : undefined}
+          data-first-viewport-exempt={i === 0 ? undefined : ''}
+        >
           <FamilyPhoto
             image={pair[side]}
             standIn={pair.standIns[s]}
@@ -67,7 +72,7 @@ const label = cta?.label || 'Book a session';
     </div>
   ))}
   {tall.length > 0 && (
-    <p class="ph__words" aria-hidden="true" data-ph-words>
+    <p class="ph__words" aria-hidden="true" data-contrast-decorative data-ph-words>
       {tall.map((w) => (
         <span>{w}</span>
       ))}

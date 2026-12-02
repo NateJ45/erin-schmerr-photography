@@ -163,7 +163,29 @@ The words' contrast over any photo is a separate promise: the shade tokens on `.
 
 ---
 
+## Families home (direction E, `src/components/home/`, this site only)
+
+Since 2026-12-02 the home opens with `pairedHero` (DESIGN.md "Side by Side"). No GSAP: plain CSS
+transitions under `html.motion` and one small script in `PairedHero.astro`.
+
+- **Paired hero.** Two halves, each a stack of `.ph__slide` layers; `data-on` marks the one shown.
+  Every 5.2s the left half crossfades (1.6s opacity) to the next pair and the right half follows
+  450ms later; the incoming photo settles from scale 1.06 over 7s. The three tall words rise in
+  once on load (`data-in`). The pager jumps both halves; Pause (WCAG 2.2.2) stops the change and
+  reads Play. Off-screen tabs do not advance. With reduced motion, with JavaScript off or in an
+  automated browser (`navigator.webdriver`) nothing moves: the first pair is shown, the words are
+  at rest and Pause is hidden; the pager still picks a pair when JavaScript runs.
+- **Session scroll.** The sage panel is `position: sticky` from 54rem (no script); each frame in
+  the stream uses the site's `[data-reveal]` rise.
+- Everything else on the home is still.
+
+The inactive slides carry `data-first-viewport-exempt` and the tall words
+`data-contrast-decorative` (they are `aria-hidden`; the h1 is the line at the foot).
+
 ## Home cinema (`CoverHero.astro`, GSAP, this site only)
+
+> Off the home page since 2026-12-02; the `coverHero` block and this motion still work wherever
+> the block is placed.
 
 The home page opens with the `coverHero` block, rebuilt 2026-11-20 as the "Cinema" (Nathan's pick, after kaatdm.com): an opening frame, then one full-screen frame per featured story in three alternating layouts (full bleed, overlap, knockout; DESIGN.md "Home cinema"). The opening is the Vault "Reveal Hero" (`hero-01`) with a knockout start. Script: `src/scripts/cover-hero.ts`; styles: the COVER HERO block in `src/styles/portfolio.css`; tests: `tests/cover-cinema.spec.ts`.
 

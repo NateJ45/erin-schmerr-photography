@@ -15,7 +15,7 @@ const [first, ...rest] = name.trim().split(/\s+/);
 ---
 
 <span class={`tate-mark ${className}`}>
-  <span class="tate-mark__name">{first}</span>
+  <span class="tate-mark__name">{first}</span>{' '}
   {rest.length > 0 && <span class="tate-mark__sub">{rest.join(' ')}</span>}
 </span>
 
