@@ -47,6 +47,8 @@ Direction chosen 2026-11-17 for the build on placeholder content. The brand name
 
 ## 1. Overview
 
+> **Families-first redesign picked 2026-12-02: direction E, "Side by Side"** (`docs/design-directions/2026-12-02-tate-families/README.md`, Decision). It replaces Soft Focus Editorial once the reskin lands: cream ground, one sage panel, deep rose for booking only, Big Shoulders Display + Marcellus + Karla with a pen script for short sublabels, pill buttons, a split photo hero and a sticky panel beside one unbroken session scroll. Until then the sections below describe the live site.
+
 **Creative North Star: everything comes into focus.** A fine-art portrait portfolio that feels like a printed art book: warm paper, a large editorial serif, photos given room, and motion that behaves like a lens pulling focus.
 
 - **Light only** (2026-11-18, rule 3). Warm paper is the one ground; there is no theme toggle and the system dark setting is ignored. The dark column below is kept for reference and for the shared dark test suites.
@@ -143,10 +145,11 @@ Motion: slow optical easing `cubic-bezier(0.22, 1, 0.36, 1)`, 700 to 1200ms for 
 - Let photos run full bleed or with generous margins; keep captions small.
 - Credit every person on a story, linked where they have a page.
 - Use placeholder images that read as placeholders until originals arrive.
+- (Redesign) Keep the deep rose for booking actions only, and cut copy wherever a photo can carry it.
 
 **Don't**
 
 - Don't frame photos in cards, shadows or rounded corners.
-- Don't use a script font, blush pink, or wedding-template copy.
+- Don't use blush pink or wedding-template copy. (From the redesign: a pen script is allowed only for short sublabels, never for sentences.)
 - Don't distort photos with shaders beyond the hero's one focus effect.
 - Don't write an em-dash in public copy.

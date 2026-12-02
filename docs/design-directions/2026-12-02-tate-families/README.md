@@ -4,7 +4,20 @@ Throwaway static mockups for the Tate Fine Art Photography homepage, reworked so
 
 ## Decision
 
-(none yet)
+### 2026-12-02: picked direction E, Split-screen
+
+Why: Nathan, "Go with E". E was built from the references he sent himself (Avagyan, Jovana Rikalo, Brett Stanley), after round 2. Rejected: A The Gallery (too quiet and formal for families); B Wordmark and Strip (spends the first screen on the name); C Bright Rooms (loud, heavy slideshow on phones); D Contact Sheet (busy, sells the craft over the children).
+
+Carry forward:
+
+- **Type:** Big Shoulders Display 900 for the stacked wordmark and the tall hero words; Marcellus for headings; Karla for body; Mrs Saint Delafield only for short pen sublabels (nav, "start to finish", the quote's attribution), never for sentences.
+- **Palette role:** warm cream ground (#f1e9dd), one pale sage panel (#dfe7df, ink #2f4a40), deep rose (#a8434f) for every booking action and nothing else. Light only.
+- **Shape:** pill buttons (radius 999px); photos square-cornered, no shadows, no frames.
+- **Header:** stacked wordmark top-left over the hero; links with pen sublabels; rose "Book your session" pill; "Client galleries" as its own link; nav follows what parents look for (Sessions, Minis, Wall art, About, Editorial).
+- **Hero:** two full-height photos side by side that change together (the right half a beat later), three tall words on the seam, a short line and one "Book a session" button bottom-left, a 01 to 05 pager bottom-right. Needs a bottom scrim for text contrast.
+- **Sections, in order:** Meet Erin (portrait plus three short paragraphs, two pills); "One afternoon, start to finish" (sticky sage panel with sessions and starting prices beside one unbroken scroll of a single session); Mini sessions as three photo tiles with a status label; Made for your walls (one full-bleed photo); one kind-words quote; an "As published in" line linking to the editorial work.
+- **Density:** light, about 45 words a screen; copy is cut wherever a photo can carry it.
+- **Motion:** paired crossfade with a slow zoom-out (1.6s fade, 7s settle), words rise in on load, gallery figures rise in on scroll. All of it off under reduced motion.
 
 ## Brief
 
