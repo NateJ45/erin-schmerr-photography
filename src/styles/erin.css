@@ -1,35 +1,45 @@
-/* Erin Schmerr Photography: the site's own layer (DESIGN.md, "Soft Focus
-   Editorial"). Loaded after globals.css and starwind.css, before print.css.
+/* Erin Schmerr Photography: the site's own layer (DESIGN.md, "Side by Side", direction E
+   since 2026-12-02). Loaded after globals.css and starwind.css, before print.css.
    Tokens come from brand.config.json via apply-brand; this file only reshapes
    the starter's chrome so the photographs carry the page. */
 
-/* The metric-matched fallbacks for both brand faces (Bodoni Moda and Jost) live in
-   font-fallbacks.css, written by `npm run font-fallback:variable`. */
-
-/* The display face, Bodoni Moda (2026-11-20, the "Couture" pairing): a high-contrast
-   Didone with an optical-size axis. `font-optical-sizing: auto` lets the browser pick
-   the cut from the font size, so a 15px caption gets the sturdier small-size hairlines
-   and a 90px title the fine fashion ones. Didones want tighter tracking large and a
-   little air small, so the tracking runs from slightly open at caption sizes to
-   slightly closed at title sizes (the --display-track scale below). */
-:where(.font-display, h1, h2, h3, h4, h5, h6) {
-  font-optical-sizing: auto;
+/* The fourth face (direction E): Big Shoulders Display, ONLY for the stacked wordmark and the
+   tall poster words (the home hero's seam, "Made for your walls"). brand.config.json has three
+   font slots (display Marcellus, body Karla, script Mrs Saint Delafield), so this one is
+   imported here, outside the lines apply-brand rewrites. Its metric fallback is in
+   font-fallbacks.css (`npm run font-fallback:variable`). */
+@import '@fontsource-variable/big-shoulders-display';
+:root {
+  --font-poster:
+    'Big Shoulders Display Variable', 'Big Shoulders Display Variable Fallback', 'Arial Narrow',
+    sans-serif;
 }
+
+/* Marcellus (2026-12-02) is a single roman cut with Roman inscriptional capitals: titles sit
+   at their natural spacing, a hair closed when large. */
 :where(h1, h2, .font-display) {
   letter-spacing: var(--display-track-lg);
-  line-height: 1;
+  line-height: 1.05;
 }
 :root {
   /* Title sizes (40px and up), and the small display uses (captions, the place
      block, menu numerals). */
-  --display-track-lg: -0.015em;
-  --display-track-sm: 0.01em;
+  --display-track-lg: -0.005em;
+  --display-track-sm: 0.02em;
 }
+/* An accent word in a title (a word between underscores). Marcellus has no italic, so the
+   word keeps the roman and takes the sage ink instead (rose is kept for booking actions). */
 h1 em,
 h2 em {
-  font-style: italic;
+  font-style: normal;
   /* On a jewel band the accent word takes the band's own measured accent. */
-  color: var(--section-accent, var(--primary));
+  color: var(--section-accent, var(--secondary-accent));
+}
+/* Inner-page styles written for Bodoni still ask for italic in places (a heading's em, a pull
+   quote). With no italic face the browser would slant Marcellus by hand, which reads as a
+   mistake; this keeps those words upright until the inner pages are restyled (PENDING 37). */
+:is(h1, h2, h3, h4, h5, h6, blockquote, .font-display) {
+  font-synthesis-style: none;
 }
 
 /* Selection in the one accent colour. */

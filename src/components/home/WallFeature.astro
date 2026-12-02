@@ -1,0 +1,34 @@
+---
+// Safe to edit by hand
+// Page-builder block `wallFeature` (homeSections.ts): "Made for your walls", direction E's one
+// full-bleed photograph. A tall Big Shoulders heading, one line and a white button sit
+// bottom-left over a scrim that darkens from the left, so the words read on any photo.
+// SELF_CONTAINED: the photo is its ground. No colour field (rule 9).
+import FamilyPhoto from './FamilyPhoto.astro';
+import { ctaHref } from '@/lib/cta-href';
+import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/home-families.css';
+
+interface Props {
+  image?: SanityImageObject | null;
+  heading?: string;
+  body?: string;
+  cta?: ProjectedCtaBlock | null;
+  headingId?: string;
+}
+
+const { image, heading, body, cta, headingId = 'wall' } = Astro.props;
+---
+
+<section class="wall" id="wall" aria-labelledby={headingId}>
+  <FamilyPhoto image={image} standIn="p05" width={1600} sizes="100vw" />
+  <div class="wall__words">
+    <h2 id={headingId}>{heading}</h2>
+    {body && <p>{body}</p>}
+    {cta?.label && (
+      <a class="fam-pill fam-pill--light" href={ctaHref(cta)}>
+        {cta.label}
+      </a>
+    )}
+  </div>
+</section>

@@ -21,17 +21,53 @@ type ArrayOf<T> = Array<
 >;
 
 // Source: schema.json
-export type Glance = {
-  title?: string;
-  lines?: Array<string>;
-  link?: CtaBlock;
-};
-
 export type SanityImageAssetReference = {
   _ref: string;
   _type: 'reference';
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: 'sanity.imageAsset';
+};
+
+export type Left = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "left.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type Right = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "right.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type SessionFrameImage = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "image.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type MiniTileImage = {
+  asset?: SanityImageAssetReference;
+  media?: unknown; // Unable to locate the referenced type "miniTile.image.media" in schema
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+  _type: 'image';
+};
+
+export type Glance = {
+  title?: string;
+  lines?: Array<string>;
+  link?: CtaBlock;
 };
 
 export type TimelineEntryImage = {
@@ -1252,6 +1288,7 @@ export type SiteSettings = {
 export type NavLink = {
   _type: 'navLink';
   label?: string;
+  sublabel?: string;
   linkType?: 'internal' | 'external';
   internalPage?:
     | HomePageReference
@@ -1263,11 +1300,98 @@ export type NavLink = {
   href?: string;
 };
 
+export type WallFeature = {
+  _type: 'wallFeature';
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
+  heading?: string;
+  body?: string;
+  cta?: CtaBlock;
+};
+
+export type MiniSessions = {
+  _type: 'miniSessions';
+  heading?: string;
+  intro?: string;
+  tiles?: Array<{
+    image?: MiniTileImage;
+    title?: string;
+    when?: string;
+    bookingStatus?: 'open' | 'booked' | 'list';
+    link?: CtaBlock;
+    _type: 'miniTile';
+    _key: string;
+  }>;
+};
+
+export type SessionScroll = {
+  _type: 'sessionScroll';
+  heading?: string;
+  penWords?: string;
+  intro?: string;
+  sessions?: Array<{
+    name?: string;
+    note?: string;
+    price?: string;
+    _type: 'sessionLine';
+    _key: string;
+  }>;
+  cta?: CtaBlock;
+  frames?: Array<{
+    image?: SessionFrameImage;
+    caption?: string;
+    frameWidth?: 'full' | 'half';
+    _type: 'sessionFrame';
+    _key: string;
+  }>;
+};
+
+export type MeetBand = {
+  _type: 'meetBand';
+  portrait?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
+  label?: string;
+  lead?: string;
+  paragraphs?: Array<string>;
+  primaryCta?: CtaBlock;
+  secondaryCta?: CtaBlock;
+};
+
+export type PairedHero = {
+  _type: 'pairedHero';
+  words?: Array<string>;
+  line?: string;
+  cta?: CtaBlock;
+  pairs?: Array<{
+    left?: Left;
+    right?: Right;
+    _type: 'photoPair';
+    _key: string;
+  }>;
+};
+
 export type TestimonialReference = {
   _ref: string;
   _type: 'reference';
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: 'testimonial';
+};
+
+export type KindQuote = {
+  _type: 'kindQuote';
+  quote?: TestimonialReference;
 };
 
 export type KindWords = {
@@ -3118,6 +3242,9 @@ export type PrivacyPage = {
       } & KindWords)
     | ({
         _key: string;
+      } & KindQuote)
+    | ({
+        _key: string;
       } & PressContents)
     | ({
         _key: string;
@@ -3280,6 +3407,9 @@ export type Page = {
       } & KindWords)
     | ({
         _key: string;
+      } & KindQuote)
+    | ({
+        _key: string;
       } & PressContents)
     | ({
         _key: string;
@@ -3412,6 +3542,9 @@ export type ContactPage = {
       } & KindWords)
     | ({
         _key: string;
+      } & KindQuote)
+    | ({
+        _key: string;
       } & PressContents)
     | ({
         _key: string;
@@ -3433,6 +3566,9 @@ export type AboutPage = {
     | ({
         _key: string;
       } & KindWords)
+    | ({
+        _key: string;
+      } & KindQuote)
     | ({
         _key: string;
       } & PressContents)
@@ -3566,6 +3702,9 @@ export type HomePage = {
       } & KindWords)
     | ({
         _key: string;
+      } & KindQuote)
+    | ({
+        _key: string;
       } & PressContents)
     | ({
         _key: string;
@@ -3591,6 +3730,21 @@ export type HomePage = {
     | ({
         _key: string;
       } & CrewSection)
+    | ({
+        _key: string;
+      } & PairedHero)
+    | ({
+        _key: string;
+      } & MeetBand)
+    | ({
+        _key: string;
+      } & SessionScroll)
+    | ({
+        _key: string;
+      } & MiniSessions)
+    | ({
+        _key: string;
+      } & WallFeature)
   >;
   seoTitle?: string;
   seoDescription?: string;
@@ -3895,8 +4049,12 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | Glance
   | SanityImageAssetReference
+  | Left
+  | Right
+  | SessionFrameImage
+  | MiniTileImage
+  | Glance
   | TimelineEntryImage
   | PhotoCardImage
   | IconCardImage
@@ -3932,7 +4090,13 @@ export type AllSanitySchemaTypes =
   | BusinessInfo
   | SiteSettings
   | NavLink
+  | WallFeature
+  | MiniSessions
+  | SessionScroll
+  | MeetBand
+  | PairedHero
   | TestimonialReference
+  | KindQuote
   | KindWords
   | ProcessFigures
   | AboutApproach

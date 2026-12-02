@@ -66,6 +66,14 @@ export const SELF_CONTAINED_TYPES = new Set([
   'signedClose', // scaffold: stories
   'pressContents', // scaffold: press
   'kindWords', // scaffold: testimonials
+  'kindQuote', // scaffold: testimonials
+  // Direction E's home blocks (homeSections.ts): each draws its own ground (cream, the sage
+  // panel, or a full-bleed photo), so the cadence never paints them.
+  'pairedHero',
+  'meetBand',
+  'sessionScroll',
+  'miniSessions',
+  'wallFeature',
   // The About page's own blocks, on the plain page ground like the portfolio's.
   'aboutOpening', // scaffold: about
   'aboutStory', // scaffold: about

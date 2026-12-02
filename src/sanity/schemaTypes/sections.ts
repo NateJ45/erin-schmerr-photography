@@ -905,6 +905,19 @@ export const sectionThumbnailUrl = (type: string): string | undefined =>
 // (the sitting-guide invitation, the magazine blocks) merge in at the marked slot at the end.
 const SITE_INSERT_GROUPS: InsertGroup[] = [
   {
+    // The home page's blocks for direction E, "Side by Side" (homeSections.ts, 2026-12-02).
+    name: 'home',
+    title: 'Home page',
+    of: [
+      'pairedHero',
+      'meetBand',
+      'sessionScroll',
+      'miniSessions',
+      'wallFeature',
+      'kindQuote', // scaffold: testimonials
+    ],
+  },
+  {
     // Every main page a page builder (card 190): the piece a page is built around. Each shows
     // only on its own page (richSections.ts); a group whose types are absent does not appear.
     name: 'thispage',

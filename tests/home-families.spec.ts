@@ -1,0 +1,85 @@
+// Site-specific: the families-first home, direction E "Side by Side" (2026-12-02; DESIGN.md,
+// src/components/home/). It replaced the Cinema home and its spec (cover-cinema.spec.ts).
+//   - one h1, always shown; the first pair of photos is visible and eager;
+//   - the pager picks a pair for both halves and marks it aria-current; Pause shows only with motion;
+//   - reduced motion and JavaScript off show the first pair at rest;
+//   - the sage panel is sticky beside the session at 1280 and static above it at 375;
+//   - each mini tile names its status;
+//   - nothing scrolls sideways at 320px.
+// CI renders DEFAULT_HOME_SECTIONS from the committed snapshot (no homePage there), so these
+// read the stand-in photos and placeholder copy, never anything Erin types.
+import { test, expect } from '@playwright/test';
+
+test('one h1, shown, and the first pair is visible and eager', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toBeVisible();
+  for (const side of ['left', 'right']) {
+    const first = page.locator(`[data-ph-half="${side}"] [data-ph-slide="0"]`);
+    await expect(first).toHaveAttribute('data-on', '');
+    await expect(first.locator('img')).toHaveAttribute('loading', 'eager');
+  }
+  // The tall words are decoration; the h1 carries the meaning.
+  await expect(page.locator('[data-ph-words]')).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('the pager moves both halves; Pause hides when nothing moves', async ({ page }) => {
+  await page.goto('/');
+  const pager = page.locator('[data-ph-pager]');
+  await expect(pager).toBeVisible();
+  await pager.locator('[data-ph-go="2"]').click();
+  await expect(pager.locator('[data-ph-go="2"]')).toHaveAttribute('aria-current', 'true');
+  await expect(pager.locator('[data-ph-go="0"]')).toHaveAttribute('aria-current', 'false');
+  // Automated browsers run without the motion, so both halves change at once.
+  for (const side of ['left', 'right']) {
+    await expect(page.locator(`[data-ph-half="${side}"] [data-ph-slide="2"]`)).toHaveAttribute(
+      'data-on',
+      '',
+    );
+  }
+  // With nothing moving (automation, reduced motion) there is nothing to pause, so the button
+  // is hidden; with motion it toggles aria-pressed and reads Play (PairedHero.astro).
+  await expect(pager.locator('[data-ph-pause]')).toBeHidden();
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the first pair and the words are at rest', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-ph-half="left"] [data-ph-slide="0"]')).toBeVisible();
+    await expect(page.locator('.ph__line')).toBeVisible();
+  });
+});
+
+test.describe('JavaScript off', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the first pair shows and the pager stays hidden', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-ph-half="left"] [data-ph-slide="0"] img')).toBeVisible();
+    await expect(page.locator('[data-ph-pager]')).toBeHidden();
+  });
+});
+
+test('the sage panel is sticky at 1280 and static at 375', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const panel = page.locator('.work__panel');
+  await expect(panel).toHaveCSS('position', 'sticky');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(panel).toHaveCSS('position', 'static');
+});
+
+test('each mini tile names its status', async ({ page }) => {
+  await page.goto('/');
+  const tags = page.locator('.minis__tag');
+  await expect(tags).toHaveText(['Fully booked', 'Book now', 'Join the list']);
+});
+
+test('nothing scrolls sideways at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

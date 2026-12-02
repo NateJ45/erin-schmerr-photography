@@ -50,6 +50,13 @@ import CrewList from '@/components/portfolio/CrewList.astro'; // scaffold: stori
 import SignedClose from '@/components/portfolio/SignedClose.astro'; // scaffold: stories
 import PressContents from '@/components/portfolio/PressContents.astro'; // scaffold: press
 import KindWords from '@/components/portfolio/KindWords.astro'; // scaffold: testimonials
+import KindQuote from '@/components/home/KindQuote.astro'; // scaffold: testimonials
+// Direction E's home blocks (homeSections.ts, 2026-12-02).
+import PairedHero from '@/components/home/PairedHero.astro';
+import MeetBand from '@/components/home/MeetBand.astro';
+import SessionScroll from '@/components/home/SessionScroll.astro';
+import MiniSessions from '@/components/home/MiniSessions.astro';
+import WallFeature from '@/components/home/WallFeature.astro';
 // The About page's own blocks (aboutSections.ts).
 import AboutOpening from '@/components/about/AboutOpening.astro'; // scaffold: about
 import AboutStory from '@/components/about/AboutStory.astro'; // scaffold: about
@@ -443,6 +450,44 @@ const editKeyOf = (block: unknown) => {
           <ContactFormSection settings={s.settings} sidebar={s.sidebar !== false} />
         ) : s._type === 'privacyPolicySection' ? (
           <PrivacyPolicy lastUpdated={s.lastUpdated} body={s.body} />
+        ) : s._type === 'pairedHero' ? (
+          <PairedHero
+            words={s.words}
+            line={s.line}
+            cta={s.cta}
+            pairs={s.pairs}
+            headingId={headingId}
+          />
+        ) : s._type === 'meetBand' ? (
+          <MeetBand
+            portrait={s.portrait}
+            label={s.label}
+            lead={s.lead}
+            paragraphs={s.paragraphs}
+            primaryCta={s.primaryCta}
+            secondaryCta={s.secondaryCta}
+            headingId={headingId}
+          />
+        ) : s._type === 'sessionScroll' ? (
+          <SessionScroll
+            heading={s.heading}
+            penWords={s.penWords}
+            intro={s.intro}
+            sessions={s.sessions}
+            cta={s.cta}
+            frames={s.frames}
+            headingId={headingId}
+          />
+        ) : s._type === 'miniSessions' ? (
+          <MiniSessions heading={s.heading} intro={s.intro} tiles={s.tiles} headingId={headingId} />
+        ) : s._type === 'wallFeature' ? (
+          <WallFeature
+            image={s.image}
+            heading={s.heading}
+            body={s.body}
+            cta={s.cta}
+            headingId={headingId}
+          />
         ) : // scaffold-branch: stories
         s._type === 'coverHero' ? (
           <CoverHero
@@ -512,7 +557,11 @@ const editKeyOf = (block: unknown) => {
           />
         ) : // scaffold-branch: press
         s._type === 'pressContents' ? (
-          <PressContents heading={s.heading} headingId={headingId} />
+          <PressContents
+            heading={s.heading}
+            headingId={headingId}
+            variant={idPrefix === 'home' ? 'line' : 'contents'}
+          />
         ) : // scaffold-branch: testimonials
         s._type === 'kindWords' ? (
           <KindWords
@@ -521,6 +570,9 @@ const editKeyOf = (block: unknown) => {
             crossfade={s.crossfade}
             headingId={headingId}
           />
+        ) : // scaffold-branch: testimonials
+        s._type === 'kindQuote' ? (
+          <KindQuote quote={s.quote} headingId={headingId} />
         ) : // scaffold-branch: about
         s._type === 'aboutOpening' ? (
           <AboutOpening

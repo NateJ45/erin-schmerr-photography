@@ -21,34 +21,96 @@ import type { PageBuilderBlock } from '@/lib/pageBuilder.types';
 // ── Home page ────────────────────────────────────────────────────────────────
 
 export const DEFAULT_HOME_SECTIONS: PageBuilderBlock[] = [
-  // The home "Cinema" (2026-11-20): the cover hero's frames, her magazines as a
-  // contents line, then the signed close. The same three blocks
-  // scripts/set-home-cinema.mjs writes to the dataset.
-  // scaffold: stories
+  // Direction E, "Side by Side" (2026-12-02; DESIGN.md, homeSections.ts): families first. The
+  // paired photos, Meet Erin, one session beside the sage panel, the minis, the wall, one kind
+  // quote, then the magazine line. Words that need her read as placeholders (card 207); the
+  // photos are the labelled stand-ins in src/assets/placeholders/families/. The same blocks are
+  // what scripts/set-home-families.mjs writes to the dataset, so the live home matches.
   {
-    _type: 'coverHero',
+    _type: 'pairedHero',
     _key: 'default-home-hero',
-    headline: 'Your _Name_',
-    subhead: 'Placeholder: what you photograph, and where',
-    limit: 8,
+    words: ['Sunlit', 'Playful', 'Yours'],
+    line: 'Placeholder: what you photograph, and where (West Chester and Cincinnati, Ohio).',
+    cta: { _type: 'ctaBlock', label: 'Book a session', href: '/contact/' },
   },
+  {
+    _type: 'meetBand',
+    _key: 'default-home-meet',
+    label: 'Meet Erin',
+    lead: 'Placeholder: one sentence on the photographs you make for families.',
+    paragraphs: [
+      'Placeholder: where sessions happen and how you work with children.',
+      'Placeholder: what happens afterwards, the viewing, the prints and the album.',
+    ],
+    primaryCta: { _type: 'ctaBlock', label: 'See the sessions', href: '/#work' },
+    secondaryCta: { _type: 'ctaBlock', label: 'More about me', href: '/about/' },
+  },
+  {
+    _type: 'sessionScroll',
+    _key: 'default-home-session',
+    heading: 'One afternoon,',
+    penWords: 'start to finish',
+    intro: 'Placeholder: a sentence on scrolling through one whole session.',
+    sessions: [
+      {
+        _key: 'family',
+        name: 'Family',
+        note: 'Placeholder: length and light',
+        price: 'from $[price]',
+      },
+      {
+        _key: 'little',
+        name: 'Little ones',
+        note: 'Placeholder: at their pace',
+        price: 'from $[price]',
+      },
+      {
+        _key: 'signature',
+        name: 'Signature fine art',
+        note: 'Placeholder: styled, planned together',
+        price: 'from $[price]',
+      },
+    ],
+    cta: { _type: 'ctaBlock', label: 'Book your session', href: '/contact/' },
+  },
+  {
+    _type: 'miniSessions',
+    _key: 'default-home-minis',
+    heading: 'Mini sessions',
+    intro: 'Placeholder: how long a mini is and how often they run.',
+    tiles: [
+      { _key: 'summer', title: 'Summer meadow', when: '[date], [place]', bookingStatus: 'booked' },
+      {
+        _key: 'autumn',
+        title: 'Autumn hillside',
+        when: '[date], [place]',
+        bookingStatus: 'open',
+        link: { _type: 'ctaBlock', label: 'Book now', href: '/contact/' },
+      },
+      {
+        _key: 'winter',
+        title: 'Winter window light',
+        when: '[date], at a family home',
+        bookingStatus: 'list',
+        link: { _type: 'ctaBlock', label: 'Join the list', href: '/contact/' },
+      },
+    ],
+  },
+  {
+    _type: 'wallFeature',
+    _key: 'default-home-wall',
+    heading: 'Made for your walls',
+    body: 'Placeholder: a sentence on the viewing, the framed prints and the album.',
+    cta: { _type: 'ctaBlock', label: 'Prints and albums', href: '/contact/' },
+  },
+  // scaffold: testimonials
+  { _type: 'kindQuote', _key: 'default-home-quote' },
   // scaffold:end
   // scaffold: press
   {
     _type: 'pressContents',
     _key: 'default-home-press',
-    heading: 'As seen in',
-  },
-  // scaffold:end
-  // scaffold: stories
-  {
-    _type: 'signedClose',
-    _key: 'default-home-close',
-    eyebrow: 'Sessions',
-    heading: 'Placeholder: a line that invites a booking.',
-    body: 'Placeholder: a sentence on how booking works.',
-    cta: { _type: 'ctaBlock', label: 'Book a session', href: '/contact/' },
-    signature: 'Your name',
+    heading: 'As published in',
   },
   // scaffold:end
 ];

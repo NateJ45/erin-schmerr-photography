@@ -446,6 +446,72 @@ export interface ProjectedPrivacyPolicySection {
   lastUpdated?: string | null;
   body?: PortableTextBlock[] | null;
 }
+// Direction E's home blocks (homeSections.ts, 2026-12-02).
+/** pairedHero: two photos side by side that change together (PairedHero.astro). */
+export interface ProjectedPairedHeroSection {
+  _type: 'pairedHero';
+  _key: string;
+  words?: string[] | null;
+  line?: string;
+  cta?: ProjectedCtaBlock | null;
+  pairs?:
+    { _key: string; left?: SanityImageObject | null; right?: SanityImageObject | null }[] | null;
+}
+/** meetBand: a portrait beside three short paragraphs (MeetBand.astro). */
+export interface ProjectedMeetBandSection {
+  _type: 'meetBand';
+  _key: string;
+  portrait?: SanityImageObject | null;
+  label?: string;
+  lead?: string;
+  paragraphs?: string[] | null;
+  primaryCta?: ProjectedCtaBlock | null;
+  secondaryCta?: ProjectedCtaBlock | null;
+}
+/** sessionScroll: a sticky sage panel beside one session in order (SessionScroll.astro). */
+export interface ProjectedSessionScrollSection {
+  _type: 'sessionScroll';
+  _key: string;
+  heading?: string;
+  penWords?: string;
+  intro?: string;
+  sessions?: { _key: string; name?: string; note?: string; price?: string }[] | null;
+  cta?: ProjectedCtaBlock | null;
+  frames?:
+    | {
+        _key: string;
+        caption?: string;
+        frameWidth?: 'full' | 'half';
+        image?: SanityImageObject | null;
+      }[]
+    | null;
+}
+/** miniSessions: up to three dated tiles with a status (MiniSessions.astro). */
+export interface ProjectedMiniSessionsSection {
+  _type: 'miniSessions';
+  _key: string;
+  heading?: string;
+  intro?: string;
+  tiles?:
+    | {
+        _key: string;
+        title?: string;
+        when?: string;
+        bookingStatus?: 'open' | 'booked' | 'list';
+        image?: SanityImageObject | null;
+        link?: ProjectedCtaBlock | null;
+      }[]
+    | null;
+}
+/** wallFeature: one full-bleed photo with a tall heading (WallFeature.astro). */
+export interface ProjectedWallFeatureSection {
+  _type: 'wallFeature';
+  _key: string;
+  image?: SanityImageObject | null;
+  heading?: string;
+  body?: string;
+  cta?: ProjectedCtaBlock | null;
+}
 // scaffold: stories
 /** coverHero: the home page's opening; the covers come from the featured stories (CoverHero.astro). */
 export interface ProjectedCoverHeroSection {
@@ -580,6 +646,13 @@ export interface ProjectedKindWordsSection {
   /** Chosen testimonials, in order (raw references; the block reads them itself). */
   quotes?: { _key?: string; _ref?: string }[] | null;
   crossfade?: boolean;
+}
+/** kindQuote: one testimonial, centred (KindQuote.astro). */
+export interface ProjectedKindQuoteSection {
+  _type: 'kindQuote';
+  _key: string;
+  /** The chosen testimonial (a raw reference; the block reads it itself). */
+  quote?: { _ref?: string } | null;
 }
 // scaffold:end
 // scaffold: sessions
@@ -792,6 +865,13 @@ export type PageBuilderBlock =
   | ProjectedProofStripSection // scaffold: press
   | ProjectedPressContentsSection // scaffold: press
   | ProjectedKindWordsSection // scaffold: testimonials
+  | ProjectedKindQuoteSection // scaffold: testimonials
+  // Direction E's home blocks
+  | ProjectedPairedHeroSection
+  | ProjectedMeetBandSection
+  | ProjectedSessionScrollSection
+  | ProjectedMiniSessionsSection
+  | ProjectedWallFeatureSection
   | ProjectedAboutOpeningSection // scaffold: about
   | ProjectedAboutStorySection // scaffold: about
   | ProjectedAboutApproachSection // scaffold: about

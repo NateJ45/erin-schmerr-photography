@@ -1,0 +1,44 @@
+---
+// scaffold-file: testimonials
+// Safe to edit by hand
+// Page-builder block `kindQuote` (kindWordsSection.ts, 2026-12-02): one family's words,
+// centred in Marcellus, with who and where under it in the rose handwriting face (direction E).
+// The words come from a Testimonial document (the one picked, or the first featured, then
+// newest; src/lib/kind-words.ts). One not ticked Confirmed carries the placeholder line above
+// it, so a stand-in never passes for a client. SELF_CONTAINED: plain cream ground (rule 9).
+import { sanityFetch } from '@/lib/sanity';
+import {
+  isPlaceholderQuote,
+  kindWordsEntries,
+  KIND_WORDS_PLACEHOLDER,
+  type KindWordsDoc,
+} from '@/lib/kind-words';
+import '@/styles/home-families.css';
+
+interface Props {
+  quote?: { _ref?: string } | null;
+  headingId?: string;
+}
+
+const { quote, headingId = 'kind-quote' } = Astro.props;
+const docs = await sanityFetch<KindWordsDoc>(
+  `*[_type == "testimonial" && defined(quote)]{ _id, quote, attribution, sessionType, confirmed, featured, date }`,
+  {},
+  [],
+);
+const entry = kindWordsEntries(docs, quote?._ref ? [quote] : null)[0];
+const text = entry?.quote?.trim() || 'Placeholder: a family in their own words.';
+const who = entry?.attribution?.trim() || 'Placeholder: a family in [town]';
+const placeholder = entry ? isPlaceholderQuote(entry) : true;
+---
+
+<section class="kq" aria-labelledby={headingId}>
+  <h2 id={headingId} class="sr-only">
+    Kind words
+  </h2>
+  {placeholder && entry && <p class="kq__marker">{KIND_WORDS_PLACEHOLDER}</p>}
+  <figure>
+    <blockquote>{text.replace(/^["“]|["”]$/g, '')}</blockquote>
+    <figcaption>{who}</figcaption>
+  </figure>
+</section>

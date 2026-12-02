@@ -19,7 +19,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // sections.ts plus the portfolio blocks, which live in their own schema files.
-const schema = ['sections.ts', 'storyIndexSection.ts', 'pressSections.ts']
+const schema = [
+  'sections.ts',
+  'storyIndexSection.ts',
+  'pressSections.ts',
+  'homeSections.ts',
+  'kindWordsSection.ts',
+]
   .map((f) => {
     try {
       return readFileSync(new URL(`../sanity/schemaTypes/${f}`, import.meta.url), 'utf8');
