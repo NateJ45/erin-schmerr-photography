@@ -1,66 +1,120 @@
 /* Safe to edit by hand
-   This site's button family for CtaLink.astro (2026-11-20, replaced the starter's rounded,
-   pressable bronze pill and outline). Square, small tracked Jost capitals, no shadow, no press
-   scale; the same shape as the header's `.bq-button` (chrome-header.css). Rule 17: one family. */
+   This site's ONE button family (direction E, 2026-12-02; rule 15/17: one grammar). Every
+   button is a pill: radius 999px, sentence case, Karla, no tracking, no shadow, no press scale.
+   Two names for the same family, kept so markup does not have to change:
+     .tate-cta  drawn by CtaLink.astro (and anything that wants a CtaLink look)
+     .fam-pill  written by hand in the home's blocks (src/components/home/), which pick
+                --ink / --book with isBookingHref the same way CtaLink does
+   Colour rule: deep rose means book. Rose fills only a booking action (CtaLink decides with
+   src/lib/booking-href.ts; the home's blocks use .fam-pill on booking links only). Any other
+   filled button is ink. */
 
-.tate-cta {
+.tate-cta,
+.fam-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding-inline: 1.75rem;
-  border: 1px solid transparent;
-  border-radius: 0;
+  gap: 0.4em;
+  min-height: var(--btn-height);
+  padding: 0.55rem 1.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #fff;
   font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.2;
   text-align: center;
-  text-transform: uppercase;
+  text-transform: none;
   text-decoration: none;
   transition:
-    background-color 300ms var(--ease-focus),
-    border-color 300ms var(--ease-focus),
-    color 300ms var(--ease-focus);
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.tate-cta:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: 4px;
+.tate-cta:hover,
+.fam-pill:hover {
+  background: var(--color-primary-dark);
+}
+.tate-cta:focus-visible,
+.fam-pill:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
-/* The page's one filled button: paper on Dusk; ink on hover. */
-.tate-cta--primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
-}
-.tate-cta--primary:hover {
+/* A filled button that is not booking: ink, cream text. */
+.tate-cta--ink,
+.fam-pill--ink {
   background: var(--foreground);
-  border-color: var(--foreground);
   color: var(--background);
 }
+.tate-cta--ink:hover,
+.fam-pill--ink:hover {
+  background: #4a3f38;
+}
+.tate-cta--ink:focus-visible,
+.fam-pill--ink:focus-visible {
+  outline-color: var(--foreground);
+}
 
-/* The outlined ink button; fills with ink on hover. */
-.tate-cta--secondary {
+/* The outline (ghost) pill. On a booking link it is rose; otherwise ink. --primary (not the
+   fixed --color-primary) so the outline follows the palette's dark column in the shared dark
+   suites; it is the same rose on the light-only site. */
+.tate-cta--ghost,
+.fam-pill--ghost {
   background: transparent;
-  border-color: var(--foreground);
   color: var(--foreground);
+  box-shadow: inset 0 0 0 1.5px var(--foreground);
 }
-.tate-cta--secondary:hover {
+.tate-cta--ghost:hover,
+.fam-pill--ghost:hover {
   background: var(--foreground);
   color: var(--background);
 }
+.tate-cta--ghost:focus-visible,
+.fam-pill--ghost:focus-visible {
+  outline-color: var(--foreground);
+}
+.tate-cta--ghost.tate-cta--book,
+.fam-pill--ghost.fam-pill--book {
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.tate-cta--ghost.tate-cta--book:hover,
+.fam-pill--ghost.fam-pill--book:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
 
-/* Over a photograph: paper outline and paper text; the filled one stays Dusk. */
-.tate-cta--secondary.tate-cta--on-dark {
-  border-color: var(--primary-foreground);
-  color: var(--primary-foreground);
+/* Over a photograph: the white pill with ink text; the outline goes white. */
+.tate-cta--light,
+.fam-pill--light {
+  background: #fff;
+  color: #2a2420; /* ink: --color-accent is sage in this palette */
 }
-.tate-cta--secondary.tate-cta--on-dark:hover {
-  background: var(--primary-foreground);
-  color: var(--foreground);
+.tate-cta--light:hover,
+.fam-pill--light:hover {
+  background: var(--color-bg);
 }
+.tate-cta--light:focus-visible,
+.fam-pill--light:focus-visible,
 .tate-cta--on-dark:focus-visible {
-  outline-color: var(--primary-foreground);
+  outline-color: #fff;
+}
+.tate-cta--ghost.tate-cta--on-dark {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+.tate-cta--ghost.tate-cta--on-dark:hover {
+  background: #fff;
+  color: #2a2420;
+}
+
+.fam-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
 }

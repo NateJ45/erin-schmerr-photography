@@ -31,12 +31,19 @@ test.describe('JavaScript off', () => {
     await expect(h1).toHaveCount(1);
     await expect(h1.locator('.about-line-mask')).toHaveCount(0);
     await expect(h1).toBeVisible();
-    // Every story paragraph at full ink.
-    const colors = await page
-      .locator('[data-about-lighten] p')
-      .evaluateAll((ps) => ps.map((p) => getComputedStyle(p).color));
-    expect(colors.length).toBeGreaterThan(0);
-    for (const c of colors) expect(c).toBe('rgb(42, 36, 32)');
+    // Every story paragraph at full ink: its band's own ink (the story may be the page's one
+    // sage panel, whose ink is the sage ink), never a half-faded mix.
+    const pairs = await page.locator('[data-about-lighten] p').evaluateAll((ps) =>
+      ps.map((p) => {
+        const band = p.closest('[data-about-lighten]') as HTMLElement;
+        return [getComputedStyle(p).color, getComputedStyle(band).color];
+      }),
+    );
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const [c, ink] of pairs) {
+      expect(c).toBe(ink);
+      expect(['rgb(42, 36, 32)', 'rgb(47, 74, 64)']).toContain(c);
+    }
     // The five figures, the contents line and the booking link.
     await expect(page.locator('.about-process__fig')).toHaveCount(5);
     expect(await page.locator('.press-contents__name').count()).toBeGreaterThan(0);

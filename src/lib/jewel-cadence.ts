@@ -1,7 +1,14 @@
 // Safe to edit by hand
 // =============================================================================
-// The jewel cadence (2026-11-20): which bands on a page are colour fields
+// The jewel cadence (2026-11-20; one sage panel since 2026-12-02)
 // =============================================================================
+// DIRECTION E (2026-12-02, DESIGN.md "One sage panel"): a page is cream with ONE coloured
+// moment, the sage panel. assignJewels gives the first row that may be a colour field the
+// sage surface (the `magenta` key, which is sage #DFE7DF in E's palette) and every other row
+// cream; jewelAt() returns the sage for hand-built pages. The four keys stay because stored
+// data and the measured surfaces name them. The notes below describe the 2026-11-20
+// alternation this replaced; its rules on first, last and dark rows still hold.
+//
 // The site's palette has four jewel tones taken from Erin's photographs (wine,
 // magenta, amber, forest; tokens in src/styles/globals.css, measured pairs in
 // src/lib/surfaces.ts). This file decides, for one page's rows, which rows are
@@ -32,8 +39,14 @@ import type { JewelSurface } from './surfaces.ts';
 
 export type Jewel = 'wine' | 'magenta' | 'amber' | 'forest';
 
-/** The deal order: a dark red, a green, a pink, then the light gold. */
+/** The four keys, all measured surfaces (surfaces.ts). Only SAGE is dealt now. */
 export const JEWEL_ORDER: Jewel[] = ['wine', 'forest', 'magenta', 'amber'];
+
+/** The one panel a page gets: `magenta` is sage (#DFE7DF, sage ink) in direction E. */
+export const SAGE: Jewel = 'magenta';
+
+/** Jewels drawn light (ink text); the others carry `data-dark-surface`. */
+export const LIGHT_JEWELS = new Set<Jewel>(['magenta', 'amber']);
 
 /**
  * The site's own blocks that are drawn as a colour field when the alternation
@@ -84,16 +97,12 @@ export function jewelClass(j: Jewel): string {
   return `jewel surface-jewel-${j}`;
 }
 
-/** A small stable number from a string, to vary the starting jewel per page. */
-function seedOf(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-/** The nth jewel of a deal that starts at `start`. */
-export function jewelAt(n: number, start = 0): Jewel {
-  return JEWEL_ORDER[(start + n) % JEWEL_ORDER.length];
+/** The jewel for a hand-built page's band: always the sage panel now (direction E). The
+    arguments are kept so callers need not change. */
+export function jewelAt(_n = 0, _start = 0): Jewel {
+  void _n;
+  void _start;
+  return SAGE;
 }
 
 /**
@@ -101,7 +110,6 @@ export function jewelAt(n: number, start = 0): Jewel {
  * row is drawn on, or null for paper (or for a row that paints its own band).
  */
 export function assignJewels(blocks: { _type: string; [k: string]: unknown }[]): (Jewel | null)[] {
-  const start = seedOf(blocks.map((b) => b._type).join('|')) % JEWEL_ORDER.length;
   const out: (Jewel | null)[] = [];
   let dealt = 0;
   blocks.forEach((block, i) => {
@@ -114,7 +122,8 @@ export function assignJewels(blocks: { _type: string; [k: string]: unknown }[]):
       !prevJewel &&
       !isDark(blocks[i - 1]) &&
       !isDark(blocks[i + 1]);
-    out.push(ok ? jewelAt(dealt++, start) : null);
+    // One panel per page: only the first row that qualifies takes the sage.
+    out.push(ok && dealt++ === 0 ? SAGE : null);
   });
   return out;
 }

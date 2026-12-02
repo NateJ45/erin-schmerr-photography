@@ -19,6 +19,7 @@
 // SELF_CONTAINED: draws its own ground. No colour field (rule 9).
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
+import { isBookingHref } from '@/lib/booking-href';
 import { STAND_IN_SESSION } from '@/lib/family-placeholders';
 import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
@@ -92,7 +93,10 @@ for (let i = 0; i < list.length; i++) {
       )}
     </div>
     {cta?.label && (
-      <a class="fam-pill work__book" href={ctaHref(cta)}>
+      <a
+        class:list={['fam-pill work__book', !isBookingHref(ctaHref(cta)) && 'fam-pill--ink']}
+        href={ctaHref(cta)}
+      >
         {cta.label}
       </a>
     )}

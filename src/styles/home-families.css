@@ -1,3 +1,5 @@
+@import './cta.css';
+
 /* Safe to edit by hand.
    Direction E, "Side by Side" (2026-12-02; DESIGN.md): the home page's own blocks
    (src/components/home/, schemas in homeSections.ts). Cream ground, one pale sage panel, deep
@@ -16,57 +18,7 @@
   object-fit: cover;
 }
 
-/* The pill: rose for booking, outlined rose, or white over a photo. */
-.fam-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--btn-height);
-  padding: 0.55rem 1.4rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: #fff;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-.fam-pill:hover {
-  background: var(--color-primary-dark);
-}
-.fam-pill:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 3px;
-}
-.fam-pill--ghost {
-  /* --primary (not the fixed --color-primary) so the outline follows the palette's dark
-     column in the shared dark suites; it is the same rose on the light-only site. */
-  background: transparent;
-  color: var(--primary);
-  box-shadow: inset 0 0 0 1.5px var(--primary);
-}
-.fam-pill--ghost:hover {
-  background: var(--color-primary);
-  color: #fff;
-}
-.fam-pill--light {
-  background: #fff;
-  color: #2a2420; /* ink: --color-accent is sage in this palette */
-}
-.fam-pill--light:hover {
-  background: var(--color-bg);
-}
-.fam-pill--light:focus-visible {
-  outline-color: #fff;
-}
-.fam-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.6rem;
-}
+/* The pills (.fam-pill, --ghost, --light, .fam-pills) live in cta.css, shared with CtaLink. */
 
 /* ── pairedHero ──────────────────────────────────────────────────────────────────────────── */
 

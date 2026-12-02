@@ -21,6 +21,7 @@
 // SELF_CONTAINED: plain page ground, no surface prop.
 import type { ProjectedSessionsCloseSection } from '@/lib/pageBuilder.types';
 import { ctaHref } from '@/lib/cta-href';
+import { isBookingHref } from '@/lib/booking-href';
 import { urlFor } from '@/lib/sanity';
 import '@/styles/page-sessions.css';
 
@@ -72,7 +73,10 @@ const label = cta?.label || 'Reserve a consultation';
         {body && <p class="text-lg text-muted-foreground">{body}</p>}
         <p class="mt-8">
           <a
-            class:list={['sx-button', primaryVariant === 'primary' && 'sx-button--primary']}
+            class:list={[
+              'sx-button',
+              primaryVariant === 'primary' && isBookingHref(href) && 'sx-button--primary',
+            ]}
             href={href}
           >
             {label}
