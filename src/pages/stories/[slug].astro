@@ -47,8 +47,9 @@ import { breadcrumbSchema } from '@/lib/schemas';
 import { storySchema } from '@/lib/portfolio-schemas';
 import { site } from '@/data/site';
 import { pageDescription, pageTitle } from '@/lib/page-meta';
-import { jewelAt, jewelClass } from '@/lib/jewel-cadence';
+import { jewelAt, jewelClass, LIGHT_JEWELS } from '@/lib/jewel-cadence';
 import '@/styles/magazine.css';
+import '@/styles/cta.css';
 
 export async function getStaticPaths() {
   const stories = await getStories();
@@ -133,8 +134,7 @@ const schemas = [
 // The share picture: the story's own SEO image, else its cover (a real file only).
 const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefined);
 
-// Each story's ask takes the next jewel along from the one before it (by its number), so a
-// reader turning from story to story sees the colour change.
+// The story's ask is its one sage panel (direction E: one coloured moment per page).
 const askJewel = jewelAt(Number(number) || 0);
 ---
 
@@ -304,7 +304,7 @@ const askJewel = jewelAt(Number(number) || 0);
       class:list={['mag-ask-band', jewelClass(askJewel)]}
       data-band="jewel"
       data-jewel={askJewel}
-      data-dark-surface={askJewel === 'amber' ? undefined : ''}
+      data-dark-surface={LIGHT_JEWELS.has(askJewel) ? undefined : ''}
     >
       <section class="mag-ask" aria-labelledby="story-ask">
         <span class="mag-ask__end" aria-hidden="true"></span>
@@ -316,7 +316,7 @@ const askJewel = jewelAt(Number(number) || 0);
           and the light with you.
         </p>
         <p>
-          <a class="bq-button" href="/contact/">
+          <a class="tate-cta" href="/contact/">
             Plan your sitting
           </a>
         </p>

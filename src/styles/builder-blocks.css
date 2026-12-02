@@ -205,7 +205,7 @@
 }
 .bb-tab[aria-selected='true'] {
   color: var(--foreground);
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--secondary-accent);
 }
 .bb-tab:focus-visible,
 .bb-panel:focus-visible {
@@ -246,10 +246,10 @@
 }
 .bb-countdown__label {
   margin-top: var(--spacing-xs);
-  font-size: 0.8125rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .bb-countdown__now {
@@ -287,10 +287,10 @@
   padding-block: var(--spacing-m);
 }
 .bb-notice__tag {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--foreground);
 }
 .bb-notice__message {
@@ -430,7 +430,7 @@
   margin-top: var(--spacing-l);
 }
 .bb-letter__off {
-  font-style: italic;
+  font-style: normal;
 }
 .bb-letter__signature {
   display: block;
@@ -447,10 +447,10 @@
 }
 .bb-letter__role {
   margin-top: 0.25rem;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 
@@ -512,10 +512,10 @@
 }
 .bb-event__month {
   margin-top: 0.25rem;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .bb-event__when {
@@ -538,10 +538,10 @@
   border-top: 1px solid var(--border);
 }
 .bb-event__place-title {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .bb-event__actions {

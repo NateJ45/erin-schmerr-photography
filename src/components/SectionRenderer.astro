@@ -75,7 +75,7 @@ import FormSection from '@/components/sections/FormSection.astro';
 import BuilderBlock from '@/components/builder-blocks/BuilderBlock.astro';
 import { isBuilderBlock } from '@/lib/builderBlocks.types';
 import { classifySections } from '@/lib/sectionCadence';
-import { assignJewels, jewelClass } from '@/lib/jewel-cadence';
+import { assignJewels, jewelClass, LIGHT_JEWELS } from '@/lib/jewel-cadence';
 import { sectionAnchors, sectionHeadingText } from '@/lib/section-anchors';
 import { primaryBudget, repeatsHeaderCta } from '@/lib/cta-budget';
 import { ctaHref } from '@/lib/cta-href';
@@ -236,7 +236,7 @@ const editKeyOf = (block: unknown) => {
         class: jewelClass(jewel),
         'data-band': 'jewel',
         'data-jewel': jewel,
-        'data-dark-surface': jewel === 'amber' ? undefined : '',
+        'data-dark-surface': LIGHT_JEWELS.has(jewel) ? undefined : '',
       }
     : wrapAttrs(editKeyOf(s));
   return (

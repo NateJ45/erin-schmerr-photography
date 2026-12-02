@@ -21,9 +21,9 @@
 /* The page's big section titles: Bodoni Moda at a near-display size. */
 .sx-big-title {
   margin: 0;
-  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -34,10 +34,10 @@
   align-items: center;
   min-height: 44px;
   color: var(--color-foreground);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) left calc(50% + 0.85em) / 100% 1px
     no-repeat;
@@ -55,27 +55,30 @@
   outline: 2px solid var(--color-ring, currentColor);
   outline-offset: 4px;
 }
-/* The square button: outlined ink, or the page's one filled Dusk button. */
+/* The pill (cta.css's family): outlined ink, or filled rose when it books (SessionsClose
+   adds --primary only on a booking link). */
 .sx-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 52px;
   padding-inline: 1.75rem;
-  border: 1px solid var(--color-foreground);
-  border-radius: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--color-foreground);
   color: var(--color-foreground);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: none;
   text-align: center;
 }
 .sx-button--primary {
-  border-color: var(--color-primary);
+  box-shadow: none;
   background: var(--color-primary);
-  color: var(--color-background);
+  color: #fff;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sx-button {
@@ -87,8 +90,11 @@
 }
 .sx-button:hover {
   background: var(--color-foreground);
-  border-color: var(--color-foreground);
   color: var(--color-background);
+}
+.sx-button--primary:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
 }
 
 /* ---- 1b. the opening line across a photo (phase 2) ---------------------- */
@@ -131,15 +137,15 @@
 .sx-open__line {
   margin: 0;
   font-weight: 400;
-  font-size: clamp(2.75rem, 13.5cqw, 11rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 6cqw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--color-foreground);
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 .sx-open__line em {
-  font-style: italic;
+  font-style: normal;
 }
 .sx-open__line--over {
   position: absolute;
@@ -185,7 +191,7 @@
     left: 0;
     bottom: 7%;
     width: 74cqw;
-    font-size: clamp(3.5rem, 10.5cqw, 10.5rem);
+    font-size: clamp(2.5rem, 6cqw, 4.5rem);
   }
   .sx-open__line--over {
     left: -42cqw;
@@ -219,15 +225,15 @@ html.motion .sx-open__line {
 .sx-opening__line {
   max-width: 14em;
   margin: 0;
-  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 .sx-opening__line em {
-  font-style: italic;
+  font-style: normal;
 }
 .sx-opening__intro {
   max-width: 34rem;
@@ -322,9 +328,9 @@ html.motion .sx-open__line {
 /* ---- 3. the experience (phase 2: one photo per step, pinned) ----------- */
 .sx-exp__title {
   margin: 0;
-  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.015em;
 }
 .sx-exp__split {
@@ -354,9 +360,9 @@ html.motion .sx-open__line {
 }
 .sx-step__n {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
-  color: var(--color-primary);
+  color: var(--secondary-accent);
 }
 .sx-step__text {
   min-width: 0;
@@ -366,7 +372,7 @@ html.motion .sx-open__line {
   margin: 0 0 0.6rem;
 }
 .sx-step__sig {
-  color: var(--color-primary);
+  color: var(--secondary-accent);
 }
 .sx-step__title {
   margin: 0;
@@ -393,9 +399,9 @@ html.motion .sx-open__line {
 }
 /* The signature moment: the title very large in the italic. */
 .sx-step--sig .sx-step__title {
-  font-size: clamp(2.5rem, 5.5vw, 4.75rem);
-  font-style: italic;
-  line-height: 0.95;
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  font-style: normal;
+  line-height: 1.05;
 }
 /* Its photo on a screen: a dark room, the picture inset on it like a
    projection, a small caption under it. (Light-only holds: this is a
@@ -416,9 +422,9 @@ html.motion .sx-open__line {
   right: 0;
   bottom: 5%;
   text-align: center;
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #eee7dd;
 }
 
@@ -518,7 +524,7 @@ html.motion .sx-open__line {
     color: var(--color-foreground);
   }
   .sx-exp[data-scrolly] .sx-step[data-lit] .sx-step__n {
-    color: var(--color-primary);
+    color: var(--secondary-accent);
   }
   .sx-exp[data-scrolly] .sx-step[data-lit] .sx-step__body {
     color: var(--color-foreground);
@@ -601,9 +607,9 @@ html.motion .sx-open__line {
 .sx-note__title {
   max-width: 10em;
   margin: 0;
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.98;
+  line-height: 1.05;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -622,7 +628,7 @@ html.motion .sx-open__line {
 }
 .sx-note__name {
   font-size: 2rem;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
 }
 
@@ -853,9 +859,9 @@ html.motion .sx-open__line {
 /* ---- 6b. the worries (phase 2) ----------------------------------------- */
 .sx-worries__title {
   margin: 0 0 clamp(2rem, 4vw, 3rem);
-  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.015em;
   max-width: 12em;
   text-wrap: balance;
@@ -877,7 +883,7 @@ html.motion .sx-open__line {
 .sx-worry__quote p {
   margin: 0;
   font-size: clamp(2rem, 3.6vw, 3.25rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -939,16 +945,16 @@ html.motion .sx-open__line {
 }
 .sx-offer__num {
   margin: 0 0 0.25rem;
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
-  font-style: italic;
-  line-height: 0.85;
-  color: var(--color-primary);
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  font-style: normal;
+  line-height: 1.05;
+  color: var(--secondary-accent);
 }
 .sx-offer__name {
   margin: 0.5rem 0 0;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 400;
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -1011,7 +1017,7 @@ html.motion .sx-open__line {
   margin: 0;
 }
 .sx-tier__flag {
-  color: var(--color-primary);
+  color: var(--secondary-accent);
 }
 .sx-tier__name {
   font-size: clamp(1.4rem, 1.9vw, 1.9rem);
@@ -1166,9 +1172,9 @@ a.sx-credit__body:focus-visible .sx-credit__role {
   margin: 0 0 clamp(2rem, 4vw, 3rem);
   font-size: min(30cqw, calc(150cqw / var(--len, 5)));
   font-weight: 400;
-  font-style: italic;
-  line-height: 0.82;
-  letter-spacing: -0.03em;
+  font-style: normal;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .sx-knock {

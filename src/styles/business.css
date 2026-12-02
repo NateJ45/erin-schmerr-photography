@@ -14,11 +14,11 @@
   background: color-mix(in oklab, var(--destructive) 14%, var(--background));
   color: color-mix(in oklab, var(--destructive) 70%, var(--foreground));
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.5;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   vertical-align: middle;
   white-space: nowrap;
 }
@@ -111,10 +111,10 @@
   margin-top: var(--spacing-m);
 }
 .biz-changes__title {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--muted-foreground);
 }
 .biz-changes ul {
@@ -277,7 +277,7 @@
     28px 28px;
 }
 .biz-map__pin {
-  color: var(--primary);
+  color: var(--secondary-accent);
   fill: var(--card);
   filter: drop-shadow(0 8px 10px color-mix(in oklab, var(--foreground) 18%, transparent));
 }

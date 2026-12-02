@@ -30,14 +30,15 @@
 /* An accent word in a title (a word between underscores). Marcellus has no italic, so the
    word keeps the roman and takes the sage ink instead (rose is kept for booking actions). */
 h1 em,
-h2 em {
+h2 em,
+h3 em {
   font-style: normal;
   /* On a jewel band the accent word takes the band's own measured accent. */
   color: var(--section-accent, var(--secondary-accent));
 }
-/* Inner-page styles written for Bodoni still ask for italic in places (a heading's em, a pull
-   quote). With no italic face the browser would slant Marcellus by hand, which reads as a
-   mistake; this keeps those words upright until the inner pages are restyled (PENDING 37). */
+/* Direction E sets no italic at all (2026-12-02): the site's own CSS asks for none. This is
+   the backstop for starter components that still carry Tailwind's `italic` on display text:
+   with no italic face the browser would slant Marcellus by hand, which reads as a mistake. */
 :is(h1, h2, h3, h4, h5, h6, blockquote, .font-display) {
   font-synthesis-style: none;
 }

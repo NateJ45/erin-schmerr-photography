@@ -1,5 +1,6 @@
 ---
 import { ctaHref } from '@/lib/cta-href';
+import { isBookingHref } from '@/lib/booking-href';
 import '@/styles/cta.css';
 // Safe to edit by hand
 // Resolves a Sanity ctaBlock to the right <a href>:
@@ -8,13 +9,14 @@ import '@/styles/cta.css';
 //   - email: builds a mailto: link
 //   - phone: builds a tel: link
 //
-// Two visual variants + a tone modifier (this site's button family, below):
-//   - "primary": the one filled Dusk button.
-//   - "secondary": the outlined ink button.
-//   - `onDark`: for a CTA over a photograph; paper outline and text. Use it rather than a
-//     `class` override to recolour.
+// Two visual variants + a tone modifier (this site's pill family, src/styles/cta.css):
+//   - "primary": the filled pill. Rose when the link is a booking action (isBookingHref),
+//     ink otherwise: deep rose means book and nothing else.
+//   - "secondary": the outline pill; rose outline on a booking link, ink otherwise.
+//   - `onDark`: for a CTA over a photograph; the filled one turns white with ink text, the
+//     outline goes white. Use it rather than a `class` override to recolour.
 //
-// Both variants share small tracked capitals and a 44px minimum tap target.
+// Every variant is a pill in Karla, sentence case, with a 44px minimum tap target.
 
 interface CtaBlock {
   label?: string;
@@ -58,21 +60,24 @@ const label = cta?.label ?? fallbackLabel;
 const isExternal = cta?.linkType === 'external';
 const newTab = cta?.openInNewTab || isExternal;
 
-// THIS SITE'S BUTTON FAMILY (2026-11-20, "no starter left"; styles in src/styles/cta.css). The
-// starter's pressable rounded pill and bronze outline are gone: every CtaLink is now square,
-// small tracked Jost capitals, no shadow, no press scale.
-//   primary    the page's one filled Dusk button (paper on Dusk, 6.3:1); fills with ink on hover.
-//   secondary  the header's outlined ink button (`.bq-button` look); fills with ink on hover.
-//   onDark     the same over a photograph: paper outline and paper text.
+// THIS SITE'S BUTTON FAMILY (direction E, 2026-12-02; styles in src/styles/cta.css): one pill
+// family shared with the home's `.fam-pill`.
+const book = isBookingHref(href);
 const baseClasses = 'tate-cta';
 const variantClasses =
   variant === 'primary'
     ? onDark
-      ? 'tate-cta--primary tate-cta--on-dark'
-      : 'tate-cta--primary'
+      ? book
+        ? 'tate-cta--book tate-cta--on-dark'
+        : 'tate-cta--light tate-cta--on-dark'
+      : book
+        ? 'tate-cta--book'
+        : 'tate-cta--ink'
     : onDark
-      ? 'tate-cta--secondary tate-cta--on-dark'
-      : 'tate-cta--secondary';
+      ? 'tate-cta--ghost tate-cta--on-dark'
+      : book
+        ? 'tate-cta--ghost tate-cta--book'
+        : 'tate-cta--ghost';
 ---
 
 {!isEmpty && (

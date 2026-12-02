@@ -13,13 +13,13 @@
 /* ---- 1. Opening -------------------------------------------------------- */
 .about-open__title {
   max-width: 15em;
-  font-size: clamp(2.75rem, 8.4vw, 8rem);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .about-open__title em {
-  font-style: italic;
+  font-style: normal;
 }
 /* SplitText's line masks (about-motion.ts): each rendered line clips its own
    words, so the line rises out of nothing rather than fading. A little
@@ -82,9 +82,9 @@ html.motion .about-parallax > .focus-image:not(.focus-image--placeholder) {
 /* ---- 3. Approach -------------------------------------------------------- */
 .about-approach__statement {
   max-width: 16em;
-  font-size: clamp(2.5rem, 7vw, 6.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 /* Held to 60rem: her photographs arrive Instagram-sized (1080px wide) until
@@ -101,7 +101,7 @@ html.motion .about-parallax > .focus-image:not(.focus-image--placeholder) {
 }
 .about-approach__line {
   font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.15;
   color: var(--color-foreground);
 }
@@ -131,9 +131,9 @@ html.motion .about-parallax > .focus-image:not(.focus-image--placeholder) {
   justify-content: space-between;
   gap: 0 1em;
   margin-top: 0.25rem;
-  font-size: clamp(3rem, 9vw, 8rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 .about-process__grid {
   display: grid;
