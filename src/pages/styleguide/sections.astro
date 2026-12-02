@@ -737,7 +737,59 @@ const SECTIONS: Record<string, unknown>[] = [
     _key: 'kind-words',
     heading: 'Kind _words_',
   },
+  {
+    // One Testimonial (the first featured); the attribution in handwriting (direction E).
+    _type: 'kindQuote',
+    _key: 'kind-quote',
+  },
   // scaffold:end
+  // The home page's own blocks (direction E, 2026-12-02). With no photographs set, each
+  // draws the stand-in photos in src/assets/placeholders/families/.
+  {
+    _type: 'pairedHero',
+    _key: 'paired-hero',
+    words: ['Sunlit', 'Playful', 'Yours'],
+    line: 'What you photograph, and where.',
+    cta: { _type: 'ctaBlock', label: 'Book a session', href: '/contact/' },
+  },
+  {
+    _type: 'meetBand',
+    _key: 'meet-band',
+    label: 'Meet Erin',
+    lead: 'One sentence on the photographs you make for families.',
+    paragraphs: ['Where sessions happen and how you work with children.'],
+    primaryCta: { _type: 'ctaBlock', label: 'See the sessions', href: '/#work' },
+  },
+  {
+    _type: 'sessionScroll',
+    _key: 'session-scroll',
+    heading: 'One afternoon,',
+    penWords: 'start to finish',
+    intro: 'A sentence on scrolling through one whole session.',
+    sessions: [
+      { _key: 's1', name: 'Family', note: 'Length and light', price: 'from $[price]' },
+      { _key: 's2', name: 'Little ones', note: 'At their pace', price: 'from $[price]' },
+    ],
+    cta: { _type: 'ctaBlock', label: 'Book your session', href: '/contact/' },
+  },
+  {
+    _type: 'miniSessions',
+    _key: 'mini-sessions',
+    heading: 'Mini sessions',
+    intro: 'How long a mini is and how often they run.',
+    tiles: [
+      { _key: 't1', title: 'Summer meadow', when: '[date], [place]', bookingStatus: 'booked' },
+      { _key: 't2', title: 'Autumn hillside', when: '[date], [place]', bookingStatus: 'open' },
+      { _key: 't3', title: 'Winter window light', when: '[date], [place]', bookingStatus: 'list' },
+    ],
+  },
+  {
+    _type: 'wallFeature',
+    _key: 'wall-feature',
+    heading: 'Made for your walls',
+    body: 'A sentence on the viewing, the framed prints and the album.',
+    cta: { _type: 'ctaBlock', label: 'Prints and albums', href: '/contact/' },
+  },
   // scaffold: about
   {
     _type: 'aboutOpening',

@@ -63,3 +63,32 @@ export const kindWords = defineType({
     },
   },
 });
+
+// kindQuote (direction E, 2026-12-02): ONE family's words, centred and large, with
+// their place in the handwriting face under it (KindQuote.astro). The same
+// Testimonial documents as kindWords: pick one, or leave it empty for the first
+// featured (then newest). An unconfirmed quote keeps the placeholder line.
+export const kindQuote = defineType({
+  name: 'kindQuote',
+  title: 'One kind quote',
+  type: 'object',
+  icon: CommentIcon,
+  description:
+    "One client's words, centred. Leave it empty to show the first featured testimonial.",
+  fields: [
+    defineField({
+      name: 'quote',
+      title: 'Quote (optional)',
+      type: 'reference',
+      to: [{ type: 'testimonial' }],
+      description: 'Pick one testimonial. Empty shows the first featured one.',
+    }),
+  ],
+  preview: {
+    select: { quote: 'quote.quote', who: 'quote.attribution' },
+    prepare: ({ quote, who }) => ({
+      title: quote ? String(quote).slice(0, 60) : 'One kind quote',
+      subtitle: who || 'First featured testimonial',
+    }),
+  },
+});

@@ -42,14 +42,14 @@ import '@/styles/chrome-header.css';
 import FirstVisitLoader from '@/components/FirstVisitLoader.astro';
 // The printed page (PORTS.md card 155): motion at rest, black on white. Last on purpose.
 import '@/styles/print.css';
-// The three font files the first screen draws in, preloaded (2026-11-20). The home's name is
-// set at up to 20rem in Bodoni Moda (roman and italic), and at that size even a metric-matched
-// fallback breaks its lines differently, so a late swap moved the whole first screen (CLS 0.1
-// at 1440px, tests/cls.spec.ts). `?url` gives the same hashed file the @fontsource CSS points
+// The three font files the first screen draws in, preloaded (2026-11-20; faces changed
+// 2026-12-02 for direction E, "Side by Side"): the hero's tall words and the stacked wordmark in
+// Big Shoulders Display, the hero line in Marcellus, everything small in Karla. A late swap of a
+// display face this large moves the whole first screen (tests/cls.spec.ts). `?url` gives the same hashed file the @fontsource CSS points
 // at, so the preload and the @font-face share one download.
-import bodoniRomanUrl from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
-import bodoniItalicUrl from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
-import jostUrl from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
+import posterUrl from '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2?url';
+import marcellusUrl from '@fontsource/marcellus/files/marcellus-latin-400-normal.woff2?url';
+import karlaUrl from '@fontsource-variable/karla/files/karla-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -221,7 +221,7 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
         chrome in a palette it had otherwise replaced, and the values did not
         even match the starter's own brand.config.json. */}
     {/* Light only (decided 2026-11-18): one browser-chrome colour, the paper. */}
-    <meta name="theme-color" content="#F3EEE7" />
+    <meta name="theme-color" content="#F1E9DD" />
 
     {/* THE ICON SET, all rendered from public/favicon.svg by `npm run favicon`.
         The SVG is what modern browsers take; the .ico answers the bare
@@ -236,9 +236,9 @@ const announcementStyle = ANNOUNCEMENT_STYLES[announcement?.style ?? 'info'] ?? 
     {/* The brand faces are loaded by @fontsource imports (brand.config.json). Vite hashes
         the woff2 names, so the preloads take their URLs from `?url` imports in the
         frontmatter rather than a typed path, which would 404. */}
-    <link rel="preload" href={bodoniRomanUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={bodoniItalicUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={jostUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={posterUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={marcellusUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={karlaUrl} as="font" type="font/woff2" crossorigin />
 
     {/* Open Graph */}
     <meta property="og:type" content={ogType} />

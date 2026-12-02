@@ -36,7 +36,7 @@ test.describe('JavaScript off', () => {
       .locator('[data-about-lighten] p')
       .evaluateAll((ps) => ps.map((p) => getComputedStyle(p).color));
     expect(colors.length).toBeGreaterThan(0);
-    for (const c of colors) expect(c).toBe('rgb(31, 27, 24)');
+    for (const c of colors) expect(c).toBe('rgb(42, 36, 32)');
     // The five figures, the contents line and the booking link.
     await expect(page.locator('.about-process__fig')).toHaveCount(5);
     expect(await page.locator('.press-contents__name').count()).toBeGreaterThan(0);
@@ -52,7 +52,7 @@ test.describe('reduced motion', () => {
     await expect(page.locator('html')).not.toHaveClass(/\bmotion\b/);
     await expect(page.locator('h1 .about-line-mask')).toHaveCount(0);
     const last = page.locator('[data-about-lighten] p').last();
-    await expect(last).toHaveCSS('color', 'rgb(31, 27, 24)');
+    await expect(last).toHaveCSS('color', 'rgb(42, 36, 32)');
     const transform = await page
       .locator('[data-about-parallax] > *')
       .first()
@@ -73,7 +73,7 @@ test.describe('with motion', () => {
     // A paragraph below the fold is still the soft (muted, AA) colour; scrolled to the middle of
     // the screen it is full ink.
     const last = page.locator('[data-about-lighten] p').last();
-    const ink = 'rgb(31, 27, 24)';
+    const ink = 'rgb(42, 36, 32)';
     expect(await last.evaluate((p) => getComputedStyle(p).color)).not.toBe(ink);
     await last.evaluate((p) => {
       const r = p.getBoundingClientRect();

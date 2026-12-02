@@ -1,0 +1,576 @@
+/* Safe to edit by hand.
+   Direction E, "Side by Side" (2026-12-02; DESIGN.md): the home page's own blocks
+   (src/components/home/, schemas in homeSections.ts). Cream ground, one pale sage panel, deep
+   rose for booking actions and nothing else. Big Shoulders Display (--font-poster, erin.css)
+   only for the tall words; Marcellus for headings; Karla for everything small; the pen script
+   (--font-script) only for a few words at a time. Photos square-cornered, no frames, no
+   shadows. Every hidden starting state is scoped to html.motion, so with JavaScript off or
+   under reduced motion the page renders finished. */
+
+/* ── Shared ──────────────────────────────────────────────────────────────────────────────── */
+
+.fam-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The pill: rose for booking, outlined rose, or white over a photo. */
+.fam-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-height);
+  padding: 0.55rem 1.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.fam-pill:hover {
+  background: var(--color-primary-dark);
+}
+.fam-pill:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.fam-pill--ghost {
+  /* --primary (not the fixed --color-primary) so the outline follows the palette's dark
+     column in the shared dark suites; it is the same rose on the light-only site. */
+  background: transparent;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.fam-pill--ghost:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+.fam-pill--light {
+  background: #fff;
+  color: #2a2420; /* ink: --color-accent is sage in this palette */
+}
+.fam-pill--light:hover {
+  background: var(--color-bg);
+}
+.fam-pill--light:focus-visible {
+  outline-color: #fff;
+}
+.fam-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+/* ── pairedHero ──────────────────────────────────────────────────────────────────────────── */
+
+.ph {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #cbb9a3;
+  color: #fff;
+}
+.ph__half {
+  position: relative;
+  overflow: hidden;
+}
+.ph__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.ph__slide[data-on] {
+  opacity: 1;
+}
+/* Later pairs wait until the page has loaded (PairedHero's script), so they don't share
+   bandwidth with the first pair. */
+.ph__slide[data-ph-later] {
+  display: none;
+}
+html.motion .ph__slide {
+  transform: scale(1.06);
+  transition:
+    opacity 1.6s ease,
+    transform 7s ease-out;
+}
+html.motion .ph__slide[data-on] {
+  transform: scale(1);
+}
+/* The scrim: a little at the top for the header, more at the foot for the line and pager. */
+.ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.62) 0%,
+    rgb(0 0 0 / 0.38) 11%,
+    rgb(0 0 0 / 0) 26%,
+    rgb(0 0 0 / 0) 46%,
+    rgb(0 0 0 / 0.78) 100%
+  );
+}
+.ph__words {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-poster);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  font-size: clamp(3.2rem, 9vw, 8.6rem);
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.ph__words span {
+  display: block;
+}
+html.motion .ph__words[data-in] span {
+  animation: ph-rise 1.1s var(--motion-ease) both;
+}
+html.motion .ph__words[data-in] span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+html.motion .ph__words[data-in] span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes ph-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+.ph__foot {
+  position: absolute;
+  z-index: 3;
+  left: clamp(16px, 2.4vw, 30px);
+  bottom: clamp(20px, 3vw, 36px);
+  max-width: min(26rem, calc(100% - 32px));
+}
+.ph__line {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.45);
+}
+.ph__pager {
+  position: absolute;
+  z-index: 3;
+  right: clamp(16px, 2.4vw, 30px);
+  bottom: clamp(24px, 3vw, 40px);
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.ph__pager[hidden] {
+  display: none;
+}
+.ph__pager button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 4px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  /* Dimmed by colour, not opacity, so print and contrast checks read the real colour. */
+  color: rgb(255 255 255 / 0.82);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.4);
+}
+.ph__pager button:hover,
+.ph__pager button[aria-current='true'] {
+  color: #fff;
+}
+.ph__pager button[aria-current='true'] {
+  border-bottom-color: #fff;
+}
+.ph__pager button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.ph__pager .ph__pause {
+  margin-left: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.ph__pager .ph__pause[hidden] {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .ph__words {
+    font-size: clamp(3rem, 17vw, 5rem);
+    top: 44%;
+  }
+  .ph__pager {
+    right: auto;
+    left: 50%;
+    bottom: auto;
+    top: 44%;
+    transform: translate(-50%, 8.6em);
+  }
+}
+
+/* ── meetBand ────────────────────────────────────────────────────────────────────────────── */
+
+.meet {
+  padding-block: var(--spacing-section-lg);
+}
+.meet__inner {
+  align-items: center;
+}
+.meet__photo {
+  position: relative;
+  margin: 0;
+  /* Dark under the photo, so the white caption reads while it loads (or if it fails). */
+  background: #2a2420;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+/* The scrim sits on the figure, so the caption's own box is just its words over the dark foot. */
+.meet__photo::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+}
+.meet__photo figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0 0;
+  padding: 0 1.25rem 1.1rem;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  letter-spacing: 0.06em;
+}
+.meet__text p {
+  max-width: 54ch;
+  margin-top: 0.9rem;
+  color: var(--muted-foreground);
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.meet__text .meet__lead {
+  margin-top: 0;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.35;
+}
+
+/* ── sessionScroll ───────────────────────────────────────────────────────────────────────── */
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  /* The panel's own fixed pair (sage, sage ink), so no palette column can split them. */
+  background: #dfe7df;
+  color: #2f4a40;
+}
+.work__panel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding: clamp(28px, 4vw, 56px);
+}
+.work__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  line-height: 1.05;
+  color: #2f4a40; /* the panel's ink, whatever a heading rule says */
+}
+.work .work__pen {
+  color: #2f4a40;
+}
+.work__pen {
+  display: block;
+  margin-top: 0.1em;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 1.4em;
+  line-height: 0.75;
+}
+.work__intro {
+  max-width: 34ch;
+  margin-top: 1rem;
+}
+.work__sessions {
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(47 74 64 / 0.3);
+}
+.work__sessions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgb(47 74 64 / 0.3);
+}
+.work__sessions b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+}
+.work__sessions small {
+  display: block;
+  font-size: 0.88rem;
+}
+.work__sessions span {
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.work__book {
+  align-self: flex-start;
+  margin-top: 1.4rem;
+}
+.work__stream {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+}
+.work__row--pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.work__stream figure {
+  position: relative;
+  margin: 0;
+  background: #2a2420; /* the caption reads before the photo arrives */
+}
+/* A scrim under each caption, so white words read on any photograph. */
+.work__stream figure:has(figcaption)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 5rem;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+}
+.work__row:not(.work__row--pair) figure {
+  aspect-ratio: 3 / 2;
+}
+.work__row--pair figure {
+  aspect-ratio: 3 / 4;
+}
+.work__stream figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  bottom: 10px;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
+}
+@media (max-width: 54rem) {
+  .work {
+    grid-template-columns: 1fr;
+  }
+  .work__panel {
+    position: static;
+    min-height: 0;
+    gap: 1.5rem;
+  }
+}
+
+/* ── miniSessions ────────────────────────────────────────────────────────────────────────── */
+
+.minis {
+  padding: var(--spacing-section-lg) clamp(16px, 4vw, 64px);
+  text-align: center;
+}
+.minis__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.minis__intro {
+  max-width: 52ch;
+  margin: 0.6rem auto 0;
+  color: var(--muted-foreground);
+}
+.minis__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+  max-width: 1240px;
+  margin: clamp(28px, 4vw, 48px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+.minis__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.minis__ph {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.minis__ph .fam-photo {
+  transition: transform 1.2s var(--motion-ease);
+}
+a.minis__link:hover .fam-photo {
+  transform: scale(1.05);
+}
+a.minis__link:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 4px;
+}
+.minis__tag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.5rem 0.9rem;
+  background: #fff;
+  color: #2a2420; /* ink: --color-accent is sage in this palette */
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.minis__tag[data-status='open'] {
+  background: var(--color-primary);
+  color: #fff;
+}
+.minis__tile h3 {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+}
+.minis__tile p {
+  margin: 0.2rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+}
+@media (max-width: 48rem) {
+  .minis__tiles {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+}
+
+/* ── wallFeature ─────────────────────────────────────────────────────────────────────────── */
+
+.wall {
+  position: relative;
+  height: min(92svh, 860px);
+  min-height: 480px;
+  overflow: hidden;
+  color: #fff;
+  background: #2a2420; /* the words read before the photo arrives */
+}
+.wall > .fam-photo {
+  position: absolute;
+  inset: 0;
+  object-position: center 40%;
+}
+.wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08) 65%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.3), transparent 45%);
+}
+.wall__words {
+  position: absolute;
+  z-index: 2;
+  left: clamp(16px, 5vw, 80px);
+  right: 16px;
+  bottom: clamp(28px, 6vw, 80px);
+  max-width: 30ch;
+}
+.wall h2 {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: inherit;
+}
+.wall p {
+  margin: 0.75rem 0 1rem;
+  font-size: 1.05rem;
+}
+
+/* ── kindQuote ───────────────────────────────────────────────────────────────────────────── */
+
+.kq {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--spacing-section-lg) clamp(16px, 4vw, 48px);
+  text-align: center;
+}
+.kq figure {
+  margin: 0;
+}
+.kq blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+  line-height: 1.3;
+}
+.kq blockquote::before {
+  content: '\201C';
+}
+.kq blockquote::after {
+  content: '\201D';
+}
+.kq figcaption {
+  margin-top: 0.9rem;
+  font-family: var(--font-script);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--secondary-accent); /* sage ink: rose is kept for booking actions */
+}
+.kq__marker {
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}

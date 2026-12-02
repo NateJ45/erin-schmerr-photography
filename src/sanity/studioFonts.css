@@ -4,6 +4,5 @@
    sanity.config.ts imports this file; the family names are DISPLAY_STACK and
    BODY_STACK there. studio-theme.test.ts fails if this list drifts from the
    brand. */
-@import '@fontsource-variable/bodoni-moda/opsz.css';
-@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
-@import '@fontsource-variable/jost';
+@import '@fontsource/marcellus/400.css';
+@import '@fontsource-variable/karla/wght.css';

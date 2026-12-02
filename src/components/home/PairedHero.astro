@@ -1,0 +1,170 @@
+---
+// Safe to edit by hand
+// Page-builder block `pairedHero` (homeSections.ts): direction E's opening, "Side by Side"
+// (DESIGN.md; after Avagyan's paired photos and Jovana Rikalo's numbered pager).
+//
+//   ┌───────────────────────────┬───────────────────────────┐
+//   │ TATE                      │      nav links  [Book]    │  <- the header, over the photos
+//   │                    SUNLIT │ PLAYFUL                   │
+//   │                     YOURS (three tall words on seam)  │
+//   │ The line (the h1)         │                           │
+//   │ [Book a session]          │         01 02 03 04 05 ‖  │
+//   └───────────────────────────┴───────────────────────────┘
+//
+// Two photos fill the screen side by side and change together, the right one a beat later
+// (450ms): a 1.6s crossfade while the new photo settles from a slight zoom over 7s. The pager
+// picks a pair; Pause stops the change (WCAG 2.2.2). The first pair is server-rendered visible
+// and eager (the page's largest paint); the rest load lazily. Motion is armed only under
+// html.motion and not in automated browsers, so with JavaScript off, under reduced motion and
+// in the test runs every visitor sees the first pair at rest and the words in place.
+// SELF_CONTAINED: draws its own ground (sectionCadence.ts). No colour field (rule 9).
+import FamilyPhoto from './FamilyPhoto.astro';
+import { ctaHref } from '@/lib/cta-href';
+import { STAND_IN_PAIRS } from '@/lib/family-placeholders';
+import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/home-families.css';
+
+interface Props {
+  words?: string[] | null;
+  line?: string;
+  cta?: ProjectedCtaBlock | null;
+  pairs?:
+    { _key: string; left?: SanityImageObject | null; right?: SanityImageObject | null }[] | null;
+  headingId?: string;
+}
+
+const { words, line, cta, pairs, headingId = 'paired-hero' } = Astro.props;
+const tall = (words ?? [])
+  .map((w) => w?.trim())
+  .filter(Boolean)
+  .slice(0, 3);
+const set = pairs?.length
+  ? pairs.slice(0, 5).map((p, i) => ({
+      left: p.left,
+      right: p.right,
+      standIns: STAND_IN_PAIRS[i % STAND_IN_PAIRS.length],
+    }))
+  : STAND_IN_PAIRS.map((standIns) => ({ left: null, right: null, standIns }));
+const two = (n: number) => String(n).padStart(2, '0');
+const label = cta?.label || 'Book a session';
+---
+
+<section class="ph" aria-labelledby={headingId} data-paired-hero>
+  {(['left', 'right'] as const).map((side, s) => (
+    <div class="ph__half" data-ph-half={side}>
+      {set.map((pair, i) => (
+        <div
+          class="ph__slide"
+          data-ph-slide={i}
+          data-on={i === 0 ? '' : undefined}
+          data-first-viewport-exempt={i === 0 ? undefined : ''}
+          data-ph-later={i === 0 ? undefined : ''}
+        >
+          <FamilyPhoto
+            image={pair[side]}
+            standIn={pair.standIns[s]}
+            width={960}
+            sizes="50vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+          />
+        </div>
+      ))}
+    </div>
+  ))}
+  {tall.length > 0 && (
+    <p class="ph__words" aria-hidden="true" data-contrast-decorative data-ph-words>
+      {tall.map((w) => (
+        <span>{w}</span>
+      ))}
+    </p>
+  )}
+  <div class="ph__foot">
+    <h1 id={headingId} class="ph__line">
+      {line}
+    </h1>
+    <a class="fam-pill fam-pill--light" href={ctaHref(cta, '/contact/')}>
+      {label}
+    </a>
+  </div>
+  {set.length > 1 && (
+    <div class="ph__pager" role="group" aria-label="Choose photographs" data-ph-pager hidden>
+      {set.map((_, i) => (
+        <button type="button" data-ph-go={i} aria-current={i === 0 ? 'true' : 'false'}>
+          <span class="sr-only">Photographs </span>
+          {two(i + 1)}
+        </button>
+      ))}
+      <button type="button" class="ph__pause" data-ph-pause aria-pressed="false">
+        Pause
+      </button>
+    </div>
+  )}
+</section>
+
+<script>
+  // The paired change: both halves move to the same pair, the right one HALF_BEAT later.
+  const HOLD_MS = 5200;
+  const HALF_BEAT = 450;
+  const timers: number[] = [];
+
+  function setup(hero: HTMLElement) {
+    const halves = [...hero.querySelectorAll<HTMLElement>('[data-ph-half]')].map((h) => [
+      ...h.querySelectorAll<HTMLElement>('[data-ph-slide]'),
+    ]);
+    const pager = hero.querySelector<HTMLElement>('[data-ph-pager]');
+    const words = hero.querySelector<HTMLElement>('[data-ph-words]');
+    const auto = navigator.webdriver;
+    const moving = document.documentElement.classList.contains('motion') && !auto;
+    if (words && moving) requestAnimationFrame(() => words.setAttribute('data-in', ''));
+    if (!pager) return;
+    const go = [...pager.querySelectorAll<HTMLButtonElement>('[data-ph-go]')];
+    const pause = pager.querySelector<HTMLButtonElement>('[data-ph-pause]');
+    let at = 0;
+    let paused = !moving;
+    pager.hidden = false;
+    if (pause) {
+      pause.hidden = !moving;
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.setAttribute('aria-pressed', String(paused));
+        pause.textContent = paused ? 'Play' : 'Pause';
+      });
+    }
+    // The later pairs sit in the viewport behind the first, so `loading="lazy"` alone would
+    // fetch all of them at once and slow the first pair (the page's largest paint). They stay
+    // display:none (data-ph-later) until the page has loaded or someone uses the pager.
+    const release = () =>
+      hero.querySelectorAll('[data-ph-later]').forEach((el) => el.removeAttribute('data-ph-later'));
+    if (document.readyState === 'complete') release();
+    else window.addEventListener('load', release, { once: true });
+    const show = (n: number) => {
+      release();
+      at = (n + go.length) % go.length;
+      halves.forEach((slides, k) => {
+        const apply = () => slides.forEach((el, j) => el.toggleAttribute('data-on', j === at));
+        if (k === 0 || !moving) apply();
+        else timers.push(window.setTimeout(apply, HALF_BEAT));
+      });
+      go.forEach((b, j) => b.setAttribute('aria-current', j === at ? 'true' : 'false'));
+    };
+    go.forEach((b, j) => b.addEventListener('click', () => show(j)));
+    if (moving) {
+      timers.push(
+        window.setInterval(() => {
+          if (!paused && !document.hidden) show(at + 1);
+        }, HOLD_MS),
+      );
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-paired-hero]').forEach(setup);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    timers.splice(0).forEach((t) => {
+      window.clearInterval(t);
+      window.clearTimeout(t);
+    });
+  });
+</script>

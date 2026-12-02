@@ -102,6 +102,12 @@ const SECTION_ARMS = `
       ...,
       groups[]{ ..., cards[]{ ..., image${IMAGE_PROJECTION}, link${CTA_PROJECTION} } }
     },
+    // Direction E's home blocks (homeSections.ts).
+    _type == "pairedHero" => { ..., cta${CTA_PROJECTION}, pairs[]{ _key, left${IMAGE_PROJECTION}, right${IMAGE_PROJECTION} } },
+    _type == "meetBand" => { ..., portrait${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION} },
+    _type == "sessionScroll" => { ..., cta${CTA_PROJECTION}, frames[]{ _key, caption, frameWidth, image${IMAGE_PROJECTION} } },
+    _type == "miniSessions" => { ..., tiles[]{ _key, title, when, bookingStatus, image${IMAGE_PROJECTION}, link${CTA_PROJECTION} } },
+    _type == "wallFeature" => { ..., image${IMAGE_PROJECTION}, cta${CTA_PROJECTION} },
     _type == "coverHero" => { ..., portrait${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION} }, // scaffold: stories
     _type == "crewSection" => { ..., link${CTA_PROJECTION} }, // scaffold: stories
     _type == "signedClose" => { ..., cta${CTA_PROJECTION}, signatureImage${IMAGE_PROJECTION} }, // scaffold: stories
@@ -254,7 +260,7 @@ export function sectionsProjection(field = 'pageBuilder'): string {
 // DEREFERENCED down to a type + slug. src/lib/nav-href.ts turns that into an
 // href. The field list is separate from the braces so it can also be spread
 // into a projection that adds children (navItems' dropdown groups).
-const NAV_LINK_FIELDS = `_key, _type, label, linkType, href, externalUrl,
+const NAV_LINK_FIELDS = `_key, _type, label, sublabel, linkType, href, externalUrl,
     "slug": internalPage->slug.current,
     "docType": internalPage->_type,
     "pageArchived": internalPage->archived`;

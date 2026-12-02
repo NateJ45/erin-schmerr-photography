@@ -1,0 +1,42 @@
+---
+// Safe to edit by hand
+// The stacked wordmark (direction E, 2026-12-02; after Brett Stanley's): the business name's
+// first word in Big Shoulders Display 900 capitals, the rest under it at half the size in 700
+// capitals, tracked open. Live text, so it is crisp at every size and takes the colour of
+// where it sits (ink on cream, white over a photo). scripts/build-wordmark.mjs draws the same
+// mark as outlined SVG for the places web fonts cannot reach (an <img>, the favicon).
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = '' } = Astro.props;
+const [first, ...rest] = name.trim().split(/\s+/);
+---
+
+<span class={`tate-mark ${className}`}>
+  <span class="tate-mark__name">{first}</span>{' '}
+  {rest.length > 0 && <span class="tate-mark__sub">{rest.join(' ')}</span>}
+</span>
+
+<style>
+  .tate-mark {
+    display: inline-flex;
+    flex-direction: column;
+    font-family: var(--font-poster);
+    text-transform: uppercase;
+    line-height: 0.86;
+    color: inherit;
+  }
+  .tate-mark__name {
+    font-weight: 900;
+    font-size: var(--tate-mark-size, clamp(1.7rem, 2.8vw, 2.6rem));
+    letter-spacing: 0.01em;
+  }
+  .tate-mark__sub {
+    margin-top: 0.35em;
+    font-weight: 700;
+    font-size: calc(var(--tate-mark-size, clamp(1.7rem, 2.8vw, 2.6rem)) * 0.42);
+    letter-spacing: 0.12em;
+  }
+</style>

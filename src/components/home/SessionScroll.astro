@@ -1,0 +1,121 @@
+---
+// Safe to edit by hand
+// Page-builder block `sessionScroll` (homeSections.ts): "One afternoon, start to finish",
+// direction E's centre (after Avagyan's one unbroken gallery).
+//
+//   ┌──────────────┬──────────────────────────────┐
+//   │ sage panel   │ photo, full width            │
+//   │ (sticky):    ├──────────────┬───────────────┤
+//   │ heading,     │ half         │ half          │  <- one session, in order,
+//   │ sessions and ├──────────────┴───────────────┤     scrolling past the panel
+//   │ prices,      │ photo, full width            │
+//   │ [Book]       │ ...                          │
+//   └──────────────┴──────────────────────────────┘
+//
+// The pale sage panel (#dfe7df, ink #2f4a40; the page's one coloured field) holds still while
+// the photographs of ONE session scroll by beside it. Two half-width photos in a row sit side
+// by side. Below 860px the panel sits on top and the photos follow. Each photo rises in as it
+// arrives through the site's own [data-reveal] (scoped to html.motion, so at rest without it).
+// SELF_CONTAINED: draws its own ground. No colour field (rule 9).
+import FamilyPhoto from './FamilyPhoto.astro';
+import { ctaHref } from '@/lib/cta-href';
+import { STAND_IN_SESSION } from '@/lib/family-placeholders';
+import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/home-families.css';
+
+type Frame = {
+  _key: string;
+  caption?: string;
+  frameWidth?: 'full' | 'half';
+  image?: SanityImageObject | null;
+};
+
+interface Props {
+  heading?: string;
+  penWords?: string;
+  intro?: string;
+  sessions?: { _key: string; name?: string; note?: string; price?: string }[] | null;
+  cta?: ProjectedCtaBlock | null;
+  frames?: Frame[] | null;
+  headingId?: string;
+}
+
+const { heading, penWords, intro, sessions, cta, frames, headingId = 'work' } = Astro.props;
+
+type Shown = { key: string; caption?: string; image?: SanityImageObject | null; standIn: string };
+const list: (Shown & { half: boolean })[] = frames?.length
+  ? frames.map((f, i) => ({
+      key: f._key,
+      caption: f.caption,
+      image: f.image,
+      standIn: STAND_IN_SESSION[i % STAND_IN_SESSION.length][0],
+      half: f.frameWidth === 'half',
+    }))
+  : STAND_IN_SESSION.map(([standIn, caption, width], i) => ({
+      key: `stand-in-${i}`,
+      caption,
+      standIn,
+      half: width === 'half',
+    }));
+
+// Group the stream into rows: a full photo alone, or two halves in a row (a half with no
+// partner shows full width).
+const rows: Shown[][] = [];
+for (let i = 0; i < list.length; i++) {
+  if (list[i].half && list[i + 1]?.half) {
+    rows.push([list[i], list[i + 1]]);
+    i++;
+  } else rows.push([list[i]]);
+}
+---
+
+<section class="work" id="work" aria-labelledby={headingId}>
+  <div class="work__panel">
+    <div>
+      <h2 id={headingId} class="work__title">
+        {heading}
+        {penWords && <em class="work__pen">{penWords}</em>}
+      </h2>
+      {intro && <p class="work__intro">{intro}</p>}
+      {sessions && sessions.length > 0 && (
+        <ul class="work__sessions">
+          {sessions.map((s) => (
+            <li>
+              <div>
+                <b>{s.name}</b>
+                {s.note && <small>{s.note}</small>}
+              </div>
+              {s.price && <span>{s.price}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {cta?.label && (
+      <a class="fam-pill work__book" href={ctaHref(cta)}>
+        {cta.label}
+      </a>
+    )}
+  </div>
+  <div class="work__stream">
+    {rows.map((row) => (
+      <div class:list={['work__row', row.length === 2 && 'work__row--pair']}>
+        {row.map((f) => (
+          <figure data-reveal>
+            <FamilyPhoto
+              image={f.image}
+              standIn={f.standIn}
+              width={row.length === 2 ? 640 : 1100}
+              sizes={
+                row.length === 2
+                  ? '(min-width: 54rem) 33vw, 50vw'
+                  : '(min-width: 54rem) 66vw, 100vw'
+              }
+            />
+            {f.caption && <figcaption>{f.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>

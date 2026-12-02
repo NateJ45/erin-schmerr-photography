@@ -1,0 +1,60 @@
+---
+// Safe to edit by hand
+// One photograph in direction E's home blocks (homeSections.ts, 2026-12-02): the Studio's
+// photo when one is set (through SanityImage), otherwise a stand-in from
+// src/assets/placeholders/families/ (through Astro's <Image>, so it is resized and served as
+// WebP like any local asset). Square corners, no frame, no shadow (DESIGN.md). The picture
+// fills its box (object-fit: cover); the box's shape is the caller's CSS.
+import { Image } from 'astro:assets';
+import SanityImage from '@/components/SanityImage.astro';
+import { STAND_INS, standInAlt } from '@/lib/family-placeholders';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+
+interface Props {
+  image?: SanityImageObject | null;
+  /** The stand-in's id (p01 ... p19) when no photo is set. */
+  standIn: string;
+  /** The widest the photo ever shows, in CSS pixels. */
+  width: number;
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+}
+
+const {
+  image,
+  standIn,
+  width,
+  sizes,
+  loading = 'lazy',
+  fetchpriority,
+  class: className = '',
+} = Astro.props;
+const local = STAND_INS[standIn] ?? Object.values(STAND_INS)[0];
+const widths = [480, 768, 1100, 1600].filter((w) => w <= width * 1.5);
+---
+
+{image?.asset ? (
+  <SanityImage
+    source={image}
+    width={width}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    quality={70}
+    class={`fam-photo ${className}`}
+  />
+) : (
+  <Image
+    src={local}
+    alt={standInAlt(standIn)}
+    widths={widths.length ? widths : [width]}
+    sizes={sizes}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    quality={70}
+    format="webp"
+    class={`fam-photo ${className}`}
+  />
+)}

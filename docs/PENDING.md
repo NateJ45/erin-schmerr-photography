@@ -150,9 +150,21 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
-### 37. Families-first reskin to direction E (opened 2026-12-02)
+### 37. Families-first reskin to direction E (opened 2026-12-02; built 2026-12-02)
 
-Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision, Carry forward). `brand.config.json` can carry the palette, fonts and radius; it cannot carry the split two-photo hero with its paired slideshow and pager, the stacked wordmark and nav pen sublabels, the sticky sage panel beside one unbroken session scroll, the mini-session status tiles, or the section order. Blocked on: the reskin session (reskin skill, then layout work in `src/`), and on Erin's real photos, including one whole session in order and photos chosen as hero pairs.
+Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision, Carry forward); the system is `DESIGN.md` "Side by Side".
+
+**Done (branch `design/reskin-direction-e`):** the palette, fonts and pill buttons through `brand.config.json` (the jewel tokens retuned to E's family on the inner pages); the stacked Big Shoulders wordmark and favicon; the six home blocks (`pairedHero`, `meetBand`, `sessionScroll`, `miniSessions`, `wallFeature`, `kindQuote`) and the one-line "As published in"; the section order in `DEFAULT_HOME_SECTIONS`; the header with pen sublabels and the rose "Book your session" pill; Bodoni Moda and Jost uninstalled; `scripts/set-home-families.mjs` (writes the same blocks and the menu to the dataset); the section thumbnails reshot; `tests/home-families.spec.ts` (replacing `cover-cinema.spec.ts`).
+
+**Still open:**
+
+- **Run `scripts/set-home-families.mjs` on production** after the PR deploys, under the write protocol (back up, dry run, `--apply` with `NCS_PRODUCTION_WRITE=yes`, verify, rebuild). Until then the live home is the Cinema from the dataset, in the new colours and fonts.
+- **Erin's photographs:** five hero pairs, the Meet Erin portrait, one whole session in order (with captions), three mini tiles and the wall photo. Each block shows labelled Unsplash stand-ins until then.
+- **Erin's words and facts:** session prices (`$[price]`), what each session is, mini dates and places (`[date], [place]`), the minis' length and cadence, the Meet Erin copy, a real kind quote, and which magazine names go on the home line.
+- **Client galleries** in the menu ("sign in"), once the gallery provider is chosen; no link is shown until there is an address.
+- **Inner pages to E's grammar.** About, Stories, Press, Sessions, Contact, the guide and the quiet pages keep Soft Focus Editorial's structure in E's colours and fonts. Their CSS still asks for italic display type in places (now held upright by `font-synthesis-style: none`) and some headings set tight for Bodoni (the About h1's lines nearly touch in Marcellus). The footer and the phone menu keep their 2026-11-20 structure on the retuned jewels.
+- **Rose on cream is 4.87:1**, AA with little room: never lighten it or set it below 14px.
+- **PENDING 36:** the share-card workaround in `scripts/lib/og-card.mjs` now points at the Marcellus Latin file instead of Bodoni; the starter fix still stands.
 
 (PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
 

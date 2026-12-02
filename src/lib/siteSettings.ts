@@ -37,7 +37,7 @@ import { getSectionVisibility, type SectionVisibility } from '@/lib/sectionVisib
 
 /** One header menu entry: a plain link, or a dropdown group of links. */
 export type NavItem =
-  | { kind: 'flat'; label: string; href: string }
+  | { kind: 'flat'; label: string; href: string; sublabel?: string }
   | { kind: 'dropdown'; label: string; items: ResolvedNavLink[] };
 
 /** One titled column of footer links. */
@@ -62,6 +62,8 @@ export interface HeaderSecondary {
 /** A header menu entry as it comes from Sanity: a navLink, or a navGroup. */
 export interface RawNavItem extends RawNavLink {
   links?: (RawNavLink | null)[] | null;
+  /** The pen sublabel under a header link (direction E, navLink.ts). */
+  sublabel?: string | null;
 }
 
 /** A footer column as it comes from Sanity. */
@@ -132,7 +134,12 @@ export interface ResolvedChromeSettings {
  */
 export function fallbackNavItems(_visible: SectionVisibility): NavItem[] {
   return [
-    { kind: 'flat', label: 'About', href: '/about/' }, // scaffold: about
+    // Direction E (2026-12-02): what parents look for, each with its pen sublabel.
+    { kind: 'flat', label: 'Sessions', href: '/#work', sublabel: 'the work' },
+    { kind: 'flat', label: 'Minis', href: '/#minis', sublabel: 'dates' },
+    { kind: 'flat', label: 'Wall art', href: '/#wall', sublabel: 'prints and albums' },
+    { kind: 'flat', label: 'About', href: '/about/', sublabel: 'meet Erin' }, // scaffold: about
+    { kind: 'flat', label: 'Editorial', href: '/stories/', sublabel: 'published' }, // scaffold: stories
   ];
 }
 
@@ -180,7 +187,8 @@ function navFromSettings(items?: RawNavItem[] | null): NavItem[] | null {
     }
     const href = navHref(item);
     if (item?.label && href) {
-      mapped.push({ kind: 'flat', label: item.label, href });
+      const sublabel = clean(item.sublabel);
+      mapped.push({ kind: 'flat', label: item.label, href, ...(sublabel ? { sublabel } : {}) });
     }
   }
   return mapped.length > 0 ? mapped : null;

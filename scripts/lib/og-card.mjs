@@ -39,15 +39,14 @@ function siteName() {
 const NAME = siteName();
 
 /**
- * The display face for the cards: Bodoni Moda's Latin file (2026-11-20). render-og's
- * file picker (PORTABLE) scores "-latin-" as a substring, so for @fontsource-variable/
- * bodoni-moda it ties the Latin file with the latin-ext one and takes latin-ext, which
- * has no a-z, and every card came out in Georgia. Until that is fixed in the starter
- * (docs/PENDING.md), this swaps the embedded face for the right file.
+ * The display face for the cards: Marcellus's Latin file (direction E, 2026-12-02). Kept as
+ * an explicit swap because render-og's file picker (PORTABLE) scores "-latin-" as a
+ * substring and can take a latin-ext file with no a-z (docs/PENDING.md 36); naming the file
+ * here keeps the cards in the brand face whatever the package ships.
  */
 const DISPLAY_FONT = resolve(
   root,
-  'node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2',
+  'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2',
 );
 export function withBrandFont(html) {
   let uri;
@@ -58,11 +57,7 @@ export function withBrandFont(html) {
   }
   return html.replace(
     /@font-face\{font-family:BrandDisplay;src:url\(data:font\/woff2;base64,[^)]*\)[^}]*\}/,
-    // A share card is mostly seen as a small thumbnail, so it takes a fixed, sturdier
-    // optical size (24) rather than the hairline 96 cut its 96px wordmark would get.
-    () =>
-      `@font-face{font-family:BrandDisplay;src:url(${uri}) format('woff2');font-display:block}` +
-      `body{font-variation-settings:'opsz' 24}`,
+    () => `@font-face{font-family:BrandDisplay;src:url(${uri}) format('woff2');font-display:block}`,
   );
 }
 
