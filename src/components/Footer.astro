@@ -158,26 +158,27 @@ const photos = (await getDarkroomData()).covers.filter((c) => c.src);
 // The name's clip geometry (objectBoundingBox units, see the clipPath below). The word is
 // set at NAME_FS in a NAME_W x NAME_H box, its baseline at NAME_BASE and its first ink at
 // x = 0. textLength pins the advance (NAME_ADV), so the word holds its width even before the
-// face loads. Measured for Bodoni Moda "Tate" (2026-11-20: at 560px the advance is 1087, ink
-// from 9 to 1063, cap 420, descent 9), scaled so the ink spans the box with no stretch; a fork
-// with another word re-measures (DESIGN.md, Footer).
+// face loads. Measured for Marcellus "Tate" (2026-12-02, direction E: at 560px the advance is
+// 1092, ink from 0 to 1077, cap 394, descent 9), scaled so the ink spans the box with no
+// stretch; a fork with another word or face re-measures (DESIGN.md, Footer).
 const NAME_W = 1000;
-const NAME_H = 412;
-const NAME_BASE = 402;
-const NAME_FS = 531;
-const NAME_ADV = 1031;
-const NAME_X = -8;
+const NAME_H = 376;
+const NAME_BASE = 367;
+const NAME_FS = 520;
+const NAME_ADV = 1014;
+const NAME_X = 0;
 
 // One tile per letter, in the same NAME_W x NAME_H units: each letter holds ONE photograph,
 // cropped (chrome-data.ts, NAME_LETTER_PICKS) to the rich part of it, so no letter lands on
-// sky or a pale wall. Measured from the glyphs' advances at the textLength above (T -8 to 285,
-// a to 563, t to 743, e to 1023) and their ink tops (cap 0, t 0.2, a and e 0.34 of the
-// height), each a little wider than its ink. A fork with another word re-measures these too.
+// sky or a pale wall. Measured from the kerned glyph starts at the size above (T 0, a 264,
+// t 533, e 732) and their ink (T 0 to 317, a 280 to 507, t 533 to 727, e 748 to 1000; tops:
+// cap 0, t 0.05, a and e 0.26 of the height), each a little wider than its ink. A fork with
+// another word re-measures these too.
 const NAME_TILES = [
-  { x: 0, y: 0, w: 290, h: 1 },
-  { x: 283, y: 0.34, w: 282, h: 0.66 },
-  { x: 561, y: 0.2, w: 184, h: 0.8 },
-  { x: 741, y: 0.34, w: 259, h: 0.66 },
+  { x: 0, y: 0, w: 322, h: 1 },
+  { x: 276, y: 0.25, w: 236, h: 0.75 },
+  { x: 528, y: 0.04, w: 204, h: 0.96 },
+  { x: 744, y: 0.25, w: 256, h: 0.75 },
 ];
 // The picture is drawn this much taller than its tile, so the scrubbed drift can move it up.
 const NAME_DRIFT = 1.1;

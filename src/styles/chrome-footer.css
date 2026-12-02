@@ -345,7 +345,7 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
 .bqf-name {
   position: relative;
   display: block;
-  aspect-ratio: var(--bqf-name-ratio, 1000 / 412);
+  aspect-ratio: var(--bqf-name-ratio, 1000 / 376);
   text-decoration: none;
   will-change: transform;
 }
