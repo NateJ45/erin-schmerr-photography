@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C: Bright Rooms</title>
+<!-- Fonts: Archivo (wide, black, display + text) + Bodoni Moda italic (swash accents). Reference: House of Honey hero (details.so/inspo/houseofhoney-e1c8b0). Photos: Unsplash stand-ins. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&display=swap" rel="stylesheet">
+<style>
+  :root { --sky:#d3e3ee; --apricot:#f5dcc4; --butter:#f6edc8; --ink:#2a1b18; --tomato:#b8402b; --ease:cubic-bezier(.79,.14,.15,.86); }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Archivo",system-ui,sans-serif; color:var(--ink); background:var(--sky); font-size:1.02rem; line-height:1.5; }
+  a { color:inherit; }
+  a:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  img { display:block; width:100%; height:100%; object-fit:cover; }
+  .it { font-family:"Bodoni Moda",serif; font-style:italic; font-weight:400; }
+  .black { font-weight:900; font-stretch:125%; text-transform:uppercase; letter-spacing:-.01em; }
+
+  .top { display:flex; justify-content:space-between; align-items:center; padding:8px 6px; font-size:.95rem; }
+  .top nav { display:flex; gap:22px; align-items:center; }
+  .top nav a { text-decoration:none; }
+  .top .m { display:inline-grid; place-items:center; width:30px; height:22px; background:var(--ink); color:var(--sky); font-weight:900; font-size:.8rem; }
+  .top .book { text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
+  .top .book span { background:var(--ink); color:var(--sky); width:20px; height:20px; display:grid; place-items:center; font-size:.8rem; }
+  @media (max-width:760px){ .top nav a.hide-s { display:none; } }
+
+  .mast { padding:clamp(20px,4vw,48px) 6px clamp(14px,2vw,24px); }
+  .mast h1 { display:flex; align-items:center; justify-content:space-between; font-size:clamp(2.6rem,9.6vw,11.5rem); line-height:.82; }
+  .mast h1 .it { white-space:nowrap; font-size:.5em; text-transform:none; letter-spacing:0; margin:0 .06em; transform:translateY(-.04em) rotate(-6deg); display:inline-block; color:var(--tomato); }
+  .tags { display:flex; justify-content:space-between; gap:16px; margin-top:clamp(18px,3vw,36px); font-size:clamp(1rem,1.9vw,1.6rem); line-height:1.05; text-transform:uppercase; font-weight:500; font-stretch:110%; }
+  .tags p:last-child { text-align:right; }
+  @media (max-width:640px){ .mast h1 { flex-wrap:wrap; justify-content:flex-start; } }
+
+  /* full-bleed slideshow: next slide wipes in from the right */
+  .show { position:relative; height:min(100svh,920px); overflow:hidden; background:#ddd; }
+  .slide { position:absolute; inset:0; overflow:hidden; }
+  .slide img { position:absolute; inset:-9.5%; width:119%; height:119%; transform-origin:50% 50%; }
+  .slide { visibility:hidden; } .slide.cur { z-index:1; visibility:visible; } .slide.next { z-index:2; visibility:visible; }
+  .slide img { inset:auto; top:-9.5%; left:-9.5%; width:119%; height:119%; }
+  .show .count { position:absolute; z-index:5; right:14px; bottom:12px; background:var(--sky); padding:4px 10px; font-size:.85rem; }
+
+  .follower { position:fixed; left:0; top:0; width:44px; height:44px; pointer-events:none; z-index:9999; opacity:0; transition:opacity .4s; }
+  @media (pointer:coarse){ .follower { display:none; } }
+
+  section { padding:clamp(64px,9vw,128px) 6px; }
+  .h2 { font-size:clamp(2.6rem,9vw,8rem); line-height:.86; }
+  .h2 .it { text-transform:none; color:var(--tomato); font-size:.7em; }
+
+  .sessions { background:var(--apricot); }
+  .s-grid { display:grid; grid-template-columns:1fr; gap:36px; margin-top:clamp(40px,6vw,80px); }
+  @media (min-width:900px){ .s-grid { grid-template-columns:1.1fr .9fr 1fr; align-items:start; } .s-grid > :nth-child(2) { margin-top:14vw; } .s-grid > :nth-child(3) { margin-top:5vw; } }
+  .s-grid figure { display:grid; gap:12px; }
+  .s-grid .ph { aspect-ratio:4/5; overflow:hidden; }
+  .s-grid h3 { font-weight:900; font-stretch:125%; text-transform:uppercase; font-size:clamp(1.6rem,2.6vw,2.4rem); line-height:.95; }
+  .s-grid h3 .it { text-transform:none; font-weight:400; color:var(--tomato); }
+  .s-grid p { max-width:36ch; }
+  .s-grid .from { font-family:"Bodoni Moda",serif; font-style:italic; font-size:1.2rem; }
+  .minis { margin-top:56px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:baseline; border-top:2px solid var(--ink); padding-top:16px; }
+  .minis b { font-weight:900; font-stretch:125%; text-transform:uppercase; font-size:1.3rem; }
+
+  .how { background:var(--sky); }
+  .how ol { list-style:none; padding:0; margin-top:24px; }
+  .how li { display:grid; grid-template-columns:1fr; gap:8px; border-top:2px solid var(--ink); padding:14px 0 18px; }
+  @media (min-width:900px){ .how li { grid-template-columns:1fr 30ch; align-items:end; } }
+  .how li b { font-weight:900; font-stretch:125%; text-transform:uppercase; font-size:clamp(2rem,6.4vw,5.6rem); line-height:.88; }
+  .how li span { font-family:"Bodoni Moda",serif; font-style:italic; font-size:1.25rem; line-height:1.25; }
+
+  .words { background:var(--butter); display:grid; grid-template-columns:1fr; gap:40px; }
+  @media (min-width:900px){ .words { grid-template-columns:1fr 1fr; align-items:center; } }
+  .words .ph { aspect-ratio:1; overflow:hidden; border-radius:50%; max-width:520px; }
+  .words blockquote { font-family:"Bodoni Moda",serif; font-style:italic; font-size:clamp(1.8rem,3.4vw,3rem); line-height:1.12; }
+  .words cite { display:block; margin-top:14px; font-style:normal; font-family:"Archivo",sans-serif; font-size:.95rem; }
+
+  .press { background:var(--ink); color:var(--sky); padding:22px 6px; display:flex; flex-wrap:wrap; gap:10px 30px; align-items:baseline; }
+  .press b { font-weight:900; font-stretch:125%; text-transform:uppercase; }
+  .press .it { font-size:1.3rem; }
+
+  .end { background:var(--sky); padding:clamp(56px,8vw,110px) 6px 24px; }
+  .end a.big { display:block; text-decoration:none; font-size:clamp(3rem,12.5vw,13rem); line-height:.84; }
+  .end a.big .it { text-transform:none; color:var(--tomato); font-size:.7em; }
+  .end a.big:hover .it { text-decoration:underline; text-decoration-thickness:2px; }
+  footer { background:var(--sky); padding:0 6px 32px; display:grid; gap:4px; font-size:.86rem; }
+</style>
+</head>
+<body>
+<div class="top">
+  <nav aria-label="Main">
+    <a class="m" href="#" aria-label="Tate home">T</a>
+    <a href="#sessions">Sessions</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#words">Kind words</a><a class="hide-s" href="#press">Press room</a>
+  </nav>
+  <a class="book" href="#book">Book a session <span aria-hidden="true">&rarr;</span></a>
+</div>
+
+<header class="mast">
+  <h1 class="black" aria-label="Tate fine art family portraits">Tate<span class="it">fine art</span>Family</h1>
+  <div class="tags"><p>Portraits of children<br>and families</p><p>Outdoors and at home<br>West Chester and Cincinnati</p></div>
+</header>
+
+<div class="show" id="show" aria-label="Slideshow of family portraits">
+  <div class="slide cur"><img src="photos/p01.jpg" alt="Stand-in: a mother lifting her daughter in a meadow"></div>
+  <div class="slide"><img src="photos/p08.jpg" alt="Stand-in: a girl running through wildflowers"></div>
+  <div class="slide"><img src="photos/p03.jpg" alt="Stand-in: a family walking a sunlit path"></div>
+  <div class="slide"><img src="photos/p04.jpg" alt="Stand-in: a family flying a kite under a blue sky"></div>
+  <div class="slide"><img src="photos/p06.jpg" alt="Stand-in: two children in tall golden grass"></div>
+  <span class="count" id="count">01 / 05</span>
+</div>
+
+<main>
+  <section class="sessions" id="sessions" aria-labelledby="hs">
+    <h2 class="h2 black" id="hs">Pick your <span class="it">kind of</span> day</h2>
+    <div class="s-grid">
+      <figure><div class="ph"><img src="photos/p03.jpg" alt="Stand-in: family on a path"></div><h3>Family <span class="it">all of you</span></h3><p>Everyone together, about an hour, outdoors or at home. Grandparents and dogs welcome.</p><span class="from">from $[price]</span></figure>
+      <figure><div class="ph"><img src="photos/p09.jpg" alt="Stand-in: girl in red boots in dry grass"></div><h3>Little <span class="it">ones</span></h3><p>Children's portraits at their own pace, in the places they love.</p><span class="from">from $[price]</span></figure>
+      <figure><div class="ph"><img src="photos/p10.jpg" alt="Stand-in: girl in a flower crown"></div><h3>Signature <span class="it">fine art</span></h3><p>Styled, with wardrobe and a story we dream up together. Made to hang.</p><span class="from">from $[price]</span></figure>
+    </div>
+    <div class="minis"><b>Mini sessions</b><span class="it">twenty minutes, a few dates a year</span><a href="#">Get on the list</a></div>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="hh">
+    <h2 class="h2 black" id="hh">How it <span class="it">goes</span></h2>
+    <ol>
+      <li><b>Say hello</b><span>Tell me about your family. I write back within a day.</span></li>
+      <li><b>We plan</b><span>The place, the light, and a little guide on what to wear.</span></li>
+      <li><b>We play</b><span>Outdoors or at home. No stiff poses, lots of running about.</span></li>
+      <li><b>On your walls</b><span>At your viewing we choose framed prints and an heirloom album.</span></li>
+    </ol>
+  </section>
+
+  <section class="words" id="words" aria-label="Kind words">
+    <div class="ph"><img src="photos/p14.jpg" alt="Stand-in: a little boy kissing his sister's cheek"></div>
+    <blockquote>"Our kids forgot she was there. That's the whole secret, and you can see it in every picture." <cite>[Placeholder] A family in Mason</cite></blockquote>
+  </section>
+
+  <div class="press" id="press"><b>Press room</b><span class="it">[Magazine]</span><span class="it">[Magazine]</span><span class="it">[Magazine]</span><a href="#">Erin's editorial work</a></div>
+
+  <div class="end" id="book"><a class="big black" href="#">Book <span class="it">a</span> session</a></div>
+</main>
+<footer>
+  <span><b>Tate Fine Art Photography</b>, Erin Schmerr. West Chester and Cincinnati, Ohio.</span>
+  <span><b>Bet:</b> parents want joy and colour, so the site should feel like a bright, happy room with big photos moving through it.</span>
+  <span><b>Rejects:</b> no quiet off-white, no thin type, no grid of thumbnails, no stock hero headline.</span>
+  <span><b>Costs:</b> loud; the colour grounds must sit well with Erin's palette; the slideshow hides all but one photo at a time.</span>
+</footer>
+
+<svg class="follower" id="follower" viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#2a1b18" stroke-width="1.2" stroke-linecap="round"><path d="M22 40 V20"/><path d="M22 20 L14 6 M22 20 L22 4 M22 20 L30 6 M22 20 L9 12 M22 20 L35 12 M22 20 L17 4 M22 20 L27 4"/></g><circle cx="22" cy="20" r="2" fill="#b8402b"/></svg>
+
+<script>
+  const auto = navigator.webdriver, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // slideshow: 4s dwell, 1.9s wipe from the right with a slight scale and turn
+  const slides = [...document.querySelectorAll('.slide')], count = document.getElementById('count');
+  let cur = 0, busy = false;
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  function go() {
+    if (busy || document.hidden) return; busy = true;
+    const a = slides[cur], n = (cur + 1) % slides.length, b = slides[n];
+    b.classList.add('next'); const t0 = performance.now();
+    (function step(t) {
+      const p = ease(Math.min((t - t0) / 1900, 1));
+      b.style.clipPath = `inset(0 0 0 ${100 - p * 100}%)`;
+      a.querySelector('img').style.transform = `translateX(${-2.4*p}%) scale(${1 - .042*p}) rotate(${-.35*p}deg)`;
+      b.querySelector('img').style.transform = `scale(${1.072 - .072*p}) rotate(${.45 - .45*p}deg)`;
+      if (p < 1) return requestAnimationFrame(step);
+      a.classList.remove('cur'); a.querySelector('img').style.transform = ''; b.classList.replace('next', 'cur'); b.style.clipPath = '';
+      cur = n; count.textContent = String(n + 1).padStart(2, '0') + ' / 0' + slides.length; busy = false;
+    })(t0);
+  }
+  if (!auto && !still) setInterval(go, 5900);
+  // a dandelion seed drifts after the pointer on a soft spring
+  const f = document.getElementById('follower');
+  if (!auto && !still && matchMedia('(pointer:fine)').matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0;
+    addEventListener('mousemove', e => { tx = e.clientX + 30; ty = e.clientY + 30; f.style.opacity = 1; });
+    (function loop() { const k = .02, d = .86; vx = (vx + (tx - x) * k) * d; vy = (vy + (ty - y) * k) * d; x += vx; y += vy; f.style.transform = `translate(${x - 22}px, ${y - 22}px) rotate(${vx * 1.2}deg)`; requestAnimationFrame(loop); })();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction D: The Contact Sheet</title>
+<!-- Fonts: Instrument Sans (text and display) + IBM Plex Mono (frame numbers, index) + Caveat (grease-pencil notes only). Concept: a photographer's contact sheet on a light table; picks circled in red. Photos: Unsplash stand-ins. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --table:#f7f6f1; --ink:#161514; --soft:#5a5752; --red:#c9321c; --film:#141312; --edge:#e8a24a; --note:#fbe67a; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Instrument Sans",system-ui,sans-serif; color:var(--ink); font-size:1.02rem; line-height:1.5;
+    background:var(--table); background-image:linear-gradient(rgba(22,21,20,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(22,21,20,.045) 1px,transparent 1px); background-size:32px 32px; }
+  a { color:inherit; }
+  a:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+  img { display:block; width:100%; height:100%; object-fit:cover; }
+  .mono { font-family:"IBM Plex Mono",monospace; font-size:.8rem; }
+  .pencil { font-family:"Caveat",cursive; color:var(--red); font-size:1.5rem; line-height:1; }
+  .wrap { max-width:1360px; margin:0 auto; padding:0 clamp(14px,3vw,32px); }
+
+  header.top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:16px 0; }
+  header.top .name { font-weight:700; font-size:1.1rem; text-decoration:none; }
+  header.top nav { display:flex; gap:20px; align-items:center; }
+  header.top nav a { text-decoration:none; }
+  .boxed { display:inline-block; padding:8px 14px; border:2px solid var(--red); color:var(--red); font-weight:700; text-decoration:none; border-radius:2px 10px 3px 8px; transform:rotate(-1.2deg); }
+  @media (max-width:720px){ header.top nav a.hide-s { display:none; } }
+
+  .hero { display:grid; grid-template-columns:1fr; gap:20px; padding:clamp(24px,5vw,64px) 0 clamp(24px,4vw,48px); }
+  @media (min-width:960px){ .hero { grid-template-columns:1.4fr 1fr; align-items:end; } }
+  .hero h1 { font-weight:700; font-size:clamp(2.6rem,7vw,6.6rem); line-height:.92; letter-spacing:-.035em; }
+  .hero h1 em { font-style:normal; position:relative; white-space:nowrap; }
+  .hero h1 em svg { position:absolute; left:-6%; top:-14%; width:112%; height:130%; overflow:visible; }
+  .hero p { max-width:40ch; font-size:1.15rem; }
+  .hero .meta { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:16px; color:var(--soft); }
+
+  /* film strips */
+  .strip { background:var(--film); padding:22px 10px; position:relative; margin:0 0 18px; box-shadow:0 1px 0 rgba(0,0,0,.08); }
+  .strip::before, .strip::after { content:""; position:absolute; left:0; right:0; height:10px; background:repeating-linear-gradient(90deg,transparent 0 10px,#f7f6f1 10px 18px,transparent 18px 26px); opacity:.85; }
+  .strip::before { top:6px; } .strip::after { bottom:6px; }
+  .frames { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  @media (max-width:720px){ .frames { grid-template-columns:repeat(3,1fr); } }
+  .fr { position:relative; aspect-ratio:3/2; }
+  .fr .n { position:absolute; left:0; bottom:-18px; color:var(--edge); font-family:"IBM Plex Mono",monospace; font-size:.68rem; }
+  .fr.pick svg { position:absolute; inset:-14%; width:128%; height:128%; overflow:visible; pointer-events:none; }
+  .fr.x::after { content:""; position:absolute; inset:0; background:linear-gradient(45deg,transparent 48.5%,var(--red) 49%,var(--red) 51%,transparent 51.5%); opacity:.85; }
+  .notes { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; padding:4px 4px 28px; }
+
+  /* draw-on animation for circles */
+  .draw { stroke-dasharray:420; stroke-dashoffset:0; }
+  .js .draw { stroke-dashoffset:420; transition:stroke-dashoffset 1.2s cubic-bezier(.65,0,.35,1); }
+  .js .in .draw { stroke-dashoffset:0; }
+
+  /* the index: sessions as a dense log */
+  .index { margin:clamp(48px,7vw,96px) 0; }
+  .index h2, .proofs h2 { font-weight:700; font-size:clamp(2rem,4.6vw,3.8rem); letter-spacing:-.03em; line-height:1; margin-bottom:18px; }
+  table { width:100%; border-collapse:collapse; background:rgba(255,255,255,.6); }
+  th, td { text-align:left; padding:14px 12px; border-top:1px solid #d8d5cd; vertical-align:top; }
+  thead th { font-family:"IBM Plex Mono",monospace; font-weight:500; font-size:.75rem; color:var(--soft); border-top:2px solid var(--ink); }
+  tbody th { font-weight:700; font-size:1.35rem; letter-spacing:-.01em; }
+  td.thumb { width:120px; } td.thumb div { width:110px; aspect-ratio:3/2; }
+  @media (max-width:720px){ thead { display:none; } table, tbody, tr, th, td { display:block; } tr { border-top:2px solid var(--ink); padding:8px 0; } th, td { border:0; padding:4px 10px; } td.thumb { display:none; } }
+
+  /* proofs taped to the table */
+  .proofs { margin:clamp(48px,7vw,96px) 0; }
+  .tape-row { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(16px,3vw,40px); }
+  @media (max-width:820px){ .tape-row { grid-template-columns:1fr 1fr; } }
+  .proof { background:#fff; padding:10px 10px 14px; position:relative; box-shadow:0 10px 24px -16px rgba(0,0,0,.45); }
+  .proof:nth-child(odd) { transform:rotate(-1.4deg); } .proof:nth-child(even) { transform:rotate(1.1deg); margin-top:18px; }
+  .proof::before { content:""; position:absolute; top:-10px; left:50%; width:70px; height:20px; transform:translateX(-50%) rotate(-3deg); background:rgba(240,232,200,.85); }
+  .proof .ph { aspect-ratio:4/5; overflow:hidden; }
+  .proof b { display:block; margin-top:10px; }
+  .proof span { color:var(--soft); font-size:.95rem; }
+
+  /* the final print with crop marks */
+  .print { display:grid; grid-template-columns:1fr; gap:32px; align-items:center; margin:clamp(56px,8vw,110px) 0; }
+  @media (min-width:960px){ .print { grid-template-columns:1.2fr 1fr; } }
+  .crop { position:relative; padding:28px; }
+  .crop .ph { aspect-ratio:4/5; overflow:hidden; }
+  .crop i { position:absolute; width:22px; height:22px; border-color:var(--ink); border-style:solid; }
+  .crop i:nth-child(1){ top:8px; left:8px; border-width:1px 0 0 1px; } .crop i:nth-child(2){ top:8px; right:8px; border-width:1px 1px 0 0; }
+  .crop i:nth-child(3){ bottom:8px; left:8px; border-width:0 0 1px 1px; } .crop i:nth-child(4){ bottom:8px; right:8px; border-width:0 1px 1px 0; }
+  .print h2 { font-weight:700; font-size:clamp(2.2rem,5vw,4.4rem); letter-spacing:-.035em; line-height:.95; }
+  .print p { margin-top:16px; max-width:40ch; font-size:1.1rem; }
+
+  .note { background:var(--note); padding:22px 24px 26px; max-width:440px; transform:rotate(-2deg); box-shadow:0 12px 24px -18px rgba(0,0,0,.5); }
+  .note p { font-family:"Caveat",cursive; font-size:1.9rem; line-height:1.1; color:#2b2410; }
+  .note small { display:block; margin-top:10px; font-family:"IBM Plex Mono",monospace; font-size:.75rem; }
+  .bottom { display:grid; grid-template-columns:1fr; gap:40px; margin:clamp(40px,6vw,80px) 0; align-items:start; }
+  @media (min-width:900px){ .bottom { grid-template-columns:1fr 1fr; } }
+  .tears { display:flex; gap:12px; flex-wrap:wrap; }
+  .tears span { width:84px; aspect-ratio:3/4; background:#fff; border:1px solid #d8d5cd; display:grid; place-items:center; font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--soft); text-align:center; padding:4px; transform:rotate(-1deg); }
+  .tears span:nth-child(even) { transform:rotate(1.5deg); }
+
+  footer { border-top:2px solid var(--ink); padding:18px 0 36px; display:grid; gap:4px; font-size:.86rem; color:var(--soft); }
+  footer b { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="name" href="#">Tate Fine Art Photography</a>
+    <nav aria-label="Main"><a class="hide-s" href="#sessions">Sessions</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="#editorial">Editorial</a><a class="boxed" href="#book">Book a session</a></nav>
+  </header>
+
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">Every session ends with the one you'll <em>frame<svg viewBox="0 0 200 80" aria-hidden="true"><path class="draw" d="M14 46 C 10 14, 120 4, 182 26 C 204 36, 192 70, 120 74 C 60 78, 6 66, 18 36" fill="none" stroke="#c9321c" stroke-width="3" stroke-linecap="round"/></svg></em>.</h1>
+    <div>
+      <p>I'm Erin. I photograph children and families outdoors and in their homes around West Chester and Cincinnati. Then we sit down with the whole roll and pick the pictures for your walls.</p>
+      <div class="meta mono"><span>Roll 01</span><span>Family session</span><span>Mason, Ohio</span><span>Golden hour</span></div>
+    </div>
+  </section>
+
+  <div class="strip" aria-label="Contact sheet, roll one">
+    <div class="frames">
+      <div class="fr"><img src="photos/p02.jpg" alt="Stand-in: family silhouettes at sunset"><span class="n">&#9656; 11A</span></div>
+      <div class="fr pick"><img src="photos/p01.jpg" alt="Stand-in: mother lifting daughter in a meadow"><span class="n">&#9656; 12</span><svg viewBox="0 0 100 80" aria-hidden="true"><path class="draw" d="M8 40 C 6 10, 90 2, 94 36 C 98 70, 20 80, 10 52" fill="none" stroke="#c9321c" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <div class="fr x"><img src="photos/p03.jpg" alt="Stand-in: family on a sunlit path"><span class="n">&#9656; 12A</span></div>
+      <div class="fr"><img src="photos/p04.jpg" alt="Stand-in: family flying a kite"><span class="n">&#9656; 13</span></div>
+      <div class="fr"><img src="photos/p07.jpg" alt="Stand-in: toddler walking among dandelions"><span class="n">&#9656; 13A</span></div>
+      <div class="fr pick"><img src="photos/p06.jpg" alt="Stand-in: two children in tall grass"><span class="n">&#9656; 14</span><svg viewBox="0 0 100 80" aria-hidden="true"><path class="draw" d="M10 44 C 4 12, 88 0, 94 38 C 98 74, 16 78, 12 48" fill="none" stroke="#c9321c" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    </div>
+  </div>
+  <div class="notes"><span class="pencil">12, over the fireplace!</span><span class="pencil">14 for the album cover</span></div>
+
+  <div class="strip" aria-label="Contact sheet, roll two">
+    <div class="frames">
+      <div class="fr"><img src="photos/p13.jpg" alt="Stand-in: toddler in a mint tulle dress"><span class="n">&#9656; 21</span></div>
+      <div class="fr"><img src="photos/p11.jpg" alt="Stand-in: girl at a window"><span class="n">&#9656; 21A</span></div>
+      <div class="fr pick"><img src="photos/p09.jpg" alt="Stand-in: girl in red boots"><span class="n">&#9656; 22</span><svg viewBox="0 0 100 80" aria-hidden="true"><path class="draw" d="M12 38 C 8 8, 92 4, 92 40 C 92 76, 14 76, 8 44" fill="none" stroke="#c9321c" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <div class="fr"><img src="photos/p14.jpg" alt="Stand-in: brother kissing sister"><span class="n">&#9656; 22A</span></div>
+      <div class="fr x"><img src="photos/p17.jpg" alt="Stand-in: girl sitting on a hillside"><span class="n">&#9656; 23</span></div>
+      <div class="fr"><img src="photos/p05.jpg" alt="Stand-in: mother holding toddler at sunset"><span class="n">&#9656; 23A</span></div>
+    </div>
+  </div>
+  <div class="notes"><span class="pencil">22, yes. Big print for her room</span><span class="mono">Roll 02 &middot; Little ones &middot; at home and in the garden</span></div>
+
+  <section class="index" id="sessions" aria-labelledby="hs">
+    <h2 id="hs">Sessions</h2>
+    <table>
+      <thead><tr><th>Roll</th><th>Session</th><th>What happens</th><th>Where</th><th>Investment</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="mono">01</td><th>Family</th><td>All of you, about an hour, in the softest light of the day.</td><td>Outdoors or at home</td><td>from $[price]</td><td class="thumb"><div><img src="photos/p03.jpg" alt=""></div></td></tr>
+        <tr><td class="mono">02</td><th>Little ones</th><td>Children at their own pace. Gardens, bedrooms, the tree they always climb.</td><td>Outdoors or at home</td><td>from $[price]</td><td class="thumb"><div><img src="photos/p13.jpg" alt=""></div></td></tr>
+        <tr><td class="mono">03</td><th>Signature fine art</th><td>Styled, with wardrobe and a story we plan together. Made to hang.</td><td>A place we choose together</td><td>from $[price]</td><td class="thumb"><div><img src="photos/p10.jpg" alt=""></div></td></tr>
+        <tr><td class="mono">04</td><th>Mini sessions</th><td>Twenty minutes, a few dates a year. The list hears first.</td><td>One lovely spot</td><td>[dates]</td><td class="thumb"><div><img src="photos/p08.jpg" alt=""></div></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="proofs" id="how" aria-labelledby="hp">
+    <h2 id="hp">How it works</h2>
+    <div class="tape-row">
+      <div class="proof"><div class="ph"><img src="photos/p16.jpg" alt="Stand-in: mother and daughter cheek to cheek"></div><b>1. Say hello</b><span>Tell me about your family. I reply within a day.</span></div>
+      <div class="proof"><div class="ph"><img src="photos/p12.jpg" alt="Stand-in: mother and daughter laughing on a sofa"></div><b>2. We plan</b><span>Place, light, and a little what-to-wear guide.</span></div>
+      <div class="proof"><div class="ph"><img src="photos/p08.jpg" alt="Stand-in: girl running through wildflowers"></div><b>3. We play</b><span>Outdoors or at home. We follow the children.</span></div>
+      <div class="proof"><div class="ph"><img src="photos/p18.jpg" alt="Stand-in: black and white of a mother and newborn"></div><b>4. Your viewing</b><span>We pick the prints and the album together.</span></div>
+    </div>
+  </section>
+
+  <section class="print" aria-labelledby="hw">
+    <div class="crop"><i></i><i></i><i></i><i></i><div class="ph"><img src="photos/p01.jpg" alt="Stand-in: frame 12 enlarged as a final print"></div></div>
+    <div><p class="mono">Frame 12 &middot; 24 x 30 in &middot; archival print</p><h2 id="hw">From the roll to the wall.</h2><p>Every session ends at your viewing. We look at everything together, circle the keepers, and I make framed prints and an heirloom album from them.</p><p style="margin-top:22px"><a class="boxed" href="#book">Book a session</a></p></div>
+  </section>
+
+  <div class="bottom" id="editorial">
+    <div class="note"><p>"Our kids forgot she was there. That's the whole secret, and it shows."</p><small>[Placeholder] A family in West Chester</small></div>
+    <div><p class="mono" style="margin-bottom:12px">Tear sheets &middot; as published in</p><div class="tears"><span>[Magazine]</span><span>[Magazine]</span><span>[Magazine]</span><span>[Magazine]</span></div><p style="margin-top:14px"><a href="#">See Erin's editorial work</a></p></div>
+  </div>
+
+  <footer id="book">
+    <span><b>Tate Fine Art Photography</b>, Erin Schmerr. West Chester and Cincinnati, Ohio.</span>
+    <span><b>Bet:</b> showing the craft (the roll, the picks, the print) makes parents trust the artist and want the wall piece.</span>
+    <span><b>Rejects:</b> no hero photo, no polished cards, no centred anything; the page is a working surface.</span>
+    <span><b>Costs:</b> busy; the hand-drawn marks must stay crisp; needs a run of photos from one session to read as a roll.</span>
+  </footer>
+</div>
+<script>
+  if (!navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('.pick, .hero h1').forEach(el => io.observe(el));
+  }
+</script>
+</body>
+</html>
