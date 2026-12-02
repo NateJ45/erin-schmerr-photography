@@ -56,15 +56,15 @@ export const site = {
   // Brand colors are also declared in src/styles/globals.css.
   // Mirrored here for any script that needs them outside CSS (OG generator, structured data, etc.).
   brandColors: {
-    primary: '#7A4A40', // Slate
-    primaryDark: '#633A31', // Slate Dark
-    accent: '#1F1B18', // Ink
-    accentDark: '#12100E', // Ink Dark
-    secondary: '#B9A999', // Cool Gray
-    tertiary: '#A89485', // Muted Sage
-    bg: '#F3EEE7', // Paper
-    bgSoft: '#EAE3D9', // Soft Paper
-    border: '#D9CFC2', // Faint dividers
+    primary: '#A8434F', // Slate
+    primaryDark: '#8F3540', // Slate Dark
+    accent: '#2A2420', // Ink
+    accentDark: '#1A1613', // Ink Dark
+    secondary: '#DFE7DF', // Cool Gray
+    tertiary: '#2F4A40', // Muted Sage
+    bg: '#F1E9DD', // Paper
+    bgSoft: '#EBE3D6', // Soft Paper
+    border: '#D9CDBD', // Faint dividers
   },
 
   // Static asset paths under public/

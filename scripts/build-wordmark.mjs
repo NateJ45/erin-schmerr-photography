@@ -1,42 +1,40 @@
 // Draws the site wordmark as outlined SVG paths (src/assets/logo-light.svg and
-// logo-dark.svg) from Bodoni Moda, so it renders in the brand face even as an
-// <img>, where web fonts never load. Re-run after a name or face change:
+// logo-dark.svg) and the favicon from Big Shoulders Display, so it renders in the brand
+// face even as an <img>, where web fonts never load. Re-run after a name or face change:
 //   node scripts/build-wordmark.mjs "Tate" "Fine Art Photography"
-// The name became Tate Fine Art Photography on 2026-11-18 (her business name);
-// the face became Bodoni Moda on 2026-11-20 (the "Couture" pairing).
+// The name became Tate Fine Art Photography on 2026-11-18 (her business name). Since
+// direction E (2026-12-02, "Side by Side") the mark is STACKED: the name in Big Shoulders
+// Display 900 capitals over the rest in 700 capitals, tracked open (Wordmark.astro draws
+// the same thing as live text in the header and footer).
 //
-// How: Bodoni Moda ships as a variable woff2 (weight and optical size), which
-// opentype.js cannot read. scripts/lib/woff2-instance.mjs gives the outlines at
-// one optical size, and headless Chromium (Playwright, already a dev dependency)
-// lays the words out with the same file, so the spacing carries the font's own
-// GPOS kerning (fontkitten has no shaper). Each glyph is then placed at the pen
-// position Chromium measured.
-//
-// The wordmark is drawn at optical size 24: it shows at roughly 15 to 28px in the
-// header and footer, where the 96 cut's hairlines would break up, and 24 keeps
-// the Didone contrast while staying solid at that size.
+// How: Big Shoulders Display ships as a variable woff2 (weight), which opentype.js
+// cannot read. scripts/lib/woff2-instance.mjs gives the outlines at one weight, and
+// headless Chromium (Playwright, already a dev dependency) lays the words out with the
+// same file, so the spacing carries the font's own kerning plus the tracking. Each glyph
+// is then placed at the pen position Chromium measured.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { openInstance } from './lib/woff2-instance.mjs';
 
 const [name = 'Tate', sub = 'Fine Art Photography'] = process.argv.slice(2);
-const dir = 'node_modules/@fontsource-variable/bodoni-moda/files/';
-const ROMAN_FILE = dir + 'bodoni-moda-latin-opsz-normal.woff2';
-const ITALIC_FILE = dir + 'bodoni-moda-latin-opsz-italic.woff2';
-const OPSZ = 24;
-const roman = openInstance(ROMAN_FILE, { wght: 400, opsz: OPSZ });
-const italic = openInstance(ITALIC_FILE, { wght: 400, opsz: OPSZ });
+const FILE =
+  'node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2';
+const heavy = openInstance(FILE, { wght: 900 });
+const bold = openInstance(FILE, { wght: 700 });
+const NAME = name.toUpperCase();
+const SUB = sub.toUpperCase();
+const SUB_TRACK = 0.12; // em, as Wordmark.astro
 
 /** Pen x of every character of `text`, in ems, as Chromium shapes it (kerning on). */
-async function penPositions(page, file, text) {
-  const uri = 'data:font/woff2;base64,' + readFileSync(file).toString('base64');
+async function penPositions(page, text, wght, track) {
+  const uri = 'data:font/woff2;base64,' + readFileSync(FILE).toString('base64');
   return page.evaluate(
-    async ({ uri, text, opsz }) => {
-      const face = new FontFace('Probe', `url(${uri})`);
+    async ({ uri, text, wght, track }) => {
+      const face = new FontFace('Probe', `url(${uri})`, { weight: '100 900' });
       await face.load();
       document.fonts.add(face);
       const el = document.createElement('span');
-      el.style.cssText = `font: 400 1000px Probe; font-variation-settings: 'opsz' ${opsz}; font-kerning: normal; font-variant-ligatures: none; white-space: pre; position: absolute; left: 0; top: 0;`;
+      el.style.cssText = `font: ${wght} 1000px Probe; letter-spacing: ${track}em; font-kerning: normal; font-variant-ligatures: none; white-space: pre; position: absolute; left: 0; top: 0;`;
       el.textContent = text;
       document.body.replaceChildren(el);
       const node = el.firstChild;
@@ -50,7 +48,7 @@ async function penPositions(page, file, text) {
       document.fonts.delete(face);
       return xs;
     },
-    { uri, text, opsz: OPSZ },
+    { uri, text, wght, track },
   );
 }
 
@@ -89,18 +87,19 @@ function box(font, text, xs, x0, baseline, size) {
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-const nameXs = await penPositions(page, ROMAN_FILE, name);
-const subXs = await penPositions(page, ITALIC_FILE, sub);
+const nameXs = await penPositions(page, NAME, 900, 0.01);
+const subXs = await penPositions(page, SUB, 700, SUB_TRACK);
 await browser.close();
 
+// Stacked: the name, then the rest at half its size, a little under it (Wordmark.astro:
+// line-height .86, sub at .5em with .35em above).
 const NAME_SIZE = 44;
-const SUB_SIZE = 44;
-const GAP = 12;
-const nameBox = box(roman, name, nameXs, 0, NAME_SIZE, NAME_SIZE);
-const subX = nameBox.x2 + GAP;
-const subBox = box(italic, sub, subXs, subX, NAME_SIZE, SUB_SIZE);
-const nameD = textPath(roman, name, nameXs, 0, NAME_SIZE, NAME_SIZE);
-const subD = textPath(italic, sub, subXs, subX, NAME_SIZE, SUB_SIZE);
+const SUB_SIZE = 22;
+const nameBox = box(heavy, NAME, nameXs, 0, NAME_SIZE, NAME_SIZE);
+const subBaseline = nameBox.y2 + 0.35 * NAME_SIZE * 0.5 + SUB_SIZE * 0.72;
+const subBox = box(bold, SUB, subXs, 0, subBaseline, SUB_SIZE);
+const nameD = textPath(heavy, NAME, nameXs, 0, NAME_SIZE, NAME_SIZE);
+const subD = textPath(bold, SUB, subXs, 0, subBaseline, SUB_SIZE);
 
 const round = (d) => d.replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n) * 100) / 100));
 const pad = 2;
@@ -111,8 +110,8 @@ const h = Math.ceil(Math.max(nameBox.y2, subBox.y2)) + pad - y0;
 const label = `${name} ${sub}`.trim();
 
 for (const [file, ink, soft] of [
-  ['src/assets/logo-light.svg', '#1F1B18', '#7A4A40'],
-  ['src/assets/logo-dark.svg', '#EEE7DD', '#D6A898'],
+  ['src/assets/logo-light.svg', '#2A2420', '#2A2420'],
+  ['src/assets/logo-dark.svg', '#FFFFFF', '#FFFFFF'],
 ]) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="${label}">
   <path fill="${ink}" d="${round(nameD)}"/>
@@ -123,13 +122,12 @@ for (const [file, ink, soft] of [
   console.log(`wrote ${file} (${w}x${h})`);
 }
 
-// The favicon (also the Studio's mark): the name's first letter in Bodoni italic,
-// paper on a dusk square, at optical size 11 (the sturdy small cut, since the mark is
-// mostly seen at 16 to 32px). `npm run favicon` builds the PNG set from it.
+// The favicon (also the Studio's mark): the name's first letter in Big Shoulders 900,
+// cream on the sage panel's ink. `npm run favicon` builds the PNG set from it.
 {
   const size = 64;
-  const mark = openInstance(ITALIC_FILE, { wght: 400, opsz: 11 });
-  const g = mark.glyphForCodePoint((name.trim()[0] || 'T').codePointAt(0));
+  const mark = heavy;
+  const g = mark.glyphForCodePoint((NAME.trim()[0] || 'T').codePointAt(0));
   const glyphSize = 52;
   const s = glyphSize / mark.unitsPerEm;
   const b = g.path.bbox;
@@ -141,8 +139,8 @@ for (const [file, ink, soft] of [
   writeFileSync(
     'public/favicon.svg',
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" fill="#7A4A40"/>
-  <path fill="#F3EEE7" d="${d}"/>
+  <rect width="${size}" height="${size}" fill="#2F4A40"/>
+  <path fill="#F1E9DD" d="${d}"/>
 </svg>
 `,
   );

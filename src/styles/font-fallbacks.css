@@ -5,29 +5,38 @@
    one will and the page does not jump when the font arrives. Named second in each stack
    (brand.config.json fonts.display.familyValue and fonts.body.familyValue). The Times and Arial
    faces also name their Linux metric twins (Liberation, Tinos, Arimo), so CI draws the same. */
-/* Bodoni Moda Variable: @fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2 at {"wght":400,"opsz":72} (upm 2000, hhea 2250 / -800, weighted width 915). */
+/* Marcellus: @fontsource/marcellus/files/marcellus-latin-400-normal.woff2 at {} (upm 2048, hhea 1995 / -573, weighted width 936). */
 @font-face {
-  font-family: 'Bodoni Moda Variable Fallback';
+  font-family: 'Marcellus Fallback';
   src: local('Georgia');
-  size-adjust: 102.62%;
-  ascent-override: 109.62%;
-  descent-override: 38.98%;
+  size-adjust: 102.52%;
+  ascent-override: 95.02%;
+  descent-override: 27.29%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: 'Bodoni Moda Variable Fallback Times';
+  font-family: 'Marcellus Fallback Times';
   src: local('Times New Roman'), local('Times'), local('Liberation Serif'), local('Tinos');
-  size-adjust: 112.62%;
-  ascent-override: 99.9%;
-  descent-override: 35.52%;
+  size-adjust: 112.5%;
+  ascent-override: 86.59%;
+  descent-override: 24.87%;
   line-gap-override: 0%;
 }
-/* Jost Variable: @fontsource-variable/jost/files/jost-latin-wght-normal.woff2 at {"wght":400} (upm 1000, hhea 1070 / -375, weighted width 428). */
+/* Karla Variable: @fontsource-variable/karla/files/karla-latin-wght-normal.woff2 at {"wght":400} (upm 2000, hhea 1834 / -504, weighted width 913). */
 @font-face {
-  font-family: 'Jost Variable Fallback';
+  font-family: 'Karla Variable Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Arimo');
-  size-adjust: 96.01%;
-  ascent-override: 111.45%;
-  descent-override: 39.06%;
+  size-adjust: 102.4%;
+  ascent-override: 89.55%;
+  descent-override: 24.61%;
+  line-gap-override: 0%;
+}
+/* Big Shoulders Display Variable: @fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2 at {"wght":900} (upm 2000, hhea 1968 / -426, weighted width 800). */
+@font-face {
+  font-family: 'Big Shoulders Display Variable Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 89.73%;
+  ascent-override: 109.67%;
+  descent-override: 23.74%;
   line-gap-override: 0%;
 }

@@ -26,16 +26,22 @@ const dry = process.argv.includes('--dry');
 
 const FACES = [
   {
-    family: 'Bodoni Moda Variable',
+    family: 'Marcellus',
     generic: 'serif',
-    file: 'node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2',
-    settings: { wght: 400, opsz: 72 },
+    file: 'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2',
+    settings: {},
   },
   {
-    family: 'Jost Variable',
+    family: 'Karla Variable',
     generic: 'sans-serif',
-    file: 'node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2',
+    file: 'node_modules/@fontsource-variable/karla/files/karla-latin-wght-normal.woff2',
     settings: { wght: 400 },
+  },
+  {
+    family: 'Big Shoulders Display Variable',
+    generic: 'sans-serif',
+    file: 'node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2',
+    settings: { wght: 900 },
   },
 ];
 
