@@ -11,18 +11,17 @@
 // copy and the analytics-aware wording). With an EMPTY Page layout the page draws its own
 // masthead, then that same block fed by the document's own body and date.
 //
-// The site's own layout (2026-11-20, replaced the starter Hero): a masthead on paper, "(Privacy)"
-// small over the title very large in Bodoni Moda with its last word in italic (or the words the
-// editor wrapped in underscores), and one line under it; then the policy as a magazine's small
-// print, a contents rail beside numbered, ruled sections (PrivacyPolicy.astro, page-quiet.css).
-// The policy's words are unchanged in meaning.
+// Direction E (2026-12-02, PR E; replaced the 2026-11-20 masthead): a cream page, the title in
+// Marcellus with a few words in the pen script under it (no italic; underscores the editor
+// typed are dropped), one line, then the policy in one reading column with its date and
+// contents in the page's one sage panel (PrivacyPolicy.astro, page-quiet.css) and one ghost
+// pill home. The policy's words are unchanged.
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import PrivacyPolicy from '@/components/sections/PrivacyPolicy.astro';
 import { getPrivacyPage, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
-import { cinemaRuns } from '@/lib/portfolio';
 import { site } from '@/data/site';
 import { firstReal, pageDescription, pageTitle } from '@/lib/page-meta';
 import '@/styles/portfolio.css';
@@ -41,7 +40,7 @@ const heroHeadline = firstReal(page?.heroHeadline) ?? 'Privacy policy';
 const heroSubhead =
   firstReal(page?.heroSubhead) ??
   'What happens to what you send me, and what this site measures, in plain words.';
-const titleRuns = cinemaRuns(heroHeadline);
+const titleText = heroHeadline.replace(/_/g, '');
 
 // The Page layout, when the editor has built one. Empty means the classic layout below.
 const sections = page?.pageBuilder?.length ? page.pageBuilder : null;
@@ -59,15 +58,26 @@ const schemas = [
     <SectionRenderer {sections} idPrefix="privacy" />
   ) : (
     <>
-      <header class="pq-mast mx-auto max-w-content px-m" aria-labelledby="privacy-hero-heading">
-        <p class="pq-mast__kicker portfolio-label">(Privacy)</p>
-        <h1 id="privacy-hero-heading" class="pq-mast__title font-display">
-          {titleRuns.map((r) => (r.italic ? <em>{r.text}</em> : r.text))}
+      <header
+        class="q-page q-head mx-auto max-w-content px-m !pb-0"
+        aria-labelledby="privacy-hero-heading"
+      >
+        <h1 id="privacy-hero-heading" class="q-title">
+          {titleText}
+          <span class="q-pen">kept simple</span>
         </h1>
-        {heroSubhead && <p class="pq-mast__line">{heroSubhead}</p>}
+        {heroSubhead && <p class="q-lede">{heroSubhead}</p>}
       </header>
 
       <PrivacyPolicy lastUpdated={page?.lastUpdated} body={page?.body} />
+
+      <div class="mx-auto max-w-content px-m pb-section-lg">
+        <div class="q-pills !mt-0">
+          <a class="fam-pill fam-pill--ghost" href="/">
+            Back to the home page
+          </a>
+        </div>
+      </div>
     </>
   )}
 </BaseLayout>

@@ -1,6 +1,6 @@
 /* Safe to edit by hand
    The booking funnel's opener in direction E (SplitOpener.astro, 2026-12-02, PR C of the
-   inner-page rebuild; DESIGN.md "Booking funnel"). /contact/ and /guide/.
+   inner-page rebuild; DESIGN.md "Booking funnel, direction E"). /contact/ and /guide/.
 
    The columns are the shared `.split` (globals.css): words in the wide track, one tall photo
    in the narrow one. This file only places things in it, with grid areas:
