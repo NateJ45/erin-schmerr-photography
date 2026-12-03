@@ -55,7 +55,6 @@ export const LIGHT_JEWELS = new Set<Jewel>(['magenta', 'amber']);
  */
 export const JEWEL_BLOCKS = new Set<string>([
   'aboutStory',
-  'processFigures',
   'pressContents',
   'publishedMarquee',
   'proofStrip',
@@ -67,10 +66,21 @@ export const JEWEL_BLOCKS = new Set<string>([
   'heirloomsSpec',
   'investmentNote',
   'sessionQuestions',
-  'sessionOffers',
   'sessionTeam',
   'sessionsClose',
   'contactCardSection',
+]);
+
+/**
+ * Blocks that draw the page's sage panel themselves (direction E's panel and stream, PR B of the
+ * inner-page rebuild, 2026-12-02): the About page's Approach (or, alone, its Process figures)
+ * and the Sessions page's offers. A page holding one is dealt no jewel, so it keeps one sage
+ * panel.
+ */
+export const OWN_SAGE_BLOCKS = new Set<string>([
+  'aboutApproach',
+  'processFigures',
+  'sessionOffers',
 ]);
 
 /** Rows that paint their own dark band; a jewel never sits against one. */
@@ -111,6 +121,7 @@ export function jewelAt(_n = 0, _start = 0): Jewel {
  */
 export function assignJewels(blocks: { _type: string; [k: string]: unknown }[]): (Jewel | null)[] {
   const out: (Jewel | null)[] = [];
+  if (blocks.some((b) => OWN_SAGE_BLOCKS.has(b._type))) return blocks.map(() => null);
   let dealt = 0;
   blocks.forEach((block, i) => {
     const prevJewel = i > 0 && out[i - 1] !== null;
