@@ -5,22 +5,25 @@
 // astro.config.mjs) so the preview at /guide/ is what people find, but not locked: anyone
 // with the link can read it, print it or pass it on, which is the point of a guide.
 //
-// A long read set like a magazine feature: the masthead and a chapter strip, then each
-// chapter with its huge Dusk italic numeral, its title, its lede and one of her photographs
-// (alternating sides from 48rem), then its notes as ruled rows (heading left, words right).
-// Placeholder notes (facts only she can confirm) print in muted italic and say so. It ends
-// on the page's one filled button: "Reserve a complimentary consultation". Print styles drop
-// the chrome and start each chapter on a new page.
+// Direction E (2026-12-02, PR E; replaced the 2026-11-20 magazine feature): a quiet page.
+// A cream masthead (Marcellus title, a few words in the pen script, the dek, the chapter list),
+// then one reading column: each chapter's number, title and lede, one photograph, and its
+// notes as ruled rows. Notes only she can confirm say "To confirm:" (no italic). It closes on
+// the page's one sage panel and its one rose pill, "Reserve a complimentary consultation"
+// (rose because it books); it is the page's [data-final-cta], so the footer's own
+// consultation band steps aside. Photos: featured story covers, else labelled stand-ins
+// (src/lib/family-placeholders.ts). Styles in page-quiet.css (.q-*, .qr-*); print drops the
+// chrome and starts each chapter on a new page.
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import OverlapCover from '@/components/funnel/OverlapCover.astro';
 import SanityImage from '@/components/SanityImage.astro';
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import { getSiteSettings } from '@/lib/queries';
-import { site } from '@/data/site';
-import { GUIDE, splitTurn } from '@/data/sitting-guide';
+import { GUIDE } from '@/data/sitting-guide';
+import { STAND_IN_MINIS } from '@/lib/family-placeholders';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import { getFeaturedStories } from '@/lib/storyQueries'; // scaffold: stories
-import '@/styles/page-guide.css';
+import '@/styles/page-quiet.css';
 
 const siteSettings = await getSiteSettings();
 let covers: PortfolioPhoto[] = [];
@@ -31,6 +34,7 @@ const pic = (i: number) =>
   covers.length && covers[i % covers.length]?.asset
     ? (covers[i % covers.length] as SanityImageObject)
     : null;
+const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
 ---
 
 <BaseLayout
@@ -39,16 +43,18 @@ const pic = (i: number) =>
   {siteSettings}
   noindex
 >
-  <article class="gd">
-    <OverlapCover
-      image={pic(0)}
-      alt={(covers[0]?.alt ?? '') as string}
-      eyebrow={site.name}
-      title="The sitting _guide_"
-      sub={GUIDE.dek}
-    >
+  <article class="q-page mx-auto max-w-content px-m">
+    <header class="q-head">
+      <h1 class="q-title">
+        The sitting guide
+        <span class="q-pen">read it at your own pace</span>
+      </h1>
+      <p class="q-lede">{GUIDE.dek}</p>
+    </header>
+
+    <div class="q-col">
       <nav aria-label="Chapters">
-        <ol class="gd-read__toc">
+        <ol class="qr-toc">
           {GUIDE.chapters.map((c) => (
             <li>
               <a href={`#${c.id}`}>
@@ -59,44 +65,41 @@ const pic = (i: number) =>
           ))}
         </ol>
       </nav>
-    </OverlapCover>
 
-    <div class="mx-auto max-w-content px-m">
       {GUIDE.chapters.map((c, i) => {
-        const [a, turn, b] = splitTurn(c.title, c.turn);
-        const p = pic(i + 1);
+        const p = pic(i);
         return (
-          <section class="gd-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
-            <div class="gd-ch__head">
-              <div>
-                <span class="gd-ch__num" aria-hidden="true" data-funnel-rise>
-                  {c.numeral}
-                </span>
-                <h2 class="gd-ch__title font-display" id={`${c.id}-title`}>
-                  <span class="sr-only">Chapter {c.numeral}: </span>
-                  {a}
-                  {turn && <em>{turn}</em>}
-                  {b}
-                </h2>
-                <p class="gd-ch__lede">{c.lede}</p>
-              </div>
-              {p && (
-                <div class="gd-ch__photo">
-                  <SanityImage
-                    source={p}
-                    width={520}
-                    height={650}
-                    sizes="(min-width: 48rem) 16rem, 100vw"
-                    alt=""
-                  />
-                </div>
+          <section class="qr-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
+            <span class="qr-ch__num" aria-hidden="true">
+              {c.numeral}
+            </span>
+            <h2 class="qr-ch__title" id={`${c.id}-title`}>
+              <span class="sr-only">Chapter {c.numeral}: </span>
+              {c.title}
+            </h2>
+            <p class="qr-ch__lede">{c.lede}</p>
+            <div class="qr-ch__photo">
+              {p ? (
+                <SanityImage
+                  source={p}
+                  width={960}
+                  height={640}
+                  sizes="(min-width: 44rem) 40rem, 100vw"
+                  alt=""
+                />
+              ) : (
+                <FamilyPhoto
+                  standIn={standIns[i % standIns.length]}
+                  width={960}
+                  sizes="(min-width: 44rem) 40rem, 100vw"
+                />
               )}
             </div>
-            <ul class="gd-ch__notes">
+            <ul class="qr-notes">
               {c.notes.map((n) => (
-                <li class:list={['gd-note', n.placeholder && 'gd-note--ph']}>
-                  <h3 class="gd-note__heading">{n.heading}</h3>
-                  <p class="gd-note__body">{n.body}</p>
+                <li class:list={['qr-note', n.placeholder && 'qr-note--ph']}>
+                  <h3 class="qr-note__heading">{n.heading}</h3>
+                  <p class="qr-note__body">{n.body}</p>
                 </li>
               ))}
             </ul>
@@ -104,18 +107,20 @@ const pic = (i: number) =>
         );
       })}
 
-      <section class="gd-close" aria-labelledby="gd-close-title">
-        <p class="portfolio-label">When you are ready</p>
-        <h2 class="gd-close__title font-display" id="gd-close-title">
-          Let us plan your portrait <em>together</em>.
+      <section class="qr-close" aria-labelledby="qr-close-title" data-final-cta>
+        <h2 class="q-title" id="qr-close-title">
+          Let us plan your portrait
+          <span class="q-pen">together</span>
         </h2>
-        <p class="gd-close__line">
+        <p>
           A complimentary consultation, with no obligation. Tell me who it is for and we will take
           it from there.
         </p>
-        <a class="gd-close__button" href="/contact/">
-          Reserve a complimentary consultation
-        </a>
+        <div class="q-pills">
+          <a class="fam-pill" href="/contact/">
+            Reserve a complimentary consultation
+          </a>
+        </div>
       </section>
     </div>
   </article>

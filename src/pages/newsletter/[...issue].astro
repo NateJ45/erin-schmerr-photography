@@ -10,12 +10,17 @@
 //
 // The words come from the same mapping as the email (src/lib/newsletter-content.ts),
 // drawn with the site's own type rather than the email template.
+//
+// Direction E (2026-12-02, PR E): a cream page, the title in Marcellus with a few words in
+// the pen script under it, a reading column, ruled lists, the issue's note as the page's one
+// sage panel, and one ghost pill. Styles in page-quiet.css (.q-*, .qn-*).
 // =============================================================================
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { archiveIssues, issueFromRaw, issuePath } from '@/lib/newsletter-content';
 import { safeUrl } from '@/lib/mail-template';
 import { site } from '@/data/site';
+import '@/styles/page-quiet.css';
 
 export async function getStaticPaths() {
   const issues = await archiveIssues();
@@ -49,49 +54,50 @@ const paras = (t?: string) =>
     description={issue.preheader ?? `The ${site.name} newsletter.`}
     siteSettings={siteSettings}
   >
-    <article class="mx-auto max-w-prose px-m py-section-lg" aria-labelledby="issue-heading">
-      <p class="text-sm text-foreground/70">
-        <a href="/newsletter/" class="underline underline-offset-2 hover:text-link">
-          Newsletter
-        </a>
-        , {dateWords(current.date)}
-      </p>
-      <h1 id="issue-heading" class="mt-s font-display text-h1 text-foreground">
-        {issue.title ?? issue.subject}
-      </h1>
-      {paras(issue.intro).map((p) => (
-        <p class="mt-m text-lg leading-relaxed text-foreground/85">{p}</p>
-      ))}
-      {issue.sections.map((s) => (
-        <section class="mt-l">
-          <h2 class="font-display text-h3 text-foreground">{s.heading}</h2>
-          <ul class="mt-s divide-y divide-border">
-            {s.items.map((it) => (
-              <li class="py-s">
-                {it.meta && <p class="text-sm text-foreground/70">{it.meta}</p>}
-                <p class="font-semibold text-foreground">
-                  {safeUrl(it.url) ? (
-                    <a href={safeUrl(it.url)} class="underline underline-offset-2 hover:text-link">
-                      {it.title}
-                    </a>
-                  ) : (
-                    it.title
-                  )}
-                </p>
-                {it.text && <p class="mt-xs text-foreground/85">{it.text}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {issue.note && (
-        <aside class="mt-l border-l-4 border-primary pl-m">
-          {issue.note.heading && <p class="font-semibold text-foreground">{issue.note.heading}</p>}
-          {paras(issue.note.text).map((p) => (
-            <p class="mt-xs text-foreground/85">{p}</p>
+    <article class="q-page mx-auto max-w-content px-m" aria-labelledby="issue-heading">
+      <div class="q-col">
+        <p class="qn-back">
+          <a href="/newsletter/">Newsletter</a>, {dateWords(current.date)}
+        </p>
+        <h1 id="issue-heading" class="q-title">
+          {issue.title ?? issue.subject}
+          <span class="q-pen">a letter from Erin</span>
+        </h1>
+        <div class="qn-intro">
+          {paras(issue.intro).map((p) => (
+            <p>{p}</p>
           ))}
-        </aside>
-      )}
+        </div>
+        {issue.sections.map((s) => (
+          <section class="qn-section">
+            <h2>{s.heading}</h2>
+            <ul class="qn-list">
+              {s.items.map((it) => (
+                <li>
+                  {it.meta && <p class="qn-meta">{it.meta}</p>}
+                  <p class="qn-item">
+                    {safeUrl(it.url) ? <a href={safeUrl(it.url)}>{it.title}</a> : it.title}
+                  </p>
+                  {it.text && <p class="qn-text">{it.text}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {issue.note && (
+          <aside class="qn-note">
+            {issue.note.heading && <p class="font-semibold">{issue.note.heading}</p>}
+            {paras(issue.note.text).map((p) => (
+              <p>{p}</p>
+            ))}
+          </aside>
+        )}
+        <div class="q-pills">
+          <a class="fam-pill fam-pill--ghost" href="/newsletter/">
+            All past issues
+          </a>
+        </div>
+      </div>
     </article>
   </BaseLayout>
 ) : (
@@ -100,24 +106,29 @@ const paras = (t?: string) =>
     description={`Past issues of the ${site.name} newsletter.`}
     siteSettings={siteSettings}
   >
-    <section class="mx-auto max-w-prose px-m py-section-lg" aria-labelledby="archive-heading">
-      <h1 id="archive-heading" class="font-display text-h1 text-foreground">
-        Newsletter
-      </h1>
-      <p class="mt-m text-lg text-foreground/85">Past issues, newest first.</p>
-      <ul class="mt-l divide-y divide-border">
-        {issues.map((raw) => (
-          <li class="py-s">
-            <a
-              href={issuePath(raw.slug)}
-              class="font-semibold text-foreground underline underline-offset-2 hover:text-link"
-            >
-              {raw.subject}
-            </a>
-            <p class="text-sm text-foreground/70">{dateWords(raw.date)}</p>
-          </li>
-        ))}
-      </ul>
+    <section class="q-page mx-auto max-w-content px-m" aria-labelledby="archive-heading">
+      <div class="q-col">
+        <h1 id="archive-heading" class="q-title">
+          Newsletter
+          <span class="q-pen">past letters</span>
+        </h1>
+        <p class="q-lede">Past issues, newest first.</p>
+        <ul class="qn-list">
+          {issues.map((raw) => (
+            <li>
+              <p class="qn-item">
+                <a href={issuePath(raw.slug)}>{raw.subject}</a>
+              </p>
+              <p class="qn-meta">{dateWords(raw.date)}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="q-pills">
+          <a class="fam-pill fam-pill--ghost" href="/">
+            Back to the home page
+          </a>
+        </div>
+      </div>
     </section>
   </BaseLayout>
 )}
