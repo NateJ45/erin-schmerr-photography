@@ -1,28 +1,19 @@
 ---
 // scaffold-file: sessions
 // Safe to edit by hand
-// Page-builder block `sessionOffers` (sessionSections.ts, phase 2, 2026-11-20):
-// the kinds of client as distinct offers, each a chapter of its own, like the
-// sections of a magazine: a huge italic numeral in Dusk, who it is for, the
-// name very large, a sentence, what it includes on hairline rules, the "from"
-// line, then a quiet link to ask about it. Its photo stands beside it at 4:5,
-// the sides alternating chapter by chapter; on a phone the photo leads.
+// Page-builder block `sessionOffers` (sessionSections.ts): the ways in, in direction E
+// (2026-12-02, PR B; DESIGN.md "Sessions page"), laid out like the home's SessionScroll. The
+// heading and intro sit on the cream ground; then each session is a PanelStream: a sticky sage
+// panel with its kicker, name, line, "Sessions from $[price]" and a rose "Book this session"
+// pill, beside that session's photograph with what it includes (or its tiers) under it. The
+// panels alternate sides. Below 54rem each panel sits on top of its photograph.
 //
-// An offer can carry tiers (the creative offer: Test, Editorial, Fine-art
-// commission), compared on the same rows (looks, hours, retouched images,
-// turnaround, usage). Each tier is its own group with its rows, so a phone
-// reads one tier at a time with every label; from 64rem the tiers sit side by
-// side on one subgrid with the labels in a column at the left, and the most
-// chosen tier is drawn inside an ink rule with its label above it.
-//
-// Money: every "from" is typed in the Studio, never in code. An empty one is
-// not drawn (figure() in src/lib/sessions.ts).
-//
-// SELF_CONTAINED: plain page ground, no surface prop.
-import FocusImage from '@/components/portfolio/FocusImage.astro';
+// A price left empty in the Studio reads "$[price]", the site's placeholder until Erin sets
+// her prices; a tier's price likewise.
+// SELF_CONTAINED: cream heading, sage panels. No colour field (rule 9).
+import PanelStream from '@/components/shared/PanelStream.astro';
 import type { ProjectedSessionOffersSection } from '@/lib/pageBuilder.types';
-import type { PortfolioPhoto } from '@/lib/portfolio';
-import { figure, roman } from '@/lib/sessions';
+import { figure } from '@/lib/sessions';
 import '@/styles/page-sessions.css';
 
 type Props = Omit<ProjectedSessionOffersSection, '_type' | '_key'> & { headingId?: string };
@@ -33,134 +24,108 @@ const {
   intro,
   offers,
   featuredLabel = 'Most chosen',
-  askLabel = 'Ask about this session',
+  askLabel = 'Book this session',
   headingId = 'session-offers',
 } = Astro.props;
 const list = (offers ?? []).filter((o) => o?.name);
+const STAND_INS = ['p09', 'p13', 'p07'];
+const PRICE = '$[price]';
 ---
 
 {list.length > 0 && (
-  <section class="bg-background" aria-labelledby={headingId}>
-    <div class="mx-auto max-w-content px-m py-section-lg">
-      <header class="sx-head sx-offers__head">
-        {eyebrow && <p class="portfolio-label mb-4">{eyebrow}</p>}
-        <h2 id={headingId} class="sx-big-title font-display">
-          {heading}
-        </h2>
-        {intro && <p class="mt-6 max-w-xl text-lg text-muted-foreground">{intro}</p>}
-      </header>
-      <div class="sx-offers">
-        {list.map((offer, i) => {
-          const id = `${headingId}-o${i + 1}`;
-          const includes = (offer.includes ?? []).filter((x) => typeof x === 'string' && x.trim());
-          const tiers = (offer.tiers ?? []).filter((t) => t?.name);
-          const tierRows = (offer.tierRows ?? []).filter((r) => r?.label);
-          const from = figure(offer.from);
-          return (
-            <article
-              class:list={[
-                'sx-offer',
-                i % 2 === 1 && 'sx-offer--flip',
-                tiers.length > 0 && 'sx-offer--tiers',
-              ]}
-              aria-labelledby={id}
-            >
-              <div class="sx-offer__photo">
-                <FocusImage
-                  photo={offer.photo as PortfolioPhoto}
-                  width={900}
-                  sizes="(min-width: 64rem) 36vw, 100vw"
-                  crop={4 / 5}
-                  alt={offer.photo?.alt ?? ''}
-                />
-              </div>
-              <div class="sx-offer__text">
-                <p class="sx-offer__num font-display" aria-hidden="true">
-                  {roman(i + 1)}.
-                </p>
-                {offer.kicker && <p class="portfolio-label">{offer.kicker}</p>}
-                <h3 id={id} class="sx-offer__name font-display">
-                  {offer.name}
-                </h3>
-                {offer.line && <p class="sx-offer__line text-muted-foreground">{offer.line}</p>}
-                {includes.length > 0 && (
-                  <ul class="sx-offer__includes" role="list">
+  <section class="sx-offers" aria-labelledby={headingId}>
+    <header class="sx-offers__head mx-auto max-w-content px-m">
+      {eyebrow && <p class="e-label">{eyebrow}</p>}
+      <h2 id={headingId} class="e-title">
+        {heading}
+      </h2>
+      {intro && <p class="sx-offers__intro">{intro}</p>}
+    </header>
+    {list.map((offer, i) => {
+      const id = `${headingId}-o${i + 1}`;
+      const includes = (offer.includes ?? []).filter((x) => typeof x === 'string' && x.trim());
+      const tiers = (offer.tiers ?? []).filter((t) => t?.name);
+      const tierRows = (offer.tierRows ?? []).filter((r) => r?.label);
+      const from = figure(offer.from) || PRICE;
+      return (
+        <PanelStream
+          class="sx-offer"
+          flip={i % 2 === 1}
+          headingId={id}
+          streamLabel={`${offer.name}, photographs`}
+          frames={[
+            {
+              key: `${id}-photo`,
+              image: offer.photo,
+              standIn: STAND_INS[i % STAND_INS.length],
+            },
+          ]}
+        >
+          {offer.kicker && <p class="e-label">{offer.kicker}</p>}
+          <h3 id={id} class="e-title sx-offer__name">
+            {offer.name}
+          </h3>
+          {offer.line && <p>{offer.line}</p>}
+          <p class="sx-offer__from">
+            {offer.fromLabel || 'Sessions from'} <b>{from}</b>
+          </p>
+          <a class="fam-pill" href="/contact/">
+            {askLabel}
+            <span class="sr-only">: {offer.name}</span>
+          </a>
+          {(includes.length > 0 || tiers.length > 0) && (
+            <div slot="after" class="sx-offer__more">
+              {includes.length > 0 && (
+                <>
+                  <p class="e-label sx-offer__more-label">What it includes</p>
+                  <ul class="sx-offer__includes">
                     {includes.map((x) => (
                       <li>{x}</li>
                     ))}
                   </ul>
-                )}
-                {from && (
-                  <p class="sx-offer__from">
-                    <span class="portfolio-label">{offer.fromLabel || 'Sessions from'}</span>
-                    <span class="sx-offer__figure font-display">{from}</span>
-                  </p>
-                )}
-                {tiers.length > 0 && (
-                  <div
-                    class="sx-tiers"
-                    style={`--sx-tier-cols: ${tiers.length}; --sx-tracks: ${3 + tierRows.length}`}
-                  >
-                    <div class="sx-tiers__labels" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                      {tierRows.map((r) => (
-                        <span class="sx-tiers__label portfolio-label">{r.label}</span>
-                      ))}
-                    </div>
-                    {tiers.map((t, ti) => {
-                      const tierFrom = figure(t.from);
-                      return (
-                        <div
-                          class:list={['sx-tier', t.featured && 'sx-tier--featured']}
-                          role="group"
-                          aria-labelledby={`${id}-t${ti + 1}`}
-                        >
-                          <p class="sx-tier__head">
-                            {t.featured && (
-                              <span class="sx-tier__flag portfolio-label">{featuredLabel}</span>
-                            )}
-                            <span id={`${id}-t${ti + 1}`} class="sx-tier__name font-display">
-                              {t.name}
-                            </span>
-                          </p>
-                          <p class="sx-tier__line text-muted-foreground">{t.line || ''}</p>
-                          <p class="sx-tier__from">
-                            {tierFrom && (
-                              <>
-                                <span class="sr-only">From </span>
-                                <span class="font-display">{tierFrom}</span>
-                              </>
-                            )}
-                          </p>
+                </>
+              )}
+              {tiers.length > 0 && (
+                <ol class="e-lines sx-tiers">
+                  {tiers.map((t, ti) => (
+                    <li>
+                      <span class="e-lines__n" aria-hidden="true">
+                        {String(ti + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <b>
+                          {t.name}
+                          {t.featured && (
+                            <>
+                              {' '}
+                              <span class="e-lines__mark">{featuredLabel}</span>
+                            </>
+                          )}
+                        </b>
+                        <small>From {figure(t.from) || PRICE}</small>
+                        {t.line && <p>{t.line}</p>}
+                        {tierRows.length > 0 && (
                           <dl class="sx-tier__rows">
                             {tierRows.map((r) => {
                               const v = (r.values ?? [])[ti];
-                              return (
-                                <div class="sx-tier__row">
-                                  <dt class="sx-tier__dt portfolio-label">{r.label}</dt>
-                                  <dd>{v && v.trim() ? v : '·'}</dd>
+                              return v && v.trim() ? (
+                                <div>
+                                  <dt>{r.label}</dt>
+                                  <dd>{v}</dd>
                                 </div>
-                              );
+                              ) : null;
                             })}
                           </dl>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                <p class="sx-offer__ask">
-                  <a class="sx-textlink" href="/contact/">
-                    {askLabel}
-                    <span class="sr-only">: {offer.name}</span>
-                  </a>
-                </p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </div>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </PanelStream>
+      );
+    })}
   </section>
 )}

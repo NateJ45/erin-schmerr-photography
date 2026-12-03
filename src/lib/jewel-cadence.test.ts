@@ -31,12 +31,25 @@ describe('jewel cadence', () => {
       b('kindWords'),
       b('pressContents'),
       b('kindWords'),
-      b('processFigures'),
+      b('signedClose'),
       b('aboutStory'),
     ]);
     assert.equal(out[0], null);
     assert.deepEqual(out.filter(Boolean), [SAGE], 'exactly one coloured row, and it is the sage');
     assert.equal(out[1], SAGE);
+  });
+
+  it('deals nothing on a page whose own block draws the sage panel (PR B)', () => {
+    for (const own of ['aboutApproach', 'processFigures', 'sessionOffers']) {
+      const out = assignJewels([
+        b('aboutOpening'),
+        b('aboutStory'),
+        b(own),
+        b('kindWords'),
+        b('x'),
+      ]);
+      assert.deepEqual(out, [null, null, null, null, null], own);
+    }
   });
 
   it('hand-built pages take the sage too', () => {
