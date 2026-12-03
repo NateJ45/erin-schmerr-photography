@@ -1,12 +1,12 @@
 /* Safe to edit by hand
    =============================================================================
-   page-guide.css - the sitting guide (/guide/, /guide/read/), its email capture
+   page-guide.css - the sitting guide preview (/guide/), its email capture
    (GuideCapture.astro) and the compact invitation (GuideInvite.astro)
    =============================================================================
    Imported by those components and pages, so the per-page purge keeps it only where they
-   are drawn. DESIGN.md "Booking funnel". Paper, ink, Dusk for links and turn words, square
-   corners, hairlines; the capture's send is the outlined square button (the header's
-   family), never a second filled button.
+   are drawn. DESIGN.md "Booking funnel". Cream, ink, sage for accent words and the one
+   panel, square corners, hairlines; the capture's inputs are cream in a hairline box and its
+   send is the rose pill (cta.css's family).
    ============================================================================= */
 
 .gc,
@@ -65,17 +65,24 @@
   align-items: stretch;
   gap: 0.75rem;
 }
+/* On cream with hairlines (2026-12-02, PR C): the card cream in a hairline box, a muted-ink
+   rule along the foot so the edge clears 3:1, ink on hover and focus. */
 .gc__input {
   flex: 1 1 14rem;
   min-width: 0;
   min-height: 3rem;
-  padding: 0.5rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--gd-ink);
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-soft);
+  border-bottom-color: var(--color-muted-foreground);
   border-radius: 0;
-  background: transparent;
-  font-size: var(--text-lg);
-  color: var(--gd-ink);
+  background: var(--color-card);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  transition: border-color 0.2s ease;
+}
+.gc__input:hover,
+.gc__input:focus-visible {
+  border-color: var(--color-foreground);
 }
 .gc__input:focus-visible {
   outline: 2px solid var(--color-ring);
@@ -221,455 +228,215 @@
   }
 }
 
-/* ---- /guide/: the preview ------------------------------------------------------------- */
-.gd-section {
-  padding-top: var(--spacing-section-md);
+/* ---- /guide/: the preview, direction E (2026-12-02, PR C) -------------------------------
+   The opener is SplitOpener's (funnel-opener.css). Then one reading column on the content
+   column's left edge, each part headed in Marcellus with a few pen words after it; the pull on
+   the shared .split; the ask in the page's one sage panel. Light only, square photos. */
+.gd-col {
   padding-bottom: var(--spacing-section-md);
 }
-.gd-pill-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 2rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  color: var(--gd-ink);
+.gd-part {
+  max-width: 44rem;
+  padding-top: var(--spacing-section-md);
 }
-.gd-pill-list li::before {
-  content: '';
-  display: inline-block;
-  width: 1.25rem;
-  height: 1px;
-  margin-right: 0.6rem;
-  vertical-align: middle;
-  background: currentColor;
-}
-
-/* Contents: ruled rows, the numeral in Dusk italic, the title huge; hover inverts. */
-.gd-contents__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--gd-ink);
-}
-.gd-contents__title {
+.gd-part__title,
+.gd-capture__title {
+  margin: 0;
   font-weight: 400;
-  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
-  line-height: 1;
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  line-height: 1.05;
   color: var(--gd-ink);
 }
-.gd-contents__title em,
-.gd-row__title em,
-.gd-capture__title em,
-.gd-read__title em,
-.gd-ch__title em {
+.gd-part__title em,
+.gd-capture__title em {
   font-style: normal;
   color: var(--color-link);
 }
-.gd-contents__list {
-  margin: 0;
+/* The section tail: a few pen-script words, never a sentence (DESIGN.md, Typography). */
+.gd-part__pen {
+  display: block;
+  margin-top: 0.15em;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 0.8em;
+  line-height: 0.9;
+  color: #2f4a40;
+}
+
+/* The contents: ruled rows, numeral, title and lede, the count at the end. */
+.gd-rows {
+  margin: 1.75rem 0 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--gd-rule);
 }
-.gd-row {
+.gd-rows__item {
   display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.25rem 1rem;
-  align-items: baseline;
-  padding: 1.5rem 0.75rem 1.5rem 0;
+  padding: 1.1rem 0;
   border-bottom: 1px solid var(--gd-rule);
-  transition:
-    background-color 400ms var(--gd-ease),
-    color 400ms var(--gd-ease),
-    padding 400ms var(--gd-ease);
 }
-.gd-row__num {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1;
-  color: var(--color-link);
+.gd-rows__num {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--gd-muted);
 }
-.gd-row__title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 6vw, 4.25rem);
-  line-height: 1;
+.gd-rows__text {
+  display: grid;
+  gap: 0.3rem;
+}
+.gd-rows__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  line-height: 1.1;
   color: var(--gd-ink);
 }
-.gd-row__lede {
-  grid-column: 2;
-  max-width: 30rem;
-  font-size: var(--text-base);
+.gd-rows__lede {
   color: var(--gd-muted);
+  line-height: 1.55;
 }
-.gd-row__count {
+.gd-rows__count {
   grid-column: 2;
   font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
   color: var(--gd-muted);
 }
-@media (min-width: 48rem) {
-  .gd-row {
-    grid-template-columns: 5rem minmax(0, 1.4fr) minmax(0, 1fr) auto;
+@media (min-width: 40rem) {
+  .gd-rows__item {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
   }
-  .gd-row__lede,
-  .gd-row__count {
-    grid-column: auto;
-  }
-}
-@media (hover: hover) and (min-width: 48rem) {
-  .gd-row:hover {
-    padding-left: 1rem;
-    background: var(--gd-ink);
-  }
-  .gd-row:hover .gd-row__title,
-  .gd-row:hover .gd-row__lede,
-  .gd-row:hover .gd-row__count,
-  .gd-row:hover .gd-row__num,
-  .gd-row:hover .gd-row__title em {
-    color: var(--color-background);
+  .gd-rows__count {
+    grid-column: 3;
   }
 }
 
-/* The pull: one line in the display italic over a photo strip. */
-.gd-pull {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
+/* A taste of chapter I: notes between hairlines. */
+.gd-notes {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
 }
-.gd-pull__quote {
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: clamp(2rem, 5vw, 3.75rem);
-  line-height: 1.08;
+.gd-notes__item {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--gd-rule);
+}
+.gd-notes__heading {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--gd-ink);
-  text-wrap: balance;
 }
-.gd-pull__by {
-  display: block;
-  margin-top: 1.25rem;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
+.gd-notes__item p {
+  max-width: 60ch;
+  line-height: 1.65;
   color: var(--gd-muted);
 }
-.gd-pull__photos {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 0.75rem;
-  align-items: start;
+
+/* Her words beside two photographs side by side. */
+.gd-say {
+  padding-top: var(--spacing-section-md);
+  padding-bottom: var(--spacing-section-lg);
 }
-.gd-pull__photo {
+.gd-say__quote {
+  margin: 0;
+  align-self: center;
+}
+.gd-say__quote p {
+  max-width: 22ch;
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  line-height: 1.15;
+  color: var(--gd-ink);
+}
+.gd-say__by {
+  display: block;
+  margin-top: 1rem;
+  font-family: var(--font-script);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #2f4a40;
+}
+.gd-say__photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.gd-say__photo {
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--gd-soft);
 }
-.gd-pull__photo:nth-child(2) {
-  margin-top: 3rem;
-}
-.gd-pull__photo img {
+.gd-say__photo .fam-photo {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* A taste: the first chapter's opening notes, then the rest behind the capture. */
-.gd-taste__notes {
-  display: grid;
-  gap: 1.5rem;
-  margin: 2rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.gd-taste__note {
-  padding-top: 1rem;
-  border-top: 1px solid var(--gd-ink);
-}
-.gd-taste__note h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.45rem;
-  line-height: 1.15;
-  color: var(--gd-ink);
-}
-.gd-taste__note p {
-  margin-top: 0.5rem;
-  color: var(--gd-muted);
-  line-height: 1.6;
-}
-@media (min-width: 48rem) {
-  .gd-taste__notes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-  }
-}
-
-/* The capture band: ink ground, the one big ask. */
+/* The ask: the page's one sage panel, its own fixed pair (sage, sage ink). The inputs stay
+   cream inside it, and the send is the rose pill (booking-adjacent: it starts the funnel). */
 .gd-capture {
-  --gd-ink: var(--color-background);
-  --gd-muted: rgb(243 238 231 / 0.78);
-  background: var(--color-foreground);
-  color: var(--color-background);
+  --gd-ink: #2f4a40;
+  --gd-muted: #2f4a40;
+  color: #2f4a40;
+  scroll-margin-top: 5rem;
 }
 .gd-capture__grid {
-  display: grid;
-  gap: 2rem;
   padding-top: var(--spacing-section-md);
   padding-bottom: var(--spacing-section-md);
 }
-.gd-capture__title {
-  font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.05;
+@media (min-width: 64rem) {
+  .gd-capture__grid {
+    align-items: end;
+  }
 }
 .gd-capture__title em {
-  color: inherit;
+  color: #2f4a40;
 }
 .gd-capture__line {
+  max-width: 34ch;
   margin-top: 1.25rem;
-  max-width: 28rem;
-  color: rgb(243 238 231 / 0.82);
+  line-height: 1.6;
 }
-.gd-capture .portfolio-label {
-  color: rgb(243 238 231 / 0.78);
-}
-/* The capture reads on ink here: its ink tokens flip to paper. */
 .gd-capture .gc {
-  --gd-ink: var(--color-background);
-  --gd-muted: rgb(243 238 231 / 0.78);
+  --gd-ink: #2f4a40;
+  --gd-muted: #2f4a40;
+  --gd-rule: rgb(47 74 64 / 0.35);
+}
+/* The send stays the rose pill on the panel (the jewel re-points --color-primary). */
+.gd-capture .gc__send {
+  background: #a8434f;
+  color: #fff;
 }
 .gd-capture .gc__send:hover {
-  color: var(--color-foreground);
+  background: #8f3540;
 }
 .gd-capture .gc__done-title em,
 .gd-capture .gc__read {
-  color: var(--color-background);
-}
-@media (min-width: 64rem) {
-  .gd-capture__grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 4rem;
-  }
+  color: #2f4a40;
 }
 
 /* No-JS answers from /api/guide/ (`:target`). */
 .gd-answer {
   display: none;
-  padding: 1.25rem 1.25rem 1.4rem;
-  border-left: 2px solid var(--color-background);
-  background: rgb(243 238 231 / 0.08);
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-left: 2px solid #2f4a40;
+  background: rgb(255 255 255 / 0.35);
 }
 .gd-answer:target {
   display: block;
 }
 .gd-answer--failed {
-  border-left-color: #e8a69a;
+  border-left-color: var(--color-destructive);
 }
 .gd-answer a {
-  color: var(--color-background);
+  color: #2f4a40;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .gd-capture:has(.gd-answer--ok:target) .gc {
   display: none;
-}
-
-/* ---- /guide/read/: the guide itself ---------------------------------------------------- */
-.gd-read__toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 2rem 0 0;
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--gd-ink);
-  list-style: none;
-}
-.gd-read__toc a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  align-items: center;
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  color: var(--gd-ink);
-  text-decoration: none;
-}
-.gd-read__toc a span {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: 1.1rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--color-link);
-}
-.gd-read__toc a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.gd-read__toc a:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 3px;
-}
-
-.gd-ch {
-  padding-top: var(--spacing-section-md);
-  scroll-margin-top: 5rem;
-}
-.gd-ch__head {
-  display: grid;
-  gap: 1.5rem;
-  align-items: end;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--gd-ink);
-}
-.gd-ch__num {
-  display: block;
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: clamp(3.5rem, 10vw, 6rem);
-  line-height: 1.05;
-  color: var(--color-link);
-}
-.gd-ch__title {
-  margin-top: -0.2em;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.05;
-  color: var(--gd-ink);
-}
-.gd-ch__lede {
-  margin-top: 1rem;
-  max-width: 30rem;
-  font-size: var(--text-lg);
-  color: var(--gd-muted);
-}
-.gd-ch__photo {
-  aspect-ratio: 4 / 5;
-  max-height: 26rem;
-  overflow: hidden;
-  background: var(--gd-soft);
-}
-.gd-ch__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.gd-ch__notes {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.gd-note {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--gd-rule);
-}
-.gd-note__heading {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.55rem;
-  line-height: 1.15;
-  color: var(--gd-ink);
-}
-.gd-note__body {
-  max-width: 36rem;
-  line-height: 1.65;
-  color: var(--gd-ink);
-}
-.gd-note--ph .gd-note__body {
-  font-style: normal;
-  color: var(--gd-muted);
-}
-@media (min-width: 48rem) {
-  .gd-ch__head {
-    grid-template-columns: minmax(0, 1fr) 16rem;
-  }
-  .gd-ch:nth-of-type(even) .gd-ch__head {
-    grid-template-columns: 16rem minmax(0, 1fr);
-  }
-  .gd-ch:nth-of-type(even) .gd-ch__photo {
-    order: -1;
-  }
-  .gd-note {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-    gap: 2rem;
-  }
-}
-
-.gd-close {
-  margin-top: var(--spacing-section-lg);
-  padding-top: var(--spacing-section-md);
-  padding-bottom: var(--spacing-section-lg);
-  border-top: 1px solid var(--gd-ink);
-}
-.gd-close__title {
-  font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1.05;
-  color: var(--gd-ink);
-  max-width: 48rem;
-}
-.gd-close__title em {
-  font-style: normal;
-  color: var(--color-link);
-}
-.gd-close__line {
-  margin-top: 1.25rem;
-  max-width: 34rem;
-  color: var(--gd-muted);
-}
-.gd-close__button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.25rem;
-  margin-top: 2rem;
-  padding: 0 2.25rem;
-  background: var(--color-primary);
-  color: #fff;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  text-decoration: none;
-  transition: background-color 300ms var(--gd-ease);
-}
-.gd-close__button:hover {
-  background: var(--color-primary-dark);
-}
-.gd-close__button:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 3px;
-}
-
-@media print {
-  .gd-read__toc,
-  .gd-close__button {
-    display: none;
-  }
-  .gd-ch {
-    break-before: page;
-  }
-  .gd-ch__photo {
-    max-height: 12rem;
-  }
 }

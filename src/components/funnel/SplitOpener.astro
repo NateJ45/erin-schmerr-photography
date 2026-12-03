@@ -1,0 +1,88 @@
+---
+// Safe to edit by hand
+// The booking funnel's opener in direction E (2026-12-02, PR C of the inner-page rebuild;
+// DESIGN.md "Booking funnel, direction E"). Used by /contact/ and /guide/. It replaced the
+// 2026-11-20 overlap cover (OverlapCover, retired with this change).
+//
+// On the shared `.split` (globals.css): the words in the wide track, ONE tall photograph in
+// the narrow track. From 64rem the photo sticks under the header while the text track scrolls
+// past it, so on /contact/ the whole request runs beside the one picture. Below 64rem the
+// photo sits between the opener's words and the rest, cropped shorter so the form is not
+// pushed off the first screens.
+//
+//   default slot   after the line: the promises, a pill (the caller's markup)
+//   slot "body"    under the opener in the same track (the form on /contact/)
+//
+// The headline's `_word_` keeps the roman and turns sage (erin.css: `h1 em`). `pen` is a few
+// pen-script words after the headline, decorative (aria-hidden), never a sentence. No photo
+// set: a labelled family stand-in (FamilyPhoto.astro), never her work.
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/portfolio.css';
+import '@/styles/funnel-opener.css';
+
+interface Props {
+  image?: SanityImageObject | null;
+  alt?: string;
+  /** The stand-in's id (p01 ... p19) when there is no photo. */
+  standIn?: string;
+  eyebrow?: string | null;
+  /** The headline; `_word_` is the accent word. */
+  title: string;
+  /** A few pen-script words after the headline. */
+  pen?: string | null;
+  sub?: string | null;
+  level?: 'h1' | 'h2';
+  id?: string;
+}
+
+const {
+  image,
+  alt = '',
+  standIn = 'p16',
+  eyebrow,
+  title,
+  pen,
+  sub,
+  level = 'h1',
+  id,
+} = Astro.props;
+const H = level;
+const parts = title.split(/_(.+?)_/).map((t, i) => [t, i % 2 === 1] as const);
+// SanityImage reads the alt from the source; the caller's alt wins when it has one.
+const source = image?.asset ? ({ ...image, alt: alt || image.alt } as SanityImageObject) : null;
+const hasBody = Astro.slots.has('body');
+---
+
+<div class:list={['fo split mx-auto max-w-content px-m', hasBody && 'fo--body']} data-fo>
+  <header class="fo__head">
+    {eyebrow && <p class="fo__eyebrow portfolio-label">{eyebrow}</p>}
+    <H class="fo__title font-display" id={id}>
+      {parts.map(([t, em]) => (em ? <em>{t}</em> : t))}
+    </H>
+    {pen && (
+      <p class="fo__pen" aria-hidden="true">
+        {pen}
+      </p>
+    )}
+    {sub && <p class="fo__sub">{sub}</p>}
+    <slot />
+  </header>
+
+  <figure class="fo__photo">
+    <FamilyPhoto
+      image={source}
+      standIn={standIn}
+      width={720}
+      sizes="(min-width: 82.5rem) 36rem, (min-width: 64rem) 42vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </figure>
+
+  {hasBody && (
+    <div class="fo__body">
+      <slot name="body" />
+    </div>
+  )}
+</div>
