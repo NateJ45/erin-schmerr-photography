@@ -1,0 +1,121 @@
+/* Safe to edit by hand
+   The booking funnel's opener in direction E (SplitOpener.astro, 2026-12-02, PR C of the
+   inner-page rebuild; DESIGN.md "Booking funnel, direction E"). /contact/ and /guide/.
+
+   The columns are the shared `.split` (globals.css): words in the wide track, one tall photo
+   in the narrow one. This file only places things in it, with grid areas:
+     from 64rem   head  | photo        the photo spans every row and sticks under the header
+                  body  | photo        (align-self: start, so it can stick)
+     below        head / photo / body  the photo cropped to 4:3 so the form stays near
+   Square photo, no frame, no shadow, no veil (DESIGN.md). Light only. */
+
+.fo {
+  grid-template-areas:
+    'head'
+    'photo'
+    'body';
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+}
+.fo__head {
+  grid-area: head;
+  min-width: 0;
+}
+.fo__photo {
+  grid-area: photo;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-muted, #ebe3d6);
+}
+.fo__photo .fam-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fo__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+@media (width >= 64rem) {
+  .fo {
+    grid-template-areas: 'head photo';
+    align-items: start;
+  }
+  .fo--body {
+    grid-template-areas:
+      'head photo'
+      'body photo';
+    /* The photo spans both rows; the rows take their own height, not the photo's. */
+    grid-template-rows: auto 1fr;
+  }
+  .fo__photo {
+    grid-row: 1 / -1;
+    align-self: start;
+    position: sticky;
+    top: 6.5rem;
+    aspect-ratio: 3 / 4;
+    /* Never taller than the window less the header, so the whole photo stays in view. */
+    max-height: calc(100svh - 8rem);
+    width: 100%;
+  }
+  .fo__head {
+    padding-top: clamp(1rem, 4vw, 3.5rem);
+  }
+}
+
+/* ---- The words -------------------------------------------------------------------- */
+.fo__eyebrow {
+  margin: 0 0 1rem;
+}
+.fo__title {
+  margin: 0;
+  max-width: 14ch;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: var(--display-track-lg, -0.005em);
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+/* A few pen words after the headline, sage ink, like the home's "start to finish". */
+.fo__pen {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  line-height: 0.9;
+  color: #2f4a40;
+}
+.fo__sub {
+  max-width: 40ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--color-muted-foreground);
+}
+
+/* The promises: short lines between hairlines, sentence case (no tracked capitals). */
+.fo-promises {
+  max-width: 26rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border, #d9cdbd);
+}
+.fo-promises li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border, #d9cdbd);
+  font-size: 0.98rem;
+}
+.fo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}

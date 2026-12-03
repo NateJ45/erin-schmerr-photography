@@ -5,10 +5,10 @@
 // sync-check). `npm run apply-brand` rewrites the values below from brand/brand.config.json by
 // regex: keep the two-space indent and single quotes, or a rebrand fails on this file.
 export const OG_THEME = {
-  bg: '#F3EEE7', // --background (light)
-  primary: '#7A4A40', // --color-primary
-  primaryDark: '#633A31', // --color-primary-dark
-  accent: '#1F1B18', // --color-accent
-  taupe: '#B9A999', // --color-secondary
-  fontDisplay: 'Bodoni Moda Variable, Didot, Georgia, Times New Roman, serif',
+  bg: '#F1E9DD', // --background (light)
+  primary: '#A8434F', // --color-primary
+  primaryDark: '#8F3540', // --color-primary-dark
+  accent: '#2A2420', // --color-accent
+  taupe: '#DFE7DF', // --color-secondary
+  fontDisplay: 'Marcellus, Trajan Pro, Georgia, Times New Roman, serif',
 };

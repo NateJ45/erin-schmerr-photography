@@ -12,10 +12,10 @@
 //   link-problem  a confirm link that is broken, expired or too old.
 // Static and noindex; the unsubscribe button posts to /api/unsubscribe/.
 //
-// The site's own layout (2026-11-20, replaced the starter's plain prose page): a short letter on
-// paper. "(Newsletter)" small over an ink rule, the title very large in Bodoni Moda with one word
-// in its italic, the note in her voice, then the one action (the unsubscribe button is the page's
-// one filled Dusk button) and the ways back as small tracked links. Styles in page-quiet.css.
+// Direction E (2026-12-02, PR E; replaced the 2026-11-20 letter): a cream page, the title in
+// Marcellus with a few words in the pen script under it, the note in her voice in a reading
+// column, then one pill: on the unsubscribe page it is the unsubscribe button (a ghost ink pill;
+// rose is for booking only), elsewhere a ghost pill home. Styles in page-quiet.css.
 // =============================================================================
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getSiteSettings } from '@/lib/queries';
@@ -34,58 +34,63 @@ export function getStaticPaths() {
 const { state } = Astro.params as { state: 'confirmed' | 'unsubscribe' | 'link-problem' };
 const siteSettings = await getSiteSettings();
 
-// `title` is the page's name (the browser tab, plain words); `runs` is how the heading is set,
-// with the italic word marked.
+// `title` is the heading (and the browser tab, unless TAB names it); `pen` is the few words in
+// the pen script under the heading.
 const COPY = {
   confirmed: {
     title: 'You are on the list',
-    runs: [
-      { text: 'You are on the ', italic: false },
-      { text: 'list', italic: true },
-    ],
+    pen: 'thank you',
     body: `Thank you for confirming. The next ${site.name} letter will come to your inbox. Every one has an unsubscribe link at the bottom, if you ever change your mind.`,
   },
   unsubscribe: {
-    title: 'Unsubscribe from the newsletter',
-    runs: [
-      { text: 'Leaving the ', italic: false },
-      { text: 'list', italic: true },
-    ],
+    title: 'Leaving the list',
+    pen: 'no hard feelings',
     body: 'Press the button and I will stop sending you the newsletter. You will not need to log in or give a reason.',
   },
   'link-problem': {
     title: 'That link did not work',
-    runs: [
-      { text: 'That link did not ', italic: false },
-      { text: 'work', italic: true },
-    ],
+    pen: 'easily fixed',
     body: 'The link may be incomplete, or more than a week old. Sign up again on the website and I will send you a fresh one.',
   },
 } as const;
+const TAB = { unsubscribe: 'Unsubscribe from the newsletter' } as Record<string, string>;
 const copy = COPY[state];
 ---
 
-<BaseLayout title={copy.title} description={copy.body} siteSettings={siteSettings} noindex>
-  <section class="pq-letter mx-auto max-w-content px-m" aria-labelledby="email-state-heading">
-    <p class="pq-letter__kicker portfolio-label">(Newsletter)</p>
-    <h1 id="email-state-heading" class="pq-letter__title font-display">
-      {copy.runs.map((r) => (r.italic ? <em>{r.text}</em> : r.text))}
-    </h1>
-    <div class="pq-letter__note">
-      <p class="pq-letter__body" data-email-body>
+<BaseLayout
+  title={TAB[state] ?? copy.title}
+  description={copy.body}
+  siteSettings={siteSettings}
+  noindex
+>
+  <section class="q-page mx-auto max-w-content px-m" aria-labelledby="email-state-heading">
+    <div class="q-head">
+      <h1 id="email-state-heading" class="q-title">
+        {copy.title}
+        <span class="q-pen">{copy.pen}</span>
+      </h1>
+    </div>
+    <div class="q-col">
+      <p class="q-lede" data-email-body>
         {copy.body}
       </p>
-      {state === 'unsubscribe' && (
-        <div class="pq-letter__action" data-unsubscribe>
-          <button type="button" class="pq-button" data-unsubscribe-button>
+      {state === 'unsubscribe' ? (
+        <div class="q-pills" data-unsubscribe>
+          <button type="button" class="fam-pill fam-pill--ghost" data-unsubscribe-button>
             Unsubscribe me
           </button>
-          <p class="pq-letter__status" role="status" aria-live="polite" data-unsubscribe-status />
+          <p class="q-status w-full" role="status" aria-live="polite" data-unsubscribe-status />
+        </div>
+      ) : (
+        <div class="q-pills">
+          <a class="fam-pill fam-pill--ghost" href="/">
+            Back to the home page
+          </a>
         </div>
       )}
-      <p class="pq-letter__ways">
+      <p class="q-ways">
         <a href="/stories/">See the stories</a>
-        <a href="/">Back to the home page</a>
+        {state === 'unsubscribe' && <a href="/">Back to the home page</a>}
       </p>
     </div>
   </section>

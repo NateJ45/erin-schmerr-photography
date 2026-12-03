@@ -102,6 +102,10 @@ const NON_STEGA_FIELDS = new Set([
   // compares it to the cover's asset id to drop a stale cut-out.
   'cutoutOf',
   'businessType',
+  // Direction E's home blocks (homeSections.ts): a session photo's width pairs halves, and a
+  // mini-session tile's status picks its label and colour.
+  'frameWidth',
+  'bookingStatus',
   'category',
   'columns',
   'heightHint',

@@ -1,0 +1,111 @@
+// Site-specific: the editorial pages in direction E's idiom (2026-12-02, PR D of the
+// inner-page rebuild; DESIGN.md "Editorial pages", src/styles/magazine.css).
+//   - /stories/: covers two side by side at 1280 and 375, each with a title; no view toggle;
+//   - a story: an opener pair whose cover shares the /stories/ transition name; the sage panel
+//     is sticky beside the photos at 1280 and follows them, static, at 375;
+//   - /press/: one ruled list, each entry a cover beside its title, with the year anchors;
+//   - /archive/: square photos under pen-script decade labels.
+// CI reads the committed snapshot (ci/sanity-snapshot.ndjson.gz), so the first story is
+// whatever the snapshot holds; nothing here names a story.
+import { test, expect, type Page } from '@playwright/test';
+
+const firstStoryHref = async (page: Page) => {
+  await page.goto('/stories/');
+  const href = await page.locator('.ed-cover__link').first().getAttribute('href');
+  expect(href).toMatch(/^\/stories\/[^/]+\/$/);
+  return href as string;
+};
+
+for (const width of [1280, 375]) {
+  test(`/stories/ at ${width}: covers in pairs, titled, no toggle`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/stories/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('[data-mag-toggle], [data-view-btn]')).toHaveCount(0);
+    const covers = page.locator('.ed-cover');
+    expect(await covers.count()).toBeGreaterThan(1);
+    const [a, b] = await Promise.all([covers.nth(0).boundingBox(), covers.nth(1).boundingBox()]);
+    expect(a && b && Math.abs(a.y - b.y)).toBeLessThan(2); // side by side
+    expect(a && b && b.x).toBeGreaterThan((a?.x ?? 0) + (a?.width ?? 0) - 1);
+    await expect(covers.first().locator('.ed-cover__title')).not.toBeEmpty();
+  });
+}
+
+test('a story opens on a pair whose cover shares the /stories/ transition name', async ({
+  page,
+}) => {
+  const href = await firstStoryHref(page);
+  const slug = href.split('/')[2];
+  const name = await page
+    .locator(`.ed-cover__link[href="${href}"] .ed-cover__pic`)
+    .evaluate((el) => getComputedStyle(el).viewTransitionName);
+  expect(name).toBe(`story-cover-${slug}`);
+  await page.goto(href);
+  await expect(page.locator('h1')).toHaveCount(1);
+  const opener = page.locator('.ed-open__pic').first();
+  expect(await opener.evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe(name);
+  const pill = page.locator('.ed-panel .fam-pill');
+  await expect(pill).toHaveAttribute('href', '/contact/');
+  // A booking pill: rose with white words (src/lib/booking-href.ts, cta.css).
+  await expect(pill).toHaveCSS('background-color', 'rgb(168, 67, 79)');
+  await expect(pill).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
+
+test('the sage panel is sticky beside the photos at 1280', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const href = await firstStoryHref(page);
+  await page.goto(href);
+  const panel = page.locator('.ed-panel');
+  const stream = page.locator('.ed-stream');
+  test.skip((await stream.count()) === 0, 'the first story has no photos past its opener');
+  await expect(panel).toHaveCSS('position', 'sticky');
+  const p = await panel.boundingBox();
+  const s = await stream.boundingBox();
+  expect(p && s && p.x + p.width).toBeLessThanOrEqual((s?.x ?? 0) + 1); // beside, on the left
+  // The snapshot's placeholder stories are short, so give the stream room to travel; then
+  // scroll into it: the panel holds its place on screen.
+  await page.evaluate(() => {
+    const el = document.querySelector('.ed-stream') as HTMLElement;
+    el.style.minHeight = '3000px';
+    window.scrollTo(0, el.offsetTop + 400);
+  });
+  const top = await panel.evaluate((el) => el.getBoundingClientRect().top);
+  const want = await panel.evaluate((el) => parseFloat(getComputedStyle(el).top));
+  expect(Math.abs(top - want)).toBeLessThan(2);
+});
+
+test('the sage panel follows the photos, static, at 375', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const href = await firstStoryHref(page);
+  await page.goto(href);
+  const panel = page.locator('.ed-panel');
+  await expect(panel).toHaveCSS('position', 'static');
+  const stream = page.locator('.ed-stream');
+  if ((await stream.count()) > 0) {
+    const p = await panel.boundingBox();
+    const s = await stream.boundingBox();
+    expect(p?.y).toBeGreaterThan((s?.y ?? 0) + (s?.height ?? 0) - 1);
+  }
+});
+
+test('/press/ is one ruled list: cover beside title, with year anchors', async ({ page }) => {
+  await page.goto('/press/');
+  await expect(page.locator('h1')).toContainText('As published in');
+  const rows = page.locator('.ed-press__row');
+  expect(await rows.count()).toBeGreaterThan(0);
+  const first = rows.first();
+  await expect(first).toHaveAttribute('id', /^press-(\d{4}|undated)$/);
+  const pic = await first.locator('.ed-press__pic').boundingBox();
+  const words = await first.locator('.ed-press__words').boundingBox();
+  expect(pic && words && words.x).toBeGreaterThan((pic?.x ?? 0) + (pic?.width ?? 0) - 1);
+  await expect(first.locator('.ed-press__title')).not.toBeEmpty();
+});
+
+test('/archive/ is square photos under pen-script decade labels', async ({ page }) => {
+  await page.goto('/archive/');
+  const labels = page.locator('.ed-decade__label');
+  expect(await labels.count()).toBeGreaterThan(0);
+  await expect(labels.first()).toHaveText(/^(the \d{4}s|undated)$/);
+  const box = await page.locator('.ed-squares__link').first().boundingBox();
+  expect(box && Math.abs(box.width - box.height)).toBeLessThan(2);
+});

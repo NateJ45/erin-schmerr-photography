@@ -1,165 +1,133 @@
+@import './cta.css';
+
 /* Safe to edit by hand
-   The quiet pages in the site's own language (2026-11-20, "no starter left"):
-     .nf         the 404, "Lost" (src/pages/404.astro)
-     .pq-mast    the Privacy page's masthead (src/pages/privacy.astro)
-     .pq-policy  the policy text as a magazine's small print (sections/PrivacyPolicy.astro)
-     .pq-letter  the newsletter landing pages (src/pages/email/[state].astro)
-     .pq-button  their one filled Dusk button
-   Warm paper, ink, Dusk; Bodoni Moda for display, Jost for everything under about 18px.
-   Square corners, no shadows. Hidden start states sit under html.motion only. */
+   The quiet pages in direction E, "Side by Side" (2026-12-02, PR E of the inner-page rebuild;
+   DESIGN.md). One grammar for all of them:
+     .q-page     the page: cream ground, top and bottom air
+     .q-head     the masthead: a Marcellus h1, then a few words in the pen script (.q-pen)
+     .q-col      the reading column (about 40rem), Karla, muted ink
+     .q-pills    the page's one pill (cta.css's .fam-pill family: rose only when it books)
+   Pages:
+     src/pages/privacy.astro          .q-head, then .pq-policy (sections/PrivacyPolicy.astro)
+     src/pages/404.astro              .nf: the words beside one photo pair (stand-ins)
+     src/pages/guide/read.astro       .qr: the sitting guide as one long reading column
+     src/pages/newsletter/[...issue]  .qn: the archive list and an issue
+     src/pages/email/[state].astro    the newsletter's landing notes
+   No italic anywhere (the turned word is plain ink), display leading at least 1.05, titles
+   capped at 4.5rem, square photo corners, no shadows, light only. */
 
-/* ── The 404 ───────────────────────────────────────────────────────────────── */
+/* ── Shared ─────────────────────────────────────────────────────────────────────────────── */
 
-.nf {
-  padding-top: clamp(1.5rem, 4vw, 3rem);
+.q-page {
+  padding-top: clamp(2.5rem, 7vw, 6rem);
   padding-bottom: var(--spacing-section-lg, 6rem);
 }
-.nf__frame {
-  container-type: inline-size;
+.q-head > * {
+  max-width: 48rem;
 }
-.nf__masthead {
-  display: flex;
-  justify-content: space-between;
+.q-title {
   margin: 0;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--foreground);
-}
-/* "Lost" across the whole column: the font size is a share of the column's width (a container
-   query unit), so the word never scrolls sideways at any width. */
-.nf__knock {
-  margin: 0;
-  padding-block: 0.02em 0.06em;
-  font-size: 46cqi;
-  line-height: 0.86;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--foreground);
-  user-select: none;
-}
-/* The photograph through the letters. With no real photo the word stays ink. */
-.nf__knock--photo {
-  background-color: var(--foreground);
-  background-image: var(--nf-fill);
-  background-position: var(--nf-pos, 50% 40%);
-  background-size: cover;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-/* The rack focus: the letters arrive soft and wide and settle sharp, once. */
-@media (prefers-reduced-motion: no-preference) {
-  html.motion .nf__knock {
-    animation: nf-rack 1800ms var(--ease-focus) both;
-  }
-}
-@keyframes nf-rack {
-  from {
-    filter: blur(14px);
-    opacity: 0.2;
-    letter-spacing: 0.02em;
-  }
-  to {
-    filter: blur(0);
-    opacity: 1;
-    letter-spacing: -0.035em;
-  }
-}
-
-.nf__body {
-  display: grid;
-  gap: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--foreground);
-}
-@media (min-width: 64rem) {
-  .nf__body {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 4rem;
-    padding-top: 2.5rem;
-  }
-}
-.nf__title {
-  margin: 0;
-  font-size: clamp(2rem, 4.4vw, 3.75rem);
-  line-height: 1.02;
-  letter-spacing: var(--display-track-lg, -0.015em);
+  font-family: var(--font-display);
   font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
   color: var(--foreground);
   text-wrap: balance;
 }
-.nf__line {
-  margin: 1.25rem 0 0;
+/* The pen-script tail: its own line under the title, a few words, sage ink (rose is kept for
+   booking actions). aria-hidden is NOT set: the words are part of the heading's sense. */
+.q-pen {
+  display: block;
+  margin-top: 0.15em;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-weight: 400;
+  font-size: max(0.7em, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--secondary-accent);
+}
+.q-lede {
+  margin: 1.5rem 0 0;
   max-width: 38ch;
-  font-size: 1.125rem;
+  font-size: 1.15rem;
   line-height: 1.6;
   color: var(--muted-foreground);
 }
-.nf__credit {
-  margin: 1.75rem 0 0;
+.q-col {
+  max-width: 40rem;
 }
-.nf__credit a {
+.q-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.q-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin: 2rem 0 0;
+}
+.q-ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.95rem;
   color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
-.nf__ways > h2 {
-  margin: 0 0 0.5rem;
+.q-ways a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
 }
-.nf__list {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border);
-}
-.nf__way {
-  display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  grid-template-areas:
-    'num label'
-    'num note';
-  align-items: baseline;
-  column-gap: 0.75rem;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--border);
+.q-status {
+  margin: 1rem 0 0;
   color: var(--foreground);
-  text-decoration: none;
 }
-.nf__num {
-  grid-area: num;
-  font-style: italic;
-  color: var(--primary);
-  font-size: 1.25rem;
+.fam-pill:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
-.nf__label {
-  grid-area: label;
-  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
-  line-height: 1.05;
-  transition: transform 500ms var(--ease-focus);
+button.fam-pill {
+  cursor: pointer;
 }
-.nf__note {
-  grid-area: note;
-  margin-top: 0.35rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+
+/* ── The 404: the words beside one photo pair ───────────────────────────────────────────── */
+
+/* The band is globals.css .split (rule 17): words on the wide track, the pair on the narrow. */
+.nf {
+  align-items: center;
 }
-.nf__way:hover .nf__label,
-.nf__way:focus-visible .nf__label {
-  transform: translateX(0.5rem);
-  font-style: italic;
+.nf__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
 }
-.nf__way:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: 4px;
+.nf__pair > div {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #e8dfd3;
+}
+/* FamilyPhoto fills its box (the home sets this in home-families.css, not loaded here). */
+.nf__pair .fam-photo,
+.qr-ch__photo .fam-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nf__pair > div:last-child {
+  margin-top: 12%;
 }
 .nf__search {
   display: flex;
   gap: 0.75rem;
-  margin: 0 0 1.5rem;
+  margin-top: 2rem;
+  max-width: 26rem;
 }
 .nf__search input {
   flex: 1;
@@ -173,73 +141,50 @@
   color: var(--foreground);
 }
 .nf__search input:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: 4px;
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
 }
 
-/* ── Privacy: the masthead ─────────────────────────────────────────────────── */
+/* ── Privacy: the policy in one reading column ──────────────────────────────────────────── */
 
-.pq-mast {
-  padding-top: clamp(2.5rem, 7vw, 6rem);
-  padding-bottom: clamp(2rem, 5vw, 3.5rem);
+/* The policy sits on the page's own ground, so no seam shows under the masthead. */
+.pq-policy.bg-background {
+  background: transparent;
 }
-.pq-mast__kicker {
-  margin: 0 0 1.25rem;
-}
-.pq-mast__title {
-  margin: 0;
-  font-size: clamp(3.25rem, 10vw, 9rem);
-  line-height: 0.92;
-  letter-spacing: var(--display-track-lg, -0.015em);
-  font-weight: 400;
-  color: var(--foreground);
-}
-.pq-mast__title em,
-.pq-letter__title em {
-  font-style: italic;
-  color: var(--primary);
-}
-.pq-mast__line {
-  margin: 1.5rem 0 0;
-  max-width: 34ch;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  color: var(--muted-foreground);
-}
-
-/* ── Privacy: the policy as small print ────────────────────────────────────── */
-
 .pq-policy__grid {
   display: grid;
-  gap: 2rem;
-  padding-top: 1.5rem;
-  padding-bottom: var(--spacing-section-lg, 6rem);
-  border-top: 1px solid var(--foreground);
+  gap: 2.5rem;
+  padding-top: clamp(2rem, 5vw, 3.5rem);
+  padding-bottom: clamp(2rem, 5vw, 3rem);
 }
-@media (min-width: 64rem) {
-  .pq-policy__grid {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-    gap: 5rem;
-  }
-  .pq-policy__rail {
-    position: sticky;
-    top: 6rem;
-    align-self: start;
-  }
+.pq-policy__rail,
+.pq-policy__text {
+  max-width: 40rem;
+}
+/* The date and the contents sit in the one sage panel the page is allowed. */
+.pq-policy__rail {
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+  background: var(--jewel-magenta, #dfe7df);
+  color: #2f4a40;
 }
 .pq-policy__date {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0 0 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.pq-policy__date .portfolio-label {
+  color: #2f4a40;
 }
 .pq-policy__date .font-display {
-  font-size: 1.375rem;
-  color: var(--foreground);
+  font-size: 1.25rem;
+  color: #2f4a40;
 }
 .pq-policy__contents {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgb(47 74 64 / 0.3);
 }
 .pq-policy__contents a {
   display: flex;
@@ -247,37 +192,37 @@
   gap: 0.75rem;
   min-height: 44px;
   padding-block: 0.6rem;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.875rem;
-  color: var(--foreground);
+  border-bottom: 1px solid rgb(47 74 64 / 0.3);
+  font-size: 0.95rem;
+  color: #2f4a40;
   text-decoration: none;
 }
 .pq-policy__contents a:hover {
-  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pq-policy__contents a:focus-visible {
-  outline: 1px solid var(--foreground);
+  outline: 2px solid #2f4a40;
   outline-offset: 2px;
 }
 .pq-policy__n {
   font-family: var(--font-display);
-  font-style: italic;
-  color: var(--primary);
-  min-width: 2.25rem;
+  font-style: normal;
+  color: #2f4a40;
+  min-width: 2rem;
 }
 .pq-policy__text {
-  max-width: 44rem;
   color: var(--foreground);
 }
 .pq-policy__lede {
-  margin: 0 0 2.5rem;
+  margin: 0 0 2rem;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
-  line-height: 1.25;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  line-height: 1.3;
   text-wrap: pretty;
 }
 .pq-policy__part {
-  padding-block: 2rem;
+  padding-block: 1.75rem;
   border-top: 1px solid var(--border);
   scroll-margin-top: 6rem;
 }
@@ -285,15 +230,16 @@
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  margin: 0 0 1rem;
+  margin: 0 0 0.9rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
   line-height: 1.1;
   scroll-margin-top: 6rem;
 }
 .pq-policy__part h2 .pq-policy__n {
-  font-size: 0.6em;
+  font-size: 0.65em;
+  color: var(--secondary-accent);
 }
 .pq-policy__part p,
 .pq-policy__part li,
@@ -324,7 +270,7 @@
   background: var(--foreground);
 }
 .pq-policy__text a {
-  color: var(--primary);
+  color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -334,9 +280,8 @@
 .pq-policy__reviewed {
   margin: 0;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--foreground);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
   color: var(--muted-foreground);
 }
 .pq-policy__text--typed :where(h2, h3) {
@@ -344,111 +289,215 @@
   font-weight: 400;
   color: var(--foreground);
 }
-
-/* ── The newsletter landing pages ──────────────────────────────────────────── */
-
-.pq-letter {
-  padding-top: clamp(2.5rem, 8vw, 7rem);
-  padding-bottom: var(--spacing-section-lg, 6rem);
+.pq-policy__text--typed :where(em, i) {
+  font-style: normal;
 }
-.pq-letter__kicker {
-  margin: 0;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--foreground);
+
+/* ── The sitting guide's read view ──────────────────────────────────────────────────────── */
+
+.qr-toc {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
 }
-.pq-letter__title {
-  margin: clamp(1.5rem, 4vw, 3rem) 0 0;
-  font-size: clamp(3rem, 9.5vw, 8.5rem);
-  line-height: 0.94;
-  letter-spacing: var(--display-track-lg, -0.015em);
+.qr-toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.qr-toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.qr-toc a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.qr-toc span {
+  min-width: 2rem;
+  font-family: var(--font-display);
+  color: var(--secondary-accent);
+}
+.qr-ch {
+  padding-top: clamp(3rem, 7vw, 5rem);
+  scroll-margin-top: 5rem;
+}
+.qr-ch__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--secondary-accent);
+}
+.qr-ch__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
   font-weight: 400;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.1;
   color: var(--foreground);
   text-wrap: balance;
 }
-.pq-letter__note {
-  margin-top: clamp(2rem, 4vw, 3rem);
-  max-width: 36rem;
-}
-@media (min-width: 64rem) {
-  .pq-letter__note {
-    margin-left: auto;
-    margin-right: 8%;
-  }
-}
-.pq-letter__body {
-  margin: 0;
-  font-size: 1.1875rem;
-  line-height: 1.6;
+.qr-ch__lede {
+  margin: 1rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
   color: var(--muted-foreground);
 }
-.pq-letter__action {
-  margin-top: 2rem;
+.qr-ch__photo {
+  margin: 1.75rem 0 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #e8dfd3;
 }
-.pq-letter__status {
-  margin: 1rem 0 0;
-  color: var(--foreground);
+.qr-ch__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.pq-letter__ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 2rem;
-  margin: 2.5rem 0 0;
-  padding-top: 1rem;
+.qr-notes {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qr-note {
+  padding-block: 1.1rem;
   border-top: 1px solid var(--border);
 }
-.pq-letter__ways a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.qr-note__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.2;
   color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
-.pq-letter__ways a:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: 4px;
+.qr-note__body {
+  margin: 0.4rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}
+/* A note only Erin can confirm: says so in words, never in italic. */
+.qr-note--ph .qr-note__body::before {
+  content: 'To confirm: ';
+  font-weight: 600;
+  color: var(--foreground);
+}
+/* The close: the page's one sage panel and its one rose pill (it books). */
+.qr-close {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  background: var(--jewel-magenta, #dfe7df);
+  color: #2f4a40;
+}
+.qr-close .q-title {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  color: #2f4a40;
+}
+.qr-close .q-pen {
+  color: #2f4a40;
+}
+.qr-close p {
+  margin: 1rem 0 0;
+  max-width: 38ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
 }
 
-/* The one filled button on these pages: Dusk, square, small tracked capitals. */
-.pq-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding-inline: 1.75rem;
-  border: 1px solid var(--primary);
-  border-radius: 0;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color 300ms var(--ease-focus),
-    border-color 300ms var(--ease-focus);
+/* ── The newsletter archive and an issue ────────────────────────────────────────────────── */
+
+.qn-back {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
 }
-.pq-button:hover {
-  background: var(--foreground);
-  border-color: var(--foreground);
+.qn-back a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.pq-button:focus-visible {
-  outline: 1px solid var(--foreground);
-  outline-offset: 4px;
+.qn-intro p {
+  margin: 1rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
 }
-.pq-button:disabled {
-  opacity: 0.55;
-  cursor: default;
+.qn-section {
+  margin-top: 2.5rem;
+}
+.qn-section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.1;
+  color: var(--foreground);
+}
+.qn-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qn-list li {
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+.qn-list li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.qn-meta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+.qn-item {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.qn-item a,
+.qn-list a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.qn-text {
+  margin: 0.35rem 0 0;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+/* The issue's note: the page's one sage panel. */
+.qn-note {
+  margin-top: 2.5rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+  background: var(--jewel-magenta, #dfe7df);
+  color: #2f4a40;
+}
+.qn-note p {
+  margin: 0.4rem 0 0;
+  line-height: 1.65;
+}
+.qn-note p:first-child {
+  margin-top: 0;
 }
 
 @media print {
-  .nf__knock--photo {
-    background: none;
-    color: #000;
+  .qr-toc,
+  .q-pills,
+  .q-ways,
+  .nf__pair {
+    display: none;
+  }
+  .qr-ch {
+    break-before: page;
+  }
+  .qr-ch__photo {
+    max-height: 12rem;
   }
 }

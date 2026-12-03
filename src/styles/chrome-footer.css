@@ -125,7 +125,8 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   background-size: 100% 2px;
 }
 .bqf-close__title em {
-  font-style: italic;
+  /* Marcellus has no italic (direction E, 2026-12-02): the accent word changes colour, not slant. */
+  font-style: normal;
   color: var(--bqf-amber-soft);
 }
 .bqf-close__arrow {
@@ -269,7 +270,6 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
 .bqf-place__name {
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-style: italic;
   line-height: 1.05;
   color: var(--bqf-paper);
 }
@@ -345,7 +345,7 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
 .bqf-name {
   position: relative;
   display: block;
-  aspect-ratio: var(--bqf-name-ratio, 1000 / 412);
+  aspect-ratio: var(--bqf-name-ratio, 1000 / 376);
   text-decoration: none;
   will-change: transform;
 }

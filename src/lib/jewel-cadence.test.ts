@@ -1,12 +1,14 @@
 // Safe to edit by hand
-// The jewel cadence (src/lib/jewel-cadence.ts): colour fields alternate with paper,
-// never touch each other or a dark band, never open a page, and every jewel is a
-// measured surface in src/lib/surfaces.ts.
+// The jewel cadence (src/lib/jewel-cadence.ts): one sage panel per page (direction E), never
+// on the first or last row or against a dark band, and every jewel is a measured surface in
+// src/lib/surfaces.ts.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   JEWEL_ORDER,
+  SAGE,
   assignJewels,
+  jewelAt,
   jewelClass,
   jewelSurface,
   wantsJewel,
@@ -24,31 +26,35 @@ describe('jewel cadence', () => {
     }
   });
 
-  it('alternates paper and colour, and never opens a page on colour', () => {
+  it('gives a page ONE sage panel, never on its first row (direction E)', () => {
     const out = assignJewels([
       b('kindWords'),
       b('pressContents'),
       b('kindWords'),
-      b('processFigures'),
+      b('signedClose'),
       b('aboutStory'),
     ]);
     assert.equal(out[0], null);
-    for (let i = 1; i < out.length; i++) {
-      assert.ok(!(out[i] && out[i - 1]), `rows ${i - 1} and ${i} are both colour`);
-    }
-    assert.ok(out.filter(Boolean).length >= 2);
+    assert.deepEqual(out.filter(Boolean), [SAGE], 'exactly one coloured row, and it is the sage');
+    assert.equal(out[1], SAGE);
   });
 
-  it('deals different jewels in turn', () => {
-    const out = assignJewels([
-      b('aboutOpening'),
-      b('aboutStory'),
-      b('aboutApproach'),
-      b('processFigures'),
-      b('aboutApproach'),
-      b('kindWords'),
-    ]).filter(Boolean);
-    assert.equal(new Set(out).size, out.length);
+  it('deals nothing on a page whose own block draws the sage panel (PR B)', () => {
+    for (const own of ['aboutApproach', 'processFigures', 'sessionOffers']) {
+      const out = assignJewels([
+        b('aboutOpening'),
+        b('aboutStory'),
+        b(own),
+        b('kindWords'),
+        b('x'),
+      ]);
+      assert.deepEqual(out, [null, null, null, null, null], own);
+    }
+  });
+
+  it('hand-built pages take the sage too', () => {
+    assert.equal(jewelAt(0), SAGE);
+    assert.equal(jewelAt(7, 3), SAGE);
   });
 
   it('never puts colour on the last row, which sits on the jewel footer', () => {

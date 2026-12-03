@@ -34,7 +34,8 @@ import { siteSettings } from './siteSettings';
 import { studioGuide } from './studioGuide';
 import { studioNotes } from './studioNotes';
 import { testimonial } from './testimonial'; // scaffold: testimonials
-import { kindWords } from './kindWordsSection'; // scaffold: testimonials
+import { kindWords, kindQuote } from './kindWordsSection'; // scaffold: testimonials
+import { pairedHero, meetBand, sessionScroll, miniSessions, wallFeature } from './homeSections';
 import { libraryDocument } from './libraryDocument'; // scaffold: documents
 
 export const schemaTypes = [
@@ -65,6 +66,13 @@ export const schemaTypes = [
   ...aboutSectionSchemas, // scaffold: about
   // Kind words (kindWordsSection.ts): clients' words beside their portraits, from Testimonials.
   kindWords, // scaffold: testimonials
+  kindQuote, // scaffold: testimonials
+  // The home page's blocks for direction E, "Side by Side" (homeSections.ts, 2026-12-02).
+  pairedHero,
+  meetBand,
+  sessionScroll,
+  miniSessions,
+  wallFeature,
   // One photograph (photo.ts): used by stories AND press, so in neither capability.
   photo,
 

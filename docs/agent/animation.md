@@ -163,7 +163,29 @@ The words' contrast over any photo is a separate promise: the shade tokens on `.
 
 ---
 
+## Families home (direction E, `src/components/home/`, this site only)
+
+Since 2026-12-02 the home opens with `pairedHero` (DESIGN.md "Side by Side"). No GSAP: plain CSS
+transitions under `html.motion` and one small script in `PairedHero.astro`.
+
+- **Paired hero.** Two halves, each a stack of `.ph__slide` layers; `data-on` marks the one shown.
+  Every 5.2s the left half crossfades (1.6s opacity) to the next pair and the right half follows
+  450ms later; the incoming photo settles from scale 1.06 over 7s. The three tall words rise in
+  once on load (`data-in`). The pager jumps both halves; Pause (WCAG 2.2.2) stops the change and
+  reads Play. Off-screen tabs do not advance. With reduced motion, with JavaScript off or in an
+  automated browser (`navigator.webdriver`) nothing moves: the first pair is shown, the words are
+  at rest and Pause is hidden; the pager still picks a pair when JavaScript runs.
+- **Session scroll.** The sage panel is `position: sticky` from 54rem (no script); each frame in
+  the stream uses the site's `[data-reveal]` rise.
+- Everything else on the home is still.
+
+The inactive slides carry `data-first-viewport-exempt` and the tall words
+`data-contrast-decorative` (they are `aria-hidden`; the h1 is the line at the foot).
+
 ## Home cinema (`CoverHero.astro`, GSAP, this site only)
+
+> Off the home page since 2026-12-02; the `coverHero` block and this motion still work wherever
+> the block is placed.
 
 The home page opens with the `coverHero` block, rebuilt 2026-11-20 as the "Cinema" (Nathan's pick, after kaatdm.com): an opening frame, then one full-screen frame per featured story in three alternating layouts (full bleed, overlap, knockout; DESIGN.md "Home cinema"). The opening is the Vault "Reveal Hero" (`hero-01`) with a knockout start. Script: `src/scripts/cover-hero.ts`; styles: the COVER HERO block in `src/styles/portfolio.css`; tests: `tests/cover-cinema.spec.ts`.
 
@@ -177,22 +199,24 @@ The home page opens with the `coverHero` block, rebuilt 2026-11-20 as the "Cinem
 - **First viewport (card 213).** The h1 is never hidden or split: it shows from the first paint (under the knockout during the opening). Only the photo layer (`[data-hero-media]`) carries `data-first-viewport-exempt`, because starting clipped is the effect; Lighthouse's LCP still passes. A page printed mid-opening prints at rest, with the knockout duplicate left out and every other knockout or clipped copy as plain ink.
 - **Opening height** is the screen minus the paper header (`--site-header-h`, measured by the inline script); the story frames are each `100svh`.
 
-## Magazine pages (`/stories/`, `/stories/<slug>/`, `/press/`; this site only, 2026-11-20)
+## Editorial pages (`/stories/`, `/stories/<slug>/`, `/press/`, `/archive/`; this site only, rebuilt 2026-12-02)
 
-- **Floating preview** (`src/scripts/magazine-preview.ts`): one fixed frame holds every picture, stacked; the row under the mouse cross-fades its picture in (400ms) and the frame eases after the cursor with a requestAnimationFrame lerp (0.16 a frame, transforms only), revealed with a clip-path (700ms). A small ink label rides with the cursor. Live only under `html.motion` with `(hover: hover) and (pointer: fine) and (min-width: 64rem)`, and on `/stories/` only in the List view; it sets `data-preview="on"` on the list, which hides the rows' own small pictures. A scroll puts it away until the mouse moves; keyboard focus sets it beside the focused row (and keeps it there on scroll). Set up on `astro:page-load`, torn down on `astro:before-swap`.
-- **Press row inversion**: a `::before` ink fill grows from the bottom (`scaleY`, 600ms) on hover and focus, the words turn paper. CSS only.
-- **Cover to story**: `transition:name="story-cover-<slug>"` with `transition:animate="initial"` on the contents covers, the story's opening cover and the Previous and Next covers; `view-transition-class: story-cover` gives the group a 700ms morph on the site ease. `magazine.css` turns every view-transition animation off under reduced motion.
-- **Spread arrival**: the masthead rises 0.35em out of nothing (1.4s) and the small lines fade in (1s, 0.6s late), CSS keyframes under `html.motion` with `both` fill, so the end state is the plain page.
+Direction E's calm (PR D of the inner-page rebuild): the photographs carry the page and almost nothing moves. Retired with the rebuild: the floating preview and cursor label (`magazine-preview.ts`), the List / Grid toggle (`stories-contents.ts`), the press rows' ink fill, the spread's masthead rise, the archive's draggable canvas (`archive-canvas.ts`), and the jewel hand-offs on a story's ask (a story no longer loads `jewel-motion.ts`; its sage panel is sticky, not a band).
+
+- **Cover to story**: `transition:name="story-cover-<slug>"` with `transition:animate="initial"` on the /stories/ covers, a story's opener cover and its Previous and Next covers; `view-transition-class: story-cover` gives the group a 700ms morph on the site ease. Under reduced motion `magazine.css` turns every view-transition animation off.
+- **Rising in**: a story's photos and the archive squares after the first eight use the site's own `[data-reveal]` (scoped to `html.motion`), so the first screen is never faded and the page is finished at rest. The /stories/ covers do not rise (at 320px the second pair is already on screen).
+- **Hover**: a cover or archive square eases to `scale(1.03)` over 0.9s (under `html.motion` and `(hover: hover)` only); titles underline. No transforms on text.
+- **The sticky panel** sticks (CSS `position: sticky`, from 54rem); it does not animate.
 
 ## Jewel transitions (`src/scripts/jewel-motion.ts`, this site only, 2026-11-20)
 
-The site alternates paper with full-bleed jewel bands (`data-band="jewel"`; `src/lib/jewel-cadence.ts`, DESIGN.md "Jewel tones"). Every jewel band gets the same three hand-offs, GSAP ScrollTrigger on native scroll (rule 5), set up on `astro:page-load` and reverted on `astro:before-swap`:
+Since 2026-12-02 a page has ONE jewel band, its sage panel (`data-band="jewel"`; `src/lib/jewel-cadence.ts`, DESIGN.md "One sage panel per page"); the hand-offs below run on it the same way. Every jewel band gets the same three hand-offs, GSAP ScrollTrigger on native scroll (rule 5), set up on `astro:page-load` and reverted on `astro:before-swap`:
 
 1. **Colour bleed** (into a band). The band's `--jw` token, which every surface inside it reads, scrubs from the colour of the band before to its own jewel while the band's top travels from 95% to 45% of the screen; the band's inner section scrubs from 0.12 to full opacity on the same timeline, so no text sits half-contrast on a half-made colour. The end is clamped to the page's last scroll position, so a band near the foot of a short page still finishes at full colour. Inspired by the colour-on-scroll pages in the Details catalog (Somefolk, Haoqi).
 2. **Shutter** (out of a band). The full-width paper band after a jewel band gets an injected, `aria-hidden`, `pointer-events: none` layer of slats in the jewel's colour (12 wide, 7 on a phone) that open away bottom slat first (`scaleY` 1 to 0, `expo.in`, `from: 'end'`, the 4px slat overlap) as it scrolls in. The Details Vault "Shutter transition" (section-transition-04) in reveal mode. It is also clamped to the last scroll position.
 3. **Stacked sheets** (900px and wider). A jewel band pins (`pinSpacing: false`, so nothing moves) once its foot reaches the bottom of the screen, and the next sheet (lifted to `z-index: 2` with an opaque ground) slides up over it until its top reaches the top. Only when that sheet is full width and at least a screen tall, so the held colour never shows beside or under it; while a band is held the shutter opens over half the distance. The Details Vault "Parallax Transition" (section-transition-01), pin mode.
 
-Only `background-color` (through `--jw`), `opacity` and `transform` animate. Everything runs under `html.motion` inside `gsap.matchMedia` (reduced motion reverts it all), so with reduced motion or without JavaScript every band is at rest in its colour. **Print** (`src/styles/print.css`): a band's inner section is forced to full opacity (the bleed's 0.12 start is an inline style, and print never scrolls), the shutter layers are left out, and the masthead bleed (`.jewel-bleed`, a filled `border-image` with a sideways outset since 2026-11-20, not a clip-path) prints no colour. The mastheads of `/stories/` and `/press/` are not `data-band` jewels, so the bleed never fades them, and their h1 rises by transform only (`mag-lift`, no fade), so the first screen paints at full strength (card 213). `about-motion.ts`'s paragraph tween reads its two colours per paragraph, so on a jewel band it runs from the band's caption colour to the band's ink.
+Only `background-color` (through `--jw`), `opacity` and `transform` animate. Everything runs under `html.motion` inside `gsap.matchMedia` (reduced motion reverts it all), so with reduced motion or without JavaScript every band is at rest in its colour. **Print** (`src/styles/print.css`): a band's inner section is forced to full opacity (the bleed's 0.12 start is an inline style, and print never scrolls), the shutter layers are left out, and the masthead bleed (`.jewel-bleed`, a filled `border-image` with a sideways outset since 2026-11-20, not a clip-path) prints no colour. The heads of `/stories/`, `/press/` and `/archive/` are not `data-band` jewels, so the bleed never fades them, and they do not move (card 213). `about-motion.ts`'s paragraph tween reads its two colours per paragraph, so on a jewel band it runs from the band's caption colour to the band's ink.
 
 ## View-transition cross-fade
 

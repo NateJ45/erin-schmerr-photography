@@ -284,6 +284,22 @@ test.describe('Consultation request under reduced motion', () => {
   });
 });
 
+// Direction E (2026-12-02, PR C): the request runs beside one tall photograph on the shared
+// split, and "What happens next" is three steps in the page's one sage panel.
+test('1280px: the form beside one photo, three steps in the sage panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const form = await ready(page);
+  const photo = page.locator('[data-booking] .fo__photo');
+  await expect(photo).toHaveCount(1);
+  const [f, p] = await Promise.all([form.boundingBox(), photo.boundingBox()]);
+  expect(f && p && p.x > f.x + f.width).toBe(true);
+  await expect(photo).toHaveCSS('position', 'sticky');
+  const steps = page.locator('[data-jewel="magenta"] .bk-next__step');
+  await expect(steps).toHaveCount(3);
+  await expect(page.locator('[data-jewel]')).toHaveCount(1);
+  await expect(form.locator('[data-bk-send]')).toHaveCSS('background-color', 'rgb(168, 67, 79)');
+});
+
 test('320px: no sideways scroll on the consultation request', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/contact/', { waitUntil: 'domcontentloaded' });

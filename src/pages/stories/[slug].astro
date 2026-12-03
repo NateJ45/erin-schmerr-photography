@@ -1,35 +1,42 @@
 ---
 // scaffold-file: stories
 // Safe to edit by hand
-// /stories/<slug>/: one story, set like a magazine feature (DESIGN.md "Story
-// page", 2026-11-20; replaced the slideshow film of 2026-11-18).
+// /stories/<slug>/: one story in direction E's idiom (DESIGN.md "A story", 2026-12-02, PR D
+// of the inner-page rebuild; replaced the 2026-11-20 magazine spread, which had replaced the
+// 2026-11-18 slideshow film).
 //
-// 1. THE SPREAD. The cover full bleed (a portrait shows whole over a blurred,
-//    darkened copy of itself on a wide screen, so her Instagram-sized copies
-//    are never blown up), the publication set over its top as a masthead
-//    (storyMasthead(): the magazine, else the house name "Tate"), sized from its
-//    letter count so it holds one line, and the story's title across the
-//    cover's bottom edge: ink on paper below, paper on the photograph above
-//    (two copies, the paper one aria-hidden and clipped; never a blend mode).
-//    The cover shares transition:name `story-cover-<slug>` with the /stories/
-//    thumbnail, so the thumbnail grows into it (Astro's router; at rest under
-//    reduced motion, where the router skips the animation).
-// 2. THE STANDFIRST AND CREDITS. The story's line large in the display italic
-//    beside a credits box ruled like a magazine masthead: photography, the
-//    cast and crew from the credits, then publication, issue and date, where
-//    the idea started and the place.
-// 3. THE FEATURE. The rest of the photos (storyFrames(), the cover never
-//    twice) laid out by editorialRuns(): a pair, a single on paper, a full
-//    bleed, repeating, every plate numbered and captioned (her caption and the
-//    camera line).
-// 4. THE TURN. A short invitation with the site's outlined button, then the
-//    previous and next stories set large with their covers (the first story
-//    follows the last). Their covers carry the same transition names, so the
-//    next story's cover grows into its spread too.
+//   ┌──────────────────────┬──────────────────────┐
+//   │ cover                │ second photo         │  1. THE OPENER: a pair, side by side
+//   └──────────────────────┴──────────────────────┘
+//     Stories · Title (Marcellus) · year (pen) · her line
+//   ┌──────────────┬──────────────────────────────┐
+//   │ sage panel   │ photo                        │  2. THE STORY: one unbroken scroll of
+//   │ (sticky):    ├──────────────┬───────────────┤     photographs beside the page's one
+//   │ credits,     │ portrait     │ portrait      │     sage panel, which holds still
+//   │ where it ran,├──────────────┴───────────────┤     (the home's SessionScroll pattern)
+//   │ the ask      │ ...                          │
+//   └──────────────┴──────────────────────────────┘
+//   ┌──────────────────────┬──────────────────────┐
+//   │ previous cover       │ next cover           │  3. THE TURN: the neighbours, a pair
+//   └──────────────────────┴──────────────────────┘
 //
-// getStaticPaths reads every story once and hands each page its own story and
-// its neighbours as props, so a page never re-queries. With no Sanity data it
-// builds the placeholder stories (src/lib/storyQueries.ts).
+// 1. The cover keeps transition:name `story-cover-<slug>`, shared with its /stories/ cover and
+//    with the Previous and Next covers, so a cover grows into its story (Astro's router; at
+//    rest under reduced motion). A story with one photo shows the cover alone across both.
+// 2. The panel: Credits (photography, then the cast and crew, linked where they have a
+//    page), then where it ran and where the idea started, then the ask with the rose booking
+//    pill. Sticky beside the photos from 54rem; below that the photos come first and the panel
+//    follows them, so a phone reads the story before the ask. Photos keep their own shape:
+//    two portraits in a row sit side by side, anything wider runs full width
+//    (streamRows()), each with its plate number, her caption and the camera line under it.
+//    The old film (the slideshow, the WebGL burn) and the jewel hand-offs are not carried
+//    over: E's calm is the photographs rising in one by one through the site's own
+//    [data-reveal], and nothing else moves.
+// 3. The first story follows the last, so every story ends on a next one.
+//
+// getStaticPaths reads every story once and hands each page its own story and its
+// neighbours as props, so a page never re-queries. With no Sanity data it builds the
+// placeholder stories (src/lib/storyQueries.ts).
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { getSiteSettings } from '@/lib/queries';
@@ -38,17 +45,16 @@ import {
   collaboratorHref,
   formatExif,
   formatMonthYear,
-  photoRatio,
   storyFrames,
   type PortfolioPhoto,
 } from '@/lib/portfolio';
-import { editorialRuns, mastheadSize, plateNo, storyMasthead } from '@/lib/magazine';
+import { plateNo, storyPen, streamRows } from '@/lib/magazine';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { storySchema } from '@/lib/portfolio-schemas';
 import { site } from '@/data/site';
 import { pageDescription, pageTitle } from '@/lib/page-meta';
-import { jewelAt, jewelClass } from '@/lib/jewel-cadence';
 import '@/styles/magazine.css';
+import '@/styles/cta.css';
 
 export async function getStaticPaths() {
   const stories = await getStories();
@@ -61,7 +67,6 @@ export async function getStaticPaths() {
       params: { slug: story.slug },
       props: {
         story,
-        number: i + 1,
         prev: prev && prev.slug !== next?.slug ? brief(prev) : null,
         next: next ? brief(next) : null,
       },
@@ -75,43 +80,33 @@ interface Neighbour {
   cover: PortfolioPhoto | null;
 }
 
-const { story, number, prev, next } = Astro.props as {
+const { story, prev, next } = Astro.props as {
   story: Story;
-  number: number;
   prev: Neighbour | null;
   next: Neighbour | null;
 };
 
 const siteSettings = await getSiteSettings();
 
-// The house name: the first word of the site's name ("Tate"), as the footer sets it.
-const house = site.name.split(/\s+/)[0] ?? site.name;
 const pub = story.publication;
-const masthead = storyMasthead(story, house);
-const issueLine = pub?.magazine
-  ? [pub.issue, formatMonthYear(pub.date)].filter(Boolean).join(', ')
-  : [story.location, formatMonthYear(story.date)].filter(Boolean).join(', ');
-const when = formatMonthYear(story.date);
+const pen = storyPen(story);
 
+// The opener is the cover and the next photo; the scroll is everything after them.
 const frames = storyFrames(story.cover, story.photos);
 const cover = frames[0] ?? null;
-const runs = editorialRuns(frames.slice(1), 2);
-const lqip = (p: PortfolioPhoto | null | undefined) => p?.asset?.metadata?.lqip ?? '';
-const bleedStyle = (p: PortfolioPhoto | null | undefined) =>
-  [`--r: ${photoRatio(p).toFixed(4)}`, lqip(p) ? `--bleed-lqip: url("${lqip(p)}")` : '']
-    .filter(Boolean)
-    .join('; ');
+const second = frames[1] ?? null;
+const rows = streamRows(frames.slice(2), 3);
 const caption = (p: PortfolioPhoto) => (p.caption ?? '').trim();
 
-// The credits box: photography first, then the cast and crew, then where it ran.
+// The panel: photography first, then the cast and crew, then where it ran.
 const credits = (story.credits ?? []).filter((c) => c?.name);
 const facts = [
-  { label: 'Publication', value: pub?.magazine ?? '', href: pub?.url ?? '' },
+  { label: 'Published in', value: pub?.magazine ?? '', href: pub?.url ?? '' },
   { label: 'Issue', value: pub?.issue ?? '', href: '' },
   { label: 'Published', value: formatMonthYear(pub?.date), href: '' },
   { label: 'Started from', value: story.startedFrom ?? '', href: '' },
   { label: 'Place', value: story.location ?? '', href: '' },
-  { label: 'Photographed', value: when, href: '' },
+  { label: 'Photographed', value: formatMonthYear(story.date), href: '' },
 ].filter((row) => row.value);
 
 // Real words only (src/lib/page-meta.ts): a placeholder dek falls through to the plain line.
@@ -132,10 +127,6 @@ const schemas = [
 ];
 // The share picture: the story's own SEO image, else its cover (a real file only).
 const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefined);
-
-// Each story's ask takes the next jewel along from the one before it (by its number), so a
-// reader turning from story to story sees the colour change.
-const askJewel = jewelAt(Number(number) || 0);
 ---
 
 <BaseLayout
@@ -148,62 +139,57 @@ const askJewel = jewelAt(Number(number) || 0);
   ogType="article"
   ogCard={{ kicker: 'Stories' }}
 >
-  <article class="mag-story" aria-labelledby="story-title">
-    <header class="mag-spread">
-      <div
-        class="mag-bleed mag-spread__cover"
-        style={bleedStyle(cover)}
-        transition:name={`story-cover-${story.slug}`}
-        transition:animate="initial"
-      >
-        <FocusImage
-          photo={cover}
-          width={1800}
-          sizes="(min-aspect-ratio: 1/1) 70vw, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          class="mag-bleed__pic"
-          pull={false}
-        />
-        <div class="mag-spread__top">
-          <p class="mag-spread__kicker">
-            <a href="/stories/">Stories</a>, No. {plateNo(number)}
-            {story.isPlaceholder && <span>, placeholder</span>}
-          </p>
-          <p class="mag-spread__masthead" style={`--mast: ${mastheadSize(masthead)}`}>
-            {masthead}
-          </p>
-          {issueLine && <p class="mag-spread__issue">{issueLine}</p>}
-        </div>
-      </div>
-      <div class="mag-spread__title">
-        <h1 id="story-title" class="mag-spread__h1">
-          {story.title}
-        </h1>
-        <span
-          class="mag-spread__h1 mag-spread__h1--over"
-          aria-hidden="true"
-          data-contrast-decorative
+  <article class="ed-story" aria-labelledby="story-title">
+    <header class="ed-open">
+      <div class:list={['ed-open__pair', !second && 'ed-open__pair--one']}>
+        <div
+          class="ed-open__pic"
+          transition:name={`story-cover-${story.slug}`}
+          transition:animate="initial"
         >
+          <FocusImage
+            photo={cover}
+            width={1200}
+            crop={4 / 5}
+            sizes={second ? '50vw' : '100vw'}
+            loading="eager"
+            fetchpriority="high"
+            pull={false}
+          />
+        </div>
+        {second && (
+          <div class="ed-open__pic">
+            <FocusImage
+              photo={second}
+              width={1200}
+              crop={4 / 5}
+              sizes="50vw"
+              loading="eager"
+              pull={false}
+            />
+          </div>
+        )}
+      </div>
+      <div class="ed-open__words">
+        <p class="ed-open__kicker">
+          <a href="/stories/">Stories</a>
+          {story.isPlaceholder && <span>, placeholder</span>}
+        </p>
+        <h1 id="story-title" class="ed-open__title">
           {story.title}
-        </span>
+          {pen && <span class="ed-pen ed-open__pen">{pen}</span>}
+        </h1>
+        {story.dek && <p class="ed-open__dek">{story.dek}</p>}
       </div>
     </header>
 
-    <section class="mag-standfirst" aria-labelledby="story-credits">
-      <div class="mag-standfirst__text">
-        {story.dek && <p class="mag-standfirst__dek">{story.dek}</p>}
-        <p class="mag-standfirst__count">
-          {frames.length}
-          {frames.length === 1 ? 'photograph' : 'photographs'}
-          {when && <span>, {when}</span>}
-        </p>
-      </div>
-      <aside class="mag-box">
-        <h2 id="story-credits" class="mag-box__head">
+    <div class="ed-scroll">
+      {/* The page's one sage panel (direction E), its colours fixed in magazine.css. */}
+      <aside class="ed-panel" aria-labelledby="story-credits">
+        <h2 id="story-credits" class="ed-panel__head">
           Credits
         </h2>
-        <dl class="mag-box__list">
+        <dl class="ed-panel__list">
           <div>
             <dt>Photography</dt>
             <dd>Erin Schmerr</dd>
@@ -227,7 +213,7 @@ const askJewel = jewelAt(Number(number) || 0);
           })}
         </dl>
         {facts.length > 0 && (
-          <dl class="mag-box__list mag-box__list--facts">
+          <dl class="ed-panel__list ed-panel__list--facts">
             {facts.map((row) => (
               <div>
                 <dt>{row.label}</dt>
@@ -244,135 +230,98 @@ const askJewel = jewelAt(Number(number) || 0);
             ))}
           </dl>
         )}
+        <div class="ed-ask">
+          <h2 class="ed-ask__line">Want a sitting like this one?</h2>
+          <p class="ed-ask__text">
+            Bring me a decade, a character or a book you love, and I will plan the clothes, the
+            place and the light with you.
+          </p>
+          <a class="fam-pill" href="/contact/">
+            Plan your sitting
+          </a>
+        </div>
       </aside>
-    </section>
 
-    {runs.length > 0 && (
-      <section class="mag-feature" aria-label={`${story.title}, the photographs`}>
-        {runs.map((run) =>
-          run.kind === 'bleed' ? (
-            <figure class="mag-run mag-run--bleed">
-              <div class="mag-bleed" style={bleedStyle(run.plates[0].photo)}>
-                <FocusImage
-                  photo={run.plates[0].photo}
-                  width={1800}
-                  sizes="(min-aspect-ratio: 1/1) 70vw, 100vw"
-                  class="mag-bleed__pic"
-                />
-              </div>
-              <figcaption class="mag-cap">
-                <span class="mag-cap__no">{plateNo(run.plates[0].no)}</span>
-                <span class="mag-cap__text">
-                  {caption(run.plates[0].photo)}
-                  {formatExif(run.plates[0].photo.exif) && (
-                    <span class="mag-cap__exif">{formatExif(run.plates[0].photo.exif)}</span>
-                  )}
-                </span>
-              </figcaption>
-            </figure>
-          ) : (
-            <div
-              class:list={['mag-run', `mag-run--${run.kind}`, run.side && `mag-run--${run.side}`]}
-            >
-              {run.plates.map((plate) => (
-                <figure class="mag-plate">
+      {rows.length > 0 && (
+        <section class="ed-stream" aria-label={`${story.title}, the photographs`}>
+          {rows.map((row) => (
+            <div class:list={['ed-stream__row', row.plates.length === 2 && 'ed-stream__row--pair']}>
+              {row.plates.map((plate) => (
+                <figure class="ed-plate" data-reveal>
                   <FocusImage
                     photo={plate.photo}
-                    width={1200}
-                    sizes="(min-width: 48rem) 45vw, 100vw"
+                    width={row.plates.length === 2 ? 800 : 1400}
+                    sizes={
+                      row.plates.length === 2
+                        ? '(min-width: 54rem) 32vw, 50vw'
+                        : '(min-width: 54rem) 64vw, 100vw'
+                    }
                   />
-                  <figcaption class="mag-cap">
-                    <span class="mag-cap__no">{plateNo(plate.no)}</span>
-                    <span class="mag-cap__text">
-                      {caption(plate.photo)}
-                      {formatExif(plate.photo.exif) && (
-                        <span class="mag-cap__exif">{formatExif(plate.photo.exif)}</span>
-                      )}
-                    </span>
+                  <figcaption class="ed-plate__cap">
+                    <span class="ed-plate__no">{plateNo(plate.no)}</span>
+                    {caption(plate.photo) && <span>{caption(plate.photo)}</span>}
+                    {formatExif(plate.photo.exif) && (
+                      <span class="ed-plate__exif">{formatExif(plate.photo.exif)}</span>
+                    )}
                   </figcaption>
                 </figure>
               ))}
             </div>
-          ),
-        )}
-      </section>
-    )}
-
-    {/* The ask is a jewel band (src/lib/jewel-cadence.ts), a different jewel per story;
-        src/scripts/jewel-motion.ts plays the colour bleed into it and the shutter out. */}
-    <div
-      class:list={['mag-ask-band', jewelClass(askJewel)]}
-      data-band="jewel"
-      data-jewel={askJewel}
-      data-dark-surface={askJewel === 'amber' ? undefined : ''}
-    >
-      <section class="mag-ask" aria-labelledby="story-ask">
-        <span class="mag-ask__end" aria-hidden="true"></span>
-        <h2 id="story-ask" class="mag-ask__line">
-          Want a sitting like this one?
-        </h2>
-        <p class="mag-ask__text">
-          Bring me a decade, a character or a book you love, and I will plan the clothes, the place
-          and the light with you.
-        </p>
-        <p>
-          <a class="bq-button" href="/contact/">
-            Plan your sitting
-          </a>
-        </p>
-      </section>
+          ))}
+        </section>
+      )}
     </div>
 
     {(prev || next) && (
-      <nav class="mag-turn" aria-label="More stories">
-        {prev && (
-          <a href={`/stories/${prev.slug}/`} class="mag-turn__link mag-turn__link--prev">
-            <span
-              class="mag-turn__cover"
-              transition:name={`story-cover-${prev.slug}`}
-              transition:animate="initial"
+      <nav class="ed-turn" aria-label="More stories">
+        {[
+          prev && { ...prev, label: 'Previous story', dir: 'prev' },
+          next && { ...next, label: 'Next story', dir: 'next' },
+        ]
+          .filter((n): n is Neighbour & { label: string; dir: string } => !!n)
+          .map((n) => (
+            <a
+              href={`/stories/${n.slug}/`}
+              class:list={['ed-turn__link', `ed-turn__link--${n.dir}`]}
             >
-              <FocusImage
-                photo={prev.cover}
-                width={700}
-                crop={4 / 5}
-                sizes="(min-width: 48rem) 16vw, 30vw"
-                alt=""
-              />
-            </span>
-            <span class="mag-turn__text">
-              <span class="mag-turn__label">Previous story</span>
-              <span class="mag-turn__title">{prev.title}</span>
-            </span>
-          </a>
-        )}
-        {next && (
-          <a href={`/stories/${next.slug}/`} class="mag-turn__link mag-turn__link--next">
-            <span
-              class="mag-turn__cover"
-              transition:name={`story-cover-${next.slug}`}
-              transition:animate="initial"
-            >
-              <FocusImage
-                photo={next.cover}
-                width={900}
-                crop={4 / 5}
-                sizes="(min-width: 48rem) 22vw, 40vw"
-                alt=""
-              />
-            </span>
-            <span class="mag-turn__text">
-              <span class="mag-turn__label">Next story</span>
-              <span class="mag-turn__title">{next.title}</span>
-            </span>
-          </a>
-        )}
+              <span
+                class="ed-turn__pic"
+                transition:name={`story-cover-${n.slug}`}
+                transition:animate="initial"
+              >
+                <FocusImage
+                  photo={n.cover}
+                  width={900}
+                  crop={4 / 5}
+                  sizes="(min-width: 82rem) 40rem, 50vw"
+                  alt=""
+                />
+              </span>
+              <span class="ed-turn__label">{n.label}</span>
+              <span class="ed-turn__title">{n.title}</span>
+            </a>
+          ))}
       </nav>
     )}
   </article>
 </BaseLayout>
 
 <script>
-  // The jewel hand-offs between bands (colour bleed, shutter, stacked sheets).
-  import '@/scripts/jewel-motion';
+  // The sticky panel's resting place (magazine.css reads --ed-panel-top): 6rem down, clear of
+  // the header, when it fits the screen; when it is taller than the screen it sticks by its
+  // foot instead (a negative top), so the "Plan your sitting" pill is always on screen while
+  // the photos scroll. Without JavaScript it keeps 6rem and the pill shows at the story's end.
+  function placePanel() {
+    const panel = document.querySelector<HTMLElement>('.ed-panel');
+    if (!panel) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const fit = window.innerHeight - panel.offsetHeight - rem;
+    panel.style.setProperty('--ed-panel-top', `${Math.min(6 * rem, fit)}px`);
+  }
+  document.addEventListener('astro:page-load', () => {
+    placePanel();
+    // The fonts change its height once they arrive.
+    document.fonts?.ready.then(placePanel);
+  });
+  window.addEventListener('resize', placePanel, { passive: true });
 </script>

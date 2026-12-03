@@ -1,0 +1,75 @@
+---
+// Safe to edit by hand
+// Page-builder block `meetBand` (homeSections.ts): "Meet Erin", direction E's cream band after
+// Jovana Rikalo. A tall portrait (4:5) with its label over a soft scrim, beside a first
+// sentence in Marcellus and two short paragraphs in Karla, then a rose button (booking) and an
+// outlined one. Uses the site's shared split (.split--media-first, rule 17).
+// SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import FamilyPhoto from './FamilyPhoto.astro';
+import { ctaHref } from '@/lib/cta-href';
+import { isBookingHref } from '@/lib/booking-href';
+import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/home-families.css';
+
+interface Props {
+  portrait?: SanityImageObject | null;
+  label?: string;
+  lead?: string;
+  paragraphs?: string[] | null;
+  primaryCta?: ProjectedCtaBlock | null;
+  secondaryCta?: ProjectedCtaBlock | null;
+  headingId?: string;
+}
+
+const {
+  portrait,
+  label = 'Meet Erin',
+  lead,
+  paragraphs,
+  primaryCta,
+  secondaryCta,
+  headingId = 'meet',
+} = Astro.props;
+const body = (paragraphs ?? []).filter((p) => p?.trim());
+---
+
+<section class="meet" id="meet" aria-labelledby={headingId}>
+  <div class="meet__inner split split--media-first mx-auto max-w-content px-m">
+    <figure class="meet__photo">
+      <FamilyPhoto
+        image={portrait}
+        standIn="p19"
+        width={640}
+        sizes="(min-width: 64rem) 34rem, 100vw"
+      />
+      <figcaption id={headingId}>{label}</figcaption>
+    </figure>
+    <div class="meet__text">
+      {lead && <p class="meet__lead">{lead}</p>}
+      {body.map((p) => (
+        <p>{p}</p>
+      ))}
+      <div class="fam-pills">
+        {primaryCta?.label && (
+          <a
+            class:list={['fam-pill', !isBookingHref(ctaHref(primaryCta)) && 'fam-pill--ink']}
+            href={ctaHref(primaryCta)}
+          >
+            {primaryCta.label}
+          </a>
+        )}
+        {secondaryCta?.label && (
+          <a
+            class:list={[
+              'fam-pill fam-pill--ghost',
+              isBookingHref(ctaHref(secondaryCta)) && 'fam-pill--book',
+            ]}
+            href={ctaHref(secondaryCta)}
+          >
+            {secondaryCta.label}
+          </a>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

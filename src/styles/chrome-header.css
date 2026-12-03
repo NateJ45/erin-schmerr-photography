@@ -20,8 +20,8 @@
   --jw-wine-deep: var(--jewel-wine-deep, #3d0f1b);
   --jw-magenta: var(--jewel-magenta, #b0175f);
   --jw-amber: var(--jewel-amber, #c8862a);
-  --jw-paper: #f3eee7;
-  --jw-paper-soft: rgb(243 238 231 / 0.72);
+  --jw-paper: #f1e9dd;
+  --jw-paper-soft: rgb(241 233 221 / 0.72);
   /* Radaville's overlay curve, and the Vault toggle's ease-out for small UI. */
   --jw-ease: cubic-bezier(0.76, 0, 0.24, 1);
   --jw-ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -111,7 +111,7 @@
   display: block;
 }
 .bq-place span + span {
-  font-style: italic;
+  font-style: normal;
 }
 @media (min-width: 768px) {
   .bq-place {
@@ -174,7 +174,7 @@
 .bq-roll__b {
   font-family: var(--font-display);
   font-size: 1.0625rem;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
@@ -250,7 +250,7 @@
 }
 .bq-nav__sub:hover,
 .bq-nav__sub[aria-current='page'] {
-  font-style: italic;
+  font-style: normal;
   color: var(--jw-magenta);
 }
 
@@ -262,15 +262,16 @@
   justify-content: center;
   min-height: 44px;
   padding-inline: 1.25rem;
-  border: 1px solid var(--foreground);
-  border-radius: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--foreground);
   background: transparent;
   color: var(--foreground);
+  border-radius: var(--radius-pill);
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -663,7 +664,7 @@ html:has(.cinema-open) .bq-header .bq-place {
 .jw-word--alt {
   position: absolute;
   inset: 0;
-  font-style: italic;
+  font-style: normal;
   color: var(--jw-amber);
 }
 .jw-char {
@@ -866,13 +867,14 @@ html:has(.cinema-open) .bq-header .bq-place {
   justify-content: center;
   min-height: 44px;
   padding-inline: 1.25rem;
-  border: 1px solid var(--jw-paper);
+  box-shadow: inset 0 0 0 1.5px var(--jw-paper);
   color: var(--jw-paper);
+  border-radius: var(--radius-pill);
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -1027,4 +1029,89 @@ html:has(.cinema-open) .bq-header .bq-place {
   to {
     transform: none;
   }
+}
+
+/* ---- Direction E, "Side by Side" (2026-12-02; DESIGN.md) ---------------------- */
+/* The bar is the stacked wordmark, the links with their pen sublabels, and one rose pill
+   for booking. Over the home's paired hero it is see-through with white words (data-over,
+   the same path the cinema used); once the hero has scrolled up it is solid cream. */
+.bq-header {
+  --bq-hdr-h: 4.5rem;
+}
+@media (min-width: 1024px) {
+  .bq-header {
+    --bq-hdr-h: 6rem;
+  }
+}
+.site-header__logo .tate-mark {
+  color: var(--foreground);
+  transition: color 500ms var(--ease-focus);
+}
+.bq-header[data-over] .site-header__logo .tate-mark {
+  color: #fff;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.25);
+}
+/* The links: Karla, sentence case, the pen words under them. */
+.bq-nav__link.fam-nav {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.bq-nav__link.fam-nav::after {
+  display: none;
+}
+.fam-nav__pen {
+  margin-top: 1px;
+  font-family: var(--font-script);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 0.8;
+}
+.bq-nav__link.fam-nav:hover .fam-nav__label,
+.bq-nav__link.fam-nav[aria-current='page'] .fam-nav__label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.bq-header[data-over] .bq-nav__link.fam-nav {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.35);
+}
+/* The booking pill: the one rose thing in the bar. */
+.bq-button.fam-book {
+  min-height: 44px;
+  padding-inline: 1.15rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+@media (hover: hover) {
+  .bq-button.fam-book:hover {
+    background: var(--color-primary-dark);
+    color: #fff;
+  }
+}
+.bq-header[data-over] .bq-header__nav > .bq-button.fam-book {
+  color: #fff;
+}
+/* The inline links carry the menu from 1024px, so the "Menu" button is for narrower screens. */
+@media (min-width: 1024px) {
+  .bq-header__end .jw-toggle {
+    display: none;
+  }
+}
+/* Over the paired hero: the hero slides up under the bar like the cinema did. */
+html:has([data-paired-hero]) .site-header.bq-header {
+  margin-bottom: calc(-1 * var(--bq-hdr-h));
+}
+.bq-header[data-over] .jw-toggle {
+  color: #fff;
 }

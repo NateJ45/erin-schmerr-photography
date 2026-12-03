@@ -94,9 +94,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Paper',
     hint: 'The ordinary page surface. Every other surface is a step away from it.',
     className: 'bg-background',
-    dot: '#F3EEE7',
+    dot: '#F1E9DD',
     dotDark: '#12100E',
-    dotInk: '#1F1B18',
+    dotInk: '#2A2420',
     inCadence: true,
     tokens: { bg: '--background', text: '--foreground', heading: '--foreground', link: '--link' },
   },
@@ -105,9 +105,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Soft paper',
     hint: 'The alternating band. The cadence puts it between two Paper sections.',
     className: 'bg-muted',
-    dot: '#EAE3D9',
+    dot: '#EBE3D6',
     dotDark: '#1C1916',
-    dotInk: '#1F1B18',
+    dotInk: '#2A2420',
     inCadence: true,
     tokens: { bg: '--muted', text: '--foreground', heading: '--foreground', link: '--link' },
   },
@@ -116,9 +116,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Card',
     hint: 'The raised surface inside a grid. Never a whole band on its own.',
     className: 'bg-card',
-    dot: '#F7F3EE',
+    dot: '#F6F0E7',
     dotDark: '#1C1916',
-    dotInk: '#1F1B18',
+    dotInk: '#2A2420',
     tokens: {
       bg: '--card',
       text: '--card-foreground',
@@ -131,9 +131,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Ink',
     hint: 'The closing CTA band. The same near-black on a light or a dark page.',
     className: 'bg-accent-dark text-bg',
-    dot: '#12100E',
-    dotDark: '#12100E',
-    dotInk: '#F3EEE7',
+    dot: '#1A1613',
+    dotDark: '#1A1613',
+    dotInk: '#F1E9DD',
     themeStatic: true,
     ring: '--color-bg',
     tokens: {
@@ -156,9 +156,9 @@ export const SECTION_SURFACES: SurfacePair[] = [
     title: 'Feature',
     hint: 'The deep brand band an editor can ask for with the Feature look. Light text.',
     className: 'surface-feature',
-    dot: '#633A31',
-    dotDark: '#633A31',
-    dotInk: '#F3EEE7',
+    dot: '#2F4A40',
+    dotDark: '#2F4A40',
+    dotInk: '#F1E9DD',
     themeStatic: true,
     inCadence: true,
     ring: '--feature-foreground',
@@ -170,22 +170,41 @@ export const SECTION_SURFACES: SurfacePair[] = [
       link: '--feature-link',
     },
   },
-  // The jewel bands (2026-11-20): the site's colour fields, taken from Erin's photographs.
+  // The jewel bands (2026-11-20; retuned to direction E's family 2026-12-02, keys kept for
+  // stored data, titles say what they are now; globals.css has the map).
   // Theme-static like Feature, and NOT in the content cadence: src/lib/jewel-cadence.ts hands
   // them to the site's own blocks and to a content block whose look is Jewel. The gate below
   // measures text, headings, links, the accent word and the focus ring on each.
   ...(
     [
-      ['wine', 'Wine', 'The deep red of her Halloween and Valentine sets.', '#6E1420', '#F3EEE7'],
-      ['magenta', 'Magenta', 'The hot pink of her "Taking Up Space" set.', '#8F2458', '#F3EEE7'],
+      [
+        'wine',
+        'Deep sage',
+        "The sage panel's own ink as a band, cream words on it.",
+        '#2F4A40',
+        '#F1E9DD',
+      ],
+      [
+        'magenta',
+        'Sage',
+        'The pale sage of the session panel; the light band, so dark ink.',
+        '#DFE7DF',
+        '#2F4A40',
+      ],
       [
         'amber',
-        'Amber',
-        'The gold of her lamp-lit rooms; the one light jewel, so dark ink.',
-        '#C8893A',
-        '#1F1B18',
+        'Linen',
+        'A deeper step of the cream ground, for a quiet warm band.',
+        '#E5D8C5',
+        '#2A2420',
       ],
-      ['forest', 'Forest', 'The greens of her Midsummer set.', '#2F4A32', '#F3EEE7'],
+      [
+        'forest',
+        'Walnut',
+        'A warm dark brown from the cream family, cream words on it.',
+        '#4A3A2F',
+        '#F1E9DD',
+      ],
     ] as const
   ).map(([key, title, hint, dot, ink]): SurfacePair => ({
     value: `jewel-${key}`,
@@ -231,10 +250,10 @@ export function surfaceClass(value?: string | null): string {
  */
 export const HEADING_ACCENT = {
   /** Theme-aware token the accent word reads on the theme-following surfaces. */
-  token: '--primary',
+  token: '--secondary-accent',
   /** Literal light/dark values of `token`, asserted against globals.css. */
-  light: '#7A4A40',
-  dark: '#D6A898',
+  light: '#2F4A40',
+  dark: '#EEE7DD',
   /** Pinned colour on the fixed ink band, where a theme-aware token would flip. */
-  onDarkBand: '#D6A898',
+  onDarkBand: '#DFE7DF',
 } as const;

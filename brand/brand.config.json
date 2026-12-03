@@ -9,47 +9,47 @@
   },
   "palette": {
     "theme": {
-      "--color-primary": "#7A4A40",
-      "--color-primary-dark": "#633A31",
-      "--color-accent": "#1F1B18",
-      "--color-accent-dark": "#12100E",
-      "--color-secondary": "#B9A999",
-      "--color-tertiary": "#A89485",
-      "--color-bg": "#F3EEE7",
-      "--color-bg-soft": "#EAE3D9",
-      "--color-border-soft": "#D9CFC2",
+      "--color-primary": "#A8434F",
+      "--color-primary-dark": "#8F3540",
+      "--color-accent": "#2A2420",
+      "--color-accent-dark": "#1A1613",
+      "--color-secondary": "#DFE7DF",
+      "--color-tertiary": "#2F4A40",
+      "--color-bg": "#F1E9DD",
+      "--color-bg-soft": "#EBE3D6",
+      "--color-border-soft": "#D9CDBD",
       "--color-white-pure": "#FFFFFF"
     },
     "light": {
-      "--background": "#F3EEE7",
-      "--foreground": "#1F1B18",
-      "--card": "#F7F3EE",
-      "--card-foreground": "#1F1B18",
-      "--popover": "#F7F3EE",
-      "--popover-foreground": "#1F1B18",
-      "--primary": "#7A4A40",
-      "--primary-foreground": "#F3EEE7",
-      "--secondary": "#B9A999",
-      "--secondary-foreground": "#1F1B18",
-      "--muted": "#EAE3D9",
-      "--muted-foreground": "#5C534B",
-      "--accent": "#E4DBCF",
-      "--accent-foreground": "#1F1B18",
-      "--border": "#D9CFC2",
-      "--input": "#D9CFC2",
-      "--ring": "#7A4A40",
-      "--link": "#7A4A40",
-      "--sidebar": "#F3EEE7",
-      "--sidebar-foreground": "#1F1B18",
-      "--sidebar-primary": "#7A4A40",
-      "--sidebar-primary-foreground": "#F3EEE7",
-      "--sidebar-accent": "#EAE3D9",
-      "--sidebar-accent-foreground": "#1F1B18",
-      "--sidebar-border": "#D9CFC2",
-      "--sidebar-ring": "#7A4A40",
-      "--tint-rgb": "122, 74, 64",
-      "--primary-accent": "#633A31",
-      "--secondary-accent": "#1F1B18",
+      "--background": "#F1E9DD",
+      "--foreground": "#2A2420",
+      "--card": "#F6F0E7",
+      "--card-foreground": "#2A2420",
+      "--popover": "#F6F0E7",
+      "--popover-foreground": "#2A2420",
+      "--primary": "#A8434F",
+      "--primary-foreground": "#FFFFFF",
+      "--secondary": "#DFE7DF",
+      "--secondary-foreground": "#2F4A40",
+      "--muted": "#EBE3D6",
+      "--muted-foreground": "#5D534B",
+      "--accent": "#DFE7DF",
+      "--accent-foreground": "#2F4A40",
+      "--border": "#D9CDBD",
+      "--input": "#D9CDBD",
+      "--ring": "#A8434F",
+      "--link": "#2A2420",
+      "--sidebar": "#F1E9DD",
+      "--sidebar-foreground": "#2A2420",
+      "--sidebar-primary": "#A8434F",
+      "--sidebar-primary-foreground": "#FFFFFF",
+      "--sidebar-accent": "#EBE3D6",
+      "--sidebar-accent-foreground": "#2A2420",
+      "--sidebar-border": "#D9CDBD",
+      "--sidebar-ring": "#A8434F",
+      "--tint-rgb": "168, 67, 79",
+      "--primary-accent": "#8F3540",
+      "--secondary-accent": "#2F4A40",
       "--info": "#93C5FD",
       "--info-foreground": "#1E3A5F",
       "--success": "#86EFAC",
@@ -58,7 +58,7 @@
       "--warning-foreground": "#713F12",
       "--error": "oklch(0.577 0.245 27.325)",
       "--error-foreground": "#FFFFFF",
-      "--outline": "#7A4A40"
+      "--outline": "#A8434F"
     },
     "dark": {
       "--background": "#12100E",
@@ -103,19 +103,19 @@
   },
   "fonts": {
     "display": {
-      "familyValue": "\"Bodoni Moda Variable\", \"Bodoni Moda Variable Fallback\", \"Bodoni Moda Variable Fallback Times\", Georgia, \"Times New Roman\", serif",
-      "ogFontStack": "Bodoni Moda Variable, Didot, Georgia, Times New Roman, serif",
-      "imports": [
-        "@fontsource-variable/bodoni-moda/opsz.css",
-        "@fontsource-variable/bodoni-moda/opsz-italic.css"
-      ]
+      "familyValue": "\"Marcellus\", \"Marcellus Fallback\", \"Marcellus Fallback Times\", Georgia, \"Times New Roman\", serif",
+      "ogFontStack": "Marcellus, Trajan Pro, Georgia, Times New Roman, serif",
+      "imports": ["@fontsource/marcellus/400.css"]
     },
     "body": {
-      "familyValue": "\"Jost Variable\", \"Jost Variable Fallback\", system-ui, -apple-system, sans-serif",
-      "ogFontStack": "Jost Variable, Futura, system-ui, sans-serif",
-      "imports": ["@fontsource-variable/jost"]
+      "familyValue": "\"Karla Variable\", \"Karla Variable Fallback\", system-ui, -apple-system, sans-serif",
+      "ogFontStack": "Karla Variable, Karla, system-ui, sans-serif",
+      "imports": ["@fontsource-variable/karla/wght.css"]
     },
-    "script": null
+    "script": {
+      "familyValue": "\"Mrs Saint Delafield\", \"Snell Roundhand\", \"Apple Chancery\", cursive",
+      "imports": ["@fontsource/mrs-saint-delafield/400.css"]
+    }
   },
   "radius": "0rem",
   "layout": {
@@ -132,8 +132,8 @@
   },
   "studio": {
     "fonts": {
-      "display": "\"Bodoni Moda Variable\", Didot, Georgia, \"Times New Roman\", serif",
-      "body": "\"Jost Variable\", system-ui, -apple-system, sans-serif"
+      "display": "\"Marcellus\", Georgia, \"Times New Roman\", serif",
+      "body": "\"Karla Variable\", system-ui, -apple-system, sans-serif"
     },
     "icons": {
       "groups": {
@@ -170,6 +170,8 @@
         "collaborator": "person",
         "publication": "post"
       }
-    }
+    },
+    "accent": "#2F4A40",
+    "chrome": "#2F4A40"
   }
 }

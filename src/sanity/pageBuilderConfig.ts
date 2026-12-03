@@ -69,6 +69,8 @@ const SELF_FILLING_SECTIONS = [
   'pressContents', // scaffold: press
   // With no quotes picked it shows every testimonial.
   'kindWords', // scaffold: testimonials
+  // With no quote picked it shows the first featured testimonial.
+  'kindQuote', // scaffold: testimonials
   'dynamicListSection',
   'guaranteeSection',
   // Its words are the channel's newest video, read at build time (card 197).

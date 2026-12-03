@@ -515,6 +515,7 @@ export const RICH_SECTION_TYPES = richSectionSchemas.map((s) => ({ type: s.name 
 // group in sections.ts (SITE_INSERT_GROUPS) as well, or the menu will not show it.
 export const SITE_GENERAL_TYPES = [
   { type: 'kindWords' }, // scaffold: testimonials
+  { type: 'kindQuote' }, // scaffold: testimonials
   { type: 'pressContents' }, // scaffold: press
   { type: 'signedClose' }, // scaffold: stories
   // ── Other workstreams' site-wide blocks merge in here (append; keep both sides). ──
@@ -530,6 +531,12 @@ export const HOME_SECTION_TYPES = [
   { type: 'proofStrip' }, // scaffold: press
   { type: 'craftNotes' }, // scaffold: stories
   { type: 'crewSection' }, // scaffold: stories
+  // Direction E, "Side by Side" (homeSections.ts, 2026-12-02): the home's own blocks.
+  { type: 'pairedHero' },
+  { type: 'meetBand' },
+  { type: 'sessionScroll' },
+  { type: 'miniSessions' },
+  { type: 'wallFeature' },
   // ── Home-only site blocks merge in here (append). ──
 ];
 

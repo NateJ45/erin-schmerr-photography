@@ -2,20 +2,23 @@
 // Safe to edit by hand
 // "Reserve a complimentary consultation" (2026-11-20, phase 2, DESIGN.md "Booking funnel").
 // Consult-first, the way the heirloom studios work: the page sells the conversation, not a
-// session. In order:
-//   1. The cover (OverlapCover.astro): her photo large, the headline running across its
-//      edge, the line under it and the three promises (complimentary, no obligation, the
-//      reply time, which stays tagged "Placeholder" until she confirms it).
-//   2. How it unfolds: four steps (her own from the Studio's "Post-inquiry roadmap" when she
-//      writes them, else the drafts in src/data/funnel.ts), huge italic numerals behind.
-//   3. The request: ONE real <form> in four <fieldset> chapters, beside the promises and a
-//      short FAQ (under the form on a phone):
+// session. Rebuilt in direction E on 2026-12-02 (PR C of the inner-page rebuild). In order:
+//   1. The opener and the request on the shared .split (SplitOpener.astro): the headline, the
+//      line and the three promises (complimentary, no obligation, the reply time, which stays
+//      tagged "Placeholder" until she confirms it), then the request itself in the same wide
+//      track, all beside ONE tall photograph that sticks under the header from 64rem.
+//   2. The request: ONE real <form> in four <fieldset> chapters (inputs on cream with
+//      hairlines, the Continue and Back pills, the rose "Reserve my consultation" pill):
 //        I.   Who it is for      four photo cards: family, portrait, model or creative, other
 //        II.  A little more      the questions for THAT kind (src/lib/booking-message.ts),
 //                                then one shared "rough timing or dates"
 //        III. In your words      one optional textarea (required for "Something else")
 //        IV.  How to reach you   name, email, optional phone
-//   4. After sending: "Thank you, <first name>.", her note, "Signed," and the sitting guide.
+//   3. What happens next: three short steps in the page's one sage panel (her own from the
+//      Studio's "Post-inquiry roadmap" when she writes them, else src/data/funnel.ts).
+//   4. Before you ask: the questions as a ruled list in the reading column.
+//   After sending, the opener, the form and the questions hide and "Thank you, <first name>.",
+//   her note, "Signed," and the sitting guide take their place, above the sage steps.
 //
 // THE BRANCH, THREE WAYS:
 //   - JavaScript (src/scripts/booking-form.ts): only the chosen kind's questions are shown
@@ -27,7 +30,7 @@
 // The answers go in the email body through the contact route (/api/contact/, PORTS.md card
 // 45: honeypot, timing check, store first then notify) and never into Sanity.
 import SanityImage from '@/components/SanityImage.astro';
-import OverlapCover from '@/components/funnel/OverlapCover.astro';
+import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideInvite from '@/components/funnel/GuideInvite.astro';
 import { realText } from '@/lib/page-meta';
 import type { ContactFormSettings, SanityImageObject } from '@/lib/pageBuilder.types';
@@ -91,7 +94,7 @@ const kinds = KIND_ORDER.map((k, i) => ({
 // ---- The steps: hers when written, else the consult-first drafts. ---------------------
 const ownSteps = (settings?.postInquiryRoadmap ?? [])
   .filter((s) => realText(s?.title))
-  .slice(0, 4)
+  .slice(0, 3)
   .map((s) => ({ title: realText(s.title) ?? '', body: realText(s.body) ?? '' }));
 const steps = ownSteps.length ? ownSteps : STEPS;
 
@@ -107,58 +110,27 @@ const headingId = 'booking-heading';
 ---
 
 <section class="bk" data-booking aria-labelledby={headingId}>
-  <OverlapCover
-    image={portrait ? coverImage : null}
-    alt={coverAlt}
-    eyebrow={eyebrow}
-    title={heading || 'Reserve a complimentary _consultation_'}
-    sub={subhead}
-    level={H}
-    id={headingId}
-  >
-    <ul class="bk-promises" aria-label="The consultation">
-      {PROMISES.map((p) => (
-        <li class="bk-promises__item">
-          <span class="bk-promises__rule" aria-hidden="true" />
-          <span>{p.text}</span>
-          {!p.confirmed && <span class="ph-tag">Placeholder</span>}
-        </li>
-      ))}
-    </ul>
-    <a class="fc-jump" href="#booking-request">
-      Begin your request
-    </a>
-  </OverlapCover>
-
-  {/* ---- How it unfolds: a jewel band (src/lib/jewel-cadence.ts; motion in jewel-motion.ts) ---- */}
-  <div class={jewelClass('forest')} data-band="jewel" data-jewel="forest" data-dark-surface>
-    <section class="bk-path mx-auto max-w-content px-m" aria-labelledby="bk-path-heading">
-      <div class="bk-path__head">
-        <p class="portfolio-label">The path</p>
-        <Hc class="bk-path__title font-display" id="bk-path-heading">
-          How it <em>unfolds</em>
-        </Hc>
-      </div>
-      <ol class="bk-path__list">
-        {steps.map((step, i) => (
-          <li class="bk-path__step" style={`--i: ${i}`}>
-            <span class="bk-path__num font-display" aria-hidden="true" data-funnel-rise>
-              {ROMAN[i] ?? pad(i + 1)}
-            </span>
-            <span class="bk-path__text">
-              <span class="bk-path__name font-display">{step.title}</span>
-              {step.body && <span class="bk-path__body">{step.body}</span>}
-            </span>
+  {/* ---- The opener and the request on the shared split, beside one tall photograph ---- */}
+  <div class="bk__layout" id="booking-request">
+    <SplitOpener
+      image={portrait ? coverImage : null}
+      alt={coverAlt}
+      standIn="p16"
+      eyebrow={eyebrow}
+      title={heading || 'Reserve a complimentary _consultation_'}
+      sub={subhead}
+      level={H}
+      id={headingId}
+    >
+      <ul class="fo-promises" aria-label="The consultation">
+        {PROMISES.map((p) => (
+          <li>
+            <span>{p.text}</span>
+            {!p.confirmed && <span class="ph-tag">Placeholder</span>}
           </li>
         ))}
-      </ol>
-    </section>
-  </div>
-
-  {/* ---- The request: a full-width paper sheet the forest band hands off to ---- */}
-  <div class="bk-sheet" data-band="paper">
-    <div class="bk__layout split mx-auto max-w-content px-m" id="booking-request">
-      <div class="bk__main">
+      </ul>
+      <div slot="body" class="bk__main">
         <header class="bk__head">
           <p class="portfolio-label">Your request</p>
           <Hc class="bk__title font-display">
@@ -618,47 +590,7 @@ const headingId = 'booking-heading';
           )}
         </div>
       </div>
-
-      {/* ---- Beside the form: the promises again and the questions ---- */}
-      <aside class="bk-aside" aria-labelledby="bk-faq-heading">
-        <div class="bk-aside__inner">
-          <div class="bk-aside__card">
-            <p class="bk-aside__lead font-display">
-              A conversation first, <em>always</em>.
-            </p>
-            <ul class="bk-aside__promises">
-              {PROMISES.map((p) => (
-                <li>
-                  {p.text}
-                  {!p.confirmed && <span class="ph-tag">Placeholder</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Hc class="bk-aside__title portfolio-label" id="bk-faq-heading">
-            Before you ask
-          </Hc>
-          <div class="bk-faq">
-            {QUESTIONS.map((item) => (
-              <details class="bk-faq__item">
-                <summary class="bk-faq__q">
-                  <span>{item.q}</span>
-                  <span class="bk-faq__icon" aria-hidden="true" />
-                </summary>
-                <div class="bk-faq__a">
-                  <p class:list={[item.placeholder && 'bk-faq__ph']}>{item.a}</p>
-                  {item.link && (
-                    <a class="bk-faq__link" href={item.link.href}>
-                      {item.link.label}
-                    </a>
-                  )}
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </aside>
-    </div>
+    </SplitOpener>
   </div>
 
   {/* ---- After sending: shown by the script, or by `:target` after the no-JS redirect ---- */}
@@ -689,6 +621,58 @@ const headingId = 'booking-heading';
       />
     </div>
   </div>
+  {/* ---- What happens next: the page's one sage panel (src/lib/jewel-cadence.ts) ---- */}
+  <div class={jewelClass('magenta')} data-band="jewel" data-jewel="magenta">
+    <section class="bk-next mx-auto max-w-content px-m" aria-labelledby="bk-next-heading">
+      <Hc class="bk-next__title font-display" id="bk-next-heading">
+        What happens <em>next</em>
+        <span class="bk-next__pen" aria-hidden="true">
+          after you send
+        </span>
+      </Hc>
+      <ol class="bk-next__list">
+        {steps.map((step, i) => (
+          <li class="bk-next__step">
+            <span class="bk-next__num font-display" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <span class="bk-next__name font-display">{step.title}</span>
+            {step.body && <span class="bk-next__body">{step.body}</span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  {/* ---- Before you ask: a ruled list in the reading column (hidden once sent) ---- */}
+  <section
+    class="bk-faq-band bk__layout mx-auto max-w-content px-m"
+    aria-labelledby="bk-faq-heading"
+  >
+    <div class="bk-faq-band__col">
+      <Hc class="bk-faq-band__title font-display" id="bk-faq-heading">
+        Before you <em>ask</em>
+      </Hc>
+      <div class="bk-faq">
+        {QUESTIONS.map((item) => (
+          <details class="bk-faq__item">
+            <summary class="bk-faq__q">
+              <span>{item.q}</span>
+              <span class="bk-faq__icon" aria-hidden="true" />
+            </summary>
+            <div class="bk-faq__a">
+              <p class:list={[item.placeholder && 'bk-faq__ph']}>{item.a}</p>
+              {item.link && (
+                <a class="bk-faq__link" href={item.link.href}>
+                  {item.link.label}
+                </a>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
 </section>
 
 <script>

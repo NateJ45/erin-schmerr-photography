@@ -1,21 +1,25 @@
 ---
 // scaffold-file: about
 // Safe to edit by hand
-// Page-builder block `aboutApproach` (aboutSections.ts): her approach. A short
-// statement set very large in the display serif across the column, a
-// paragraph or two beside it in the shared split, then one of her soft-light
-// photographs at the column's full width with a line in her voice laid over
-// it on a paper chip (the site's way of putting words on a photo, so the
-// words never sit on a busy picture). The photo drifts slowly against the
-// scroll like the opening's (src/scripts/about-motion.ts, html.motion only).
+// Page-builder block `aboutApproach` (aboutSections.ts): the page's one sage panel, in
+// direction E (2026-12-02, PR B; DESIGN.md "About page"). Through PanelStream: the panel
+// holds the eyebrow, the statement, her approach as short numbered lines between hairlines
+// (one per paragraph) and her own words in the pen-script credit; beside it the page's
+// behind-the-scenes photographs scroll by, captioned.
 //
-// SELF_CONTAINED: plain page ground.
-import FocusImage from '@/components/portfolio/FocusImage.astro';
-import PortableText from '@/components/PortableText';
-import { placeholderPhoto, type PortfolioPhoto } from '@/lib/portfolio';
+// The photographs are the page's Process figures, handed in by SectionRenderer as `figures`
+// (the Process block then draws nothing of its own, so the photos show once). With no
+// figures the stream shows this block's own photo; with neither, labelled stand-ins. This
+// block's photo opens the page beside the opener's (AboutOpening's `partner`).
+// SELF_CONTAINED: draws its own sage ground. No colour field (rule 9).
+import PanelStream, { type StreamFrame } from '@/components/shared/PanelStream.astro';
+import { figureLabel } from '@/lib/about-page';
+import { STAND_IN_SESSION } from '@/lib/family-placeholders';
 import type { PortableTextBlock } from '@portabletext/types';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/page-about.css';
+
+type Figure = SanityImageObject & { _key?: string; caption?: string };
 
 interface Props {
   eyebrow?: string;
@@ -24,6 +28,10 @@ interface Props {
   voice?: string;
   voiceCredit?: string;
   image?: SanityImageObject | null;
+  /** The page's Process figures, from SectionRenderer. */
+  figures?: Figure[] | null;
+  /** The Process block's heading, read as the photo column's name. */
+  figuresHeading?: string;
   headingId?: string;
 }
 
@@ -34,46 +42,70 @@ const {
   voice,
   voiceCredit,
   image,
+  figures,
+  figuresHeading = 'Behind the scenes',
   headingId = 'about-approach',
 } = Astro.props;
-const hasBody = Array.isArray(body) && body.length > 0;
-const photo: PortfolioPhoto = image?.asset
-  ? (image as PortfolioPhoto)
-  : placeholderPhoto(4, 'Placeholder: one of your soft-light photographs goes here');
+
+// One numbered line per paragraph of plain text.
+const lines = (Array.isArray(body) ? body : [])
+  .map((b) =>
+    'children' in b && Array.isArray(b.children)
+      ? b.children.map((c) => ('text' in c ? String(c.text ?? '') : '')).join('')
+      : '',
+  )
+  .map((t) => t.trim())
+  .filter(Boolean);
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+
+const given = (figures ?? []).filter((f) => f?.asset);
+const frames: StreamFrame[] = given.length
+  ? given.map((f, i) => ({
+      key: f._key ?? `fig-${i}`,
+      image: f,
+      standIn: STAND_IN_SESSION[i % STAND_IN_SESSION.length][0],
+      caption: [figureLabel(i), f.caption].filter(Boolean).join(' '),
+      // A full photo, then pairs: 1, 2+3, 4+5.
+      half: i > 0,
+    }))
+  : image?.asset
+    ? [{ key: 'approach', image, standIn: 'p05' }]
+    : STAND_IN_SESSION.slice(0, 3).map(([standIn, caption], i) => ({
+        key: `stand-in-${i}`,
+        standIn,
+        caption,
+        half: i > 0,
+      }));
 ---
 
-<section class="about-approach bg-background" aria-labelledby={headingId}>
-  <div class="mx-auto max-w-content px-m py-section-lg">
-    {eyebrow && <p class="portfolio-label mb-6">{eyebrow}</p>}
-    <h2 id={headingId} class="about-approach__statement font-display">
-      {statement}
-    </h2>
-    {hasBody && (
-      <div class="split mt-12">
-        <div class="about-approach__body" data-about-lighten>
-          <PortableText value={body} />
-        </div>
-      </div>
-    )}
-    <figure class="about-approach__figure mt-section-md">
-      <div class="about-parallax" data-about-parallax>
-        <FocusImage
-          photo={photo}
-          width={1800}
-          crop={3 / 2}
-          sizes="(min-width: 82.5rem) 80rem, 100vw"
-        />
-      </div>
-      {voice && (
-        <figcaption class="about-approach__voice">
-          <p class="about-approach__line font-display">&ldquo;{voice}&rdquo;</p>
-          {voiceCredit && <p class="portfolio-label mt-3">{voiceCredit}</p>}
-        </figcaption>
-      )}
+<PanelStream
+  class="about-approach"
+  frames={frames}
+  headingId={headingId}
+  streamLabel={`${figuresHeading}, photographs`}
+>
+  {eyebrow && <p class="e-label">{eyebrow}</p>}
+  <h2 id={headingId} class="e-title about-approach__statement">
+    {statement}
+  </h2>
+  {lines.length > 0 && (
+    <ol class="e-lines">
+      {lines.map((t, i) => (
+        <li>
+          <span class="e-lines__n" aria-hidden="true">
+            {pad(i)}
+          </span>
+          <div>
+            <p>{t}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+  {voice && (
+    <figure class="about-approach__voice">
+      <blockquote>{voice.replace(/^["“]|["”]$/g, '')}</blockquote>
+      {voiceCredit && <figcaption class="e-pen">{voiceCredit}</figcaption>}
     </figure>
-  </div>
-</section>
-
-<script>
-  import '@/scripts/about-motion';
-</script>
+  )}
+</PanelStream>

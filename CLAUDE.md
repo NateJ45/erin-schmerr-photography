@@ -32,6 +32,7 @@ The must-knows:
 - `npm run test:unit` (node --test, `src/lib/*.test.ts`, then `npm run test:scripts`; four are GATES: `theme-tokens`, `layout-variants`, `section-fields`, `site-layout`). `npm test` is the Playwright suite. Also `npm run format:check` and `npm run check:links`.
 - `npm run preview`: `wrangler dev` on the last build; the only way to exercise SSR routes locally.
 - Everything else (parity, references, apply-brand, seed, scaffold, audits): `docs/claude/build-and-scripts.md`.
+- Stop every `npm run dev` or `npm run preview` you start before the session ends (note its PID, then `taskkill /PID <pid> /T /F`), and reuse one already on the port rather than starting another. Leftover servers outlive the session and pile up (2026-12-03: 15 in one repo held about 9 GB of RAM).
 
 ## Branch, CI and deploy
 

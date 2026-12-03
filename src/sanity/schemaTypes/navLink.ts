@@ -36,6 +36,14 @@ export const navLink = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'sublabel',
+      title: 'Handwritten words under it (optional)',
+      type: 'string',
+      description:
+        'A few words drawn under the link in the handwriting face, in the top menu only, for example "the work". Keep it to two or three words.',
+      validation: (Rule) => Rule.max(24),
+    }),
+    defineField({
       name: 'linkType',
       title: 'Where does it go?',
       type: 'string',

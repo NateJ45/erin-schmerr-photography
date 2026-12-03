@@ -1,0 +1,66 @@
+---
+// Safe to edit by hand
+// Page-builder block `miniSessions` (homeSections.ts): direction E's mini-session dates as
+// photo tiles (after Jovana Rikalo's workshop tiles). Each tile is a tall photo with its
+// status set across the middle: "Book now" in rose when open (a booking action, so the one
+// rose label), "Fully booked" or "Join the list" in white otherwise. Name and date under it.
+// The photo eases in a little on hover. SELF_CONTAINED: plain cream ground (rule 9).
+import FamilyPhoto from './FamilyPhoto.astro';
+import { ctaHref } from '@/lib/cta-href';
+import { STAND_IN_MINIS } from '@/lib/family-placeholders';
+import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/home-families.css';
+
+interface Props {
+  heading?: string;
+  intro?: string;
+  tiles?:
+    | {
+        _key: string;
+        title?: string;
+        when?: string;
+        bookingStatus?: 'open' | 'booked' | 'list';
+        image?: SanityImageObject | null;
+        link?: ProjectedCtaBlock | null;
+      }[]
+    | null;
+  headingId?: string;
+}
+
+const { heading = 'Mini sessions', intro, tiles, headingId = 'minis' } = Astro.props;
+const STATUS = { open: 'Book now', booked: 'Fully booked', list: 'Join the list' } as const;
+---
+
+<section class="minis" id="minis" aria-labelledby={headingId}>
+  <h2 id={headingId} class="minis__title">
+    {heading}
+  </h2>
+  {intro && <p class="minis__intro">{intro}</p>}
+  <ul class="minis__tiles">
+    {(tiles ?? []).slice(0, 3).map((t, i) => {
+      const status = t.bookingStatus ?? 'list';
+      const href =
+        t.link && (t.link.label || t.link.href || t.link.linkType) ? ctaHref(t.link) : null;
+      const Tag = href ? 'a' : 'div';
+      return (
+        <li class="minis__tile">
+          <Tag class="minis__link" href={href ?? undefined}>
+            <div class="minis__ph">
+              <FamilyPhoto
+                image={t.image}
+                standIn={STAND_IN_MINIS[i % STAND_IN_MINIS.length]}
+                width={520}
+                sizes="(min-width: 48rem) 30vw, 100vw"
+              />
+              <span class="minis__tag" data-status={status}>
+                {STATUS[status]}
+              </span>
+            </div>
+            <h3>{t.title}</h3>
+            {t.when && <p>{t.when}</p>}
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+</section>

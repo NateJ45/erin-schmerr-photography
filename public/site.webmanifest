@@ -1,11 +1,11 @@
 {
   "name": "Tate Fine Art Photography",
-  "short_name": "Tate Fine Art",
+  "short_name": "Tate Fine Art Photography",
   "description": "Fine-art portraits, Cincinnati and West Chester, Ohio.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#F3EEE7",
-  "theme_color": "#F3EEE7",
+  "background_color": "#F1E9DD",
+  "theme_color": "#F1E9DD",
   "icons": [
     {
       "src": "/icon-192.png",

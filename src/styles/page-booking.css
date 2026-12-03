@@ -5,7 +5,7 @@
    Imported by the component, so the per-page purge keeps it only on /contact/ (and the
    styleguide fixture). DESIGN.md "Booking funnel": paper, ink rules, square corners, the
    one filled Dusk button, nothing blurred over anything. Colours are the brand tokens. The
-   opening band is OverlapCover's own (funnel-cover.css).
+   opening split is SplitOpener's own (funnel-opener.css, 2026-12-02).
 
    THREE STATES, all readable without JavaScript:
      - default (no JS, or reduced motion): the four chapters stacked;
@@ -41,149 +41,98 @@
   border: 1px dashed currentColor;
   font-family: var(--font-sans);
   font-style: normal;
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   vertical-align: middle;
   color: var(--bk-muted);
 }
 
-/* ---- The promises under the cover headline -------------------------------------- */
-.bk-promises {
+/* ---- What happens next: the page's one sage panel (2026-12-02, PR C) -------------------
+   Three short steps in a row from 48rem, each under a sage-ink hairline with a small Marcellus
+   numeral; the panel's own fixed pair (sage, sage ink), like the home's session panel. */
+.bk-next {
+  padding-top: var(--spacing-section-md);
+  padding-bottom: var(--spacing-section-md);
+  color: #2f4a40;
+}
+.bk-next__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  line-height: 1.05;
+  color: #2f4a40;
+}
+.bk-next__title em {
+  font-style: normal;
+  color: #2f4a40;
+}
+.bk-next__pen {
+  display: block;
+  margin-top: 0.15em;
+  font-family: var(--font-script);
+  font-style: normal;
+  font-size: 0.8em;
+  line-height: 0.9;
+}
+.bk-next__list {
   display: grid;
-  gap: 0.6rem;
+  gap: 1.5rem;
   margin: 2rem 0 0;
   padding: 0;
   list-style: none;
 }
-.bk-promises__item {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bk-ink);
-}
-.bk-promises__rule {
-  flex: none;
-  width: 2rem;
-  height: 1px;
-  background: var(--bk-ink);
-}
-/* ---- How it unfolds: four steps, huge italic numerals behind ---------------------- */
-.bk-path {
-  padding-top: var(--spacing-section-lg);
-  padding-bottom: var(--spacing-section-md);
-}
-.bk-path__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--bk-ink);
-}
-.bk-path__title {
-  font-weight: 400;
-  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
-  line-height: 1;
-  color: var(--bk-ink);
-}
-.bk-path__title em,
-.bk__title em {
-  font-style: italic;
-  color: var(--color-link);
-}
-.bk-path__list {
+.bk-next__step {
   display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(47 74 64 / 0.35);
 }
-.bk-path__step {
-  position: relative;
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-  padding: 1.75rem 0;
-  border-bottom: 1px solid var(--bk-rule);
+.bk-next__num {
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
 }
-.bk-path__num {
-  font-style: italic;
-  font-size: clamp(4.5rem, 16vw, 6rem);
-  line-height: 0.8;
-  color: var(--color-link);
+.bk-next__name {
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  line-height: 1.1;
 }
-.bk-path__text {
-  display: grid;
-  gap: 0.5rem;
-  padding-top: 0.4rem;
-}
-.bk-path__name {
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  line-height: 1.05;
-  color: var(--bk-ink);
-}
-.bk-path__body {
-  max-width: 24rem;
-  font-size: var(--text-base);
+.bk-next__body {
+  max-width: 28ch;
+  font-size: 1rem;
   line-height: 1.55;
-  color: var(--bk-muted);
 }
-/* 48rem up: four columns, each a little lower than the last, the numeral huge behind the
-   name like a folio, the name overlapping its foot. */
 @media (min-width: 48rem) {
-  .bk-path__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-  .bk-path__step {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border-bottom: 0;
-    padding: 2rem 0 1rem;
-  }
-  .bk-path__num {
-    font-size: clamp(8rem, 15vw, 13rem);
-    line-height: 0.85;
-  }
-  .bk-path__text {
-    position: relative;
-    margin-top: -2.4rem;
-    padding: 1.1rem 0 0;
-    border-top: 1px solid var(--bk-ink);
-    background: var(--color-background);
-  }
-}
-@media (min-width: 64rem) {
-  .bk-path__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .bk-path__step {
-    margin-top: calc(var(--i, 0) * 2.5rem);
+  .bk-next__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--spacing-l, 2rem);
   }
 }
 
-/* ---- The request: masthead, form beside the aside ----------------------------------- */
+/* ---- The request: under the opener, in the same wide track --------------------------- */
 .bk__layout {
-  padding-top: var(--spacing-section-md);
-  padding-bottom: var(--spacing-section-lg);
   scroll-margin-top: 5rem;
+}
+.bk__main {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--bk-rule);
 }
 .bk__head {
   max-width: 40rem;
 }
 .bk__title {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 4.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
   color: var(--bk-ink);
   text-wrap: balance;
+}
+.bk__title em {
+  font-style: normal;
+  color: var(--color-link);
 }
 .bk__sub {
   margin-top: 1.25rem;
@@ -197,7 +146,7 @@
   gap: 0.75rem;
   margin-top: 1.5rem;
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: var(--text-lg);
   color: var(--bk-ink);
 }
@@ -255,7 +204,7 @@
 }
 .bk__numeral {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: clamp(2rem, 4vw, 2.75rem);
   line-height: 1;
   color: var(--color-link);
@@ -357,7 +306,7 @@
   left: 0.6rem;
   bottom: 0.2rem;
   z-index: 1;
-  font-style: italic;
+  font-style: normal;
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   line-height: 1;
   color: var(--color-background);
@@ -367,9 +316,9 @@
   place-items: center;
 }
 .bk-card__ph {
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--bk-muted);
 }
 .bk-card__meta {
@@ -392,9 +341,9 @@
   left: 0.6rem;
   z-index: 1;
   padding: 0.3rem 0.55rem;
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   background: var(--color-background);
   color: var(--bk-ink);
   opacity: 0;
@@ -449,7 +398,7 @@
   gap: 0.75rem;
   font-weight: 400;
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: var(--text-xl, 1.35rem);
   color: var(--bk-ink);
 }
@@ -461,7 +410,7 @@
 }
 .bk__branch--note .bk__hint {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: var(--text-lg);
   color: var(--bk-ink);
 }
@@ -536,16 +485,18 @@
   outline-offset: 3px;
 }
 
-/* ---- Text fields: a single ink rule, no box ----------------------------------------- */
+/* ---- Text fields: on cream with hairlines (2026-12-02, PR C) ------------------------
+   The card cream inside a hairline box, with a muted-ink rule along the foot so the field's
+   edge still clears 3:1 (WCAG 1.4.11); ink on focus. Square corners. */
 .bk__field {
   display: grid;
   gap: 0.5rem;
   margin-bottom: 1.75rem;
 }
 .bk__label {
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--bk-ink);
   padding: 0;
 }
@@ -564,21 +515,27 @@
 }
 .bk__input {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--bk-ink);
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--bk-rule);
+  border-bottom-color: var(--bk-muted);
   border-radius: 0;
-  background: transparent;
-  font-size: var(--text-lg);
+  background: var(--color-card);
+  font-size: var(--text-base);
   color: var(--bk-ink);
+  transition: border-color 0.2s ease;
+}
+.bk__input:hover {
+  border-color: var(--bk-muted);
+}
+.bk__input:focus-visible {
+  border-color: var(--bk-ink);
 }
 .bk__input::placeholder {
   color: var(--bk-muted);
 }
 .bk__textarea {
-  padding: 0.75rem;
-  border: 1px solid var(--bk-ink);
+  padding: 0.75rem 0.85rem;
   line-height: 1.55;
   resize: vertical;
   font-size: var(--text-base);
@@ -638,49 +595,61 @@
   min-height: 2.75rem;
   min-width: 2.75rem;
   padding: 0 0.25rem;
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--bk-ink);
   background: none;
   border: 0;
   cursor: pointer;
 }
+/* Continue is a step inside booking, not the booking itself: the filled ink pill. The
+   send button below is the one rose pill. */
 .bk__continue {
   margin-left: auto;
+  padding: 0 1.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--bk-ink);
+  color: var(--color-background);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
 }
-.bk__continue::after {
-  content: '';
-  width: 2.5rem;
-  height: 1px;
-  background: currentColor;
-  transition: width 300ms var(--bk-ease);
+.bk__continue:hover {
+  background: #4a3f38;
 }
-.bk__continue:hover::after {
-  width: 3.5rem;
-}
+/* Back is the outline ink pill (the ghost of cta.css). */
 .bk__back {
-  color: var(--bk-muted);
+  padding: 0 1.25rem;
+  border: 1px solid var(--bk-ink);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 .bk__back:hover {
-  color: var(--bk-ink);
+  background: var(--bk-ink);
+  color: var(--color-background);
 }
 .bk__send {
   margin-left: auto;
   min-height: 3.25rem;
   padding: 0 2.25rem;
   border: 0;
-  border-radius: 0;
-  background: var(--color-primary-dark);
+  background: var(--color-primary);
   color: #fff;
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
   transition: background-color 300ms var(--bk-ease);
 }
 .bk__send:hover {
-  background: var(--color-primary);
+  background: var(--color-primary-dark);
 }
 .bk__send:disabled {
   opacity: 0.7;
@@ -717,48 +686,27 @@
   display: block;
 }
 
-/* ---- Beside the form: the promises and the questions --------------------------------- */
-.bk-aside {
-  min-width: 0;
+/* ---- Before you ask: a ruled list in the reading column (2026-12-02, PR C) ------------- */
+.bk-faq-band {
+  padding-top: var(--spacing-section-md);
+  padding-bottom: var(--spacing-section-lg);
 }
-@media (min-width: 64rem) {
-  .bk-aside__inner {
-    position: sticky;
-    top: 6.5rem;
-    padding-top: 0.5rem;
-  }
+.bk-faq-band__col {
+  max-width: 44rem;
 }
-.bk-aside__card {
-  padding: 1.75rem 1.5rem;
-  background: var(--bk-ink);
-  color: var(--color-background);
-}
-.bk-aside__lead {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  line-height: 1.08;
-}
-.bk-aside__lead em {
-  font-style: italic;
-}
-.bk-aside__promises {
-  display: grid;
-  gap: 0.55rem;
-  margin: 1.25rem 0 0;
-  padding: 1rem 0 0;
-  border-top: 1px solid rgb(243 238 231 / 0.35);
-  list-style: none;
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.bk-aside__promises .ph-tag {
-  color: var(--color-background);
-}
-.bk-aside__title {
-  margin-top: 2.5rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--bk-ink);
+.bk-faq-band__title {
+  margin: 0 0 1.25rem;
   font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  color: var(--bk-ink);
+}
+.bk-faq-band__title em {
+  font-style: normal;
+  color: var(--color-link);
+}
+.bk-faq {
+  border-top: 1px solid var(--bk-rule);
 }
 .bk-faq__item {
   border-bottom: 1px solid var(--bk-rule);
@@ -814,7 +762,7 @@
   color: var(--bk-muted);
 }
 .bk-faq__ph {
-  font-style: italic;
+  font-style: normal;
 }
 .bk-faq__link {
   display: inline-block;
@@ -847,8 +795,8 @@
 .bk-sent__title {
   margin-top: 0.75rem;
   font-weight: 400;
-  font-size: clamp(3rem, 9vw, 7rem);
-  line-height: 0.95;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
   letter-spacing: -0.01em;
   color: var(--bk-ink);
 }
@@ -859,7 +807,7 @@
   max-width: 36rem;
 }
 .bk-sent__note--ph {
-  font-style: italic;
+  font-style: normal;
 }
 .bk-sent__promise {
   margin-top: 1rem;
@@ -872,7 +820,7 @@
   margin-top: 2rem;
 }
 .bk-sent__name {
-  font-style: italic;
+  font-style: normal;
   font-size: clamp(2rem, 4vw, 3rem);
   color: var(--bk-ink);
 }

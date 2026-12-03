@@ -6,9 +6,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/bodoni-moda/opsz.css';
-@import '@fontsource-variable/bodoni-moda/opsz-italic.css';
-@import '@fontsource-variable/jost';
+@import '@fontsource/marcellus/400.css';
+@import '@fontsource-variable/karla/wght.css';
+@import '@fontsource/mrs-saint-delafield/400.css';
 /* The photo viewer (src/components/Lightbox.astro), PORTABLE. */
 @import './lightbox.css';
 /* Metric-matched stand-ins for the display font while it loads (PORTS.md card 188), written by
@@ -39,24 +39,23 @@
 
 @theme {
   /* Brand palette — neutral Slate default. Swap per project. */
-  --color-primary: #7a4a40; /* Slate */
-  --color-primary-dark: #633a31; /* Slate Dark — body anchor text */
-  --color-accent: #1f1b18; /* Ink — headings + body */
-  --color-accent-dark: #12100e; /* Ink Dark — dark surfaces */
-  --color-secondary: #b9a999; /* Cool Gray — borders, eyebrows */
-  --color-tertiary: #a89485; /* Muted Sage — sparingly */
-  --color-bg: #f3eee7; /* Paper — primary surface */
-  --color-bg-soft: #eae3d9; /* Soft Paper — alternating surface */
-  --color-border-soft: #d9cfc2; /* Faint dividers */
+  --color-primary: #a8434f; /* Slate */
+  --color-primary-dark: #8f3540; /* Slate Dark — body anchor text */
+  --color-accent: #2a2420; /* Ink — headings + body */
+  --color-accent-dark: #1a1613; /* Ink Dark — dark surfaces */
+  --color-secondary: #dfe7df; /* Cool Gray — borders, eyebrows */
+  --color-tertiary: #2f4a40; /* Muted Sage — sparingly */
+  --color-bg: #f1e9dd; /* Paper — primary surface */
+  --color-bg-soft: #ebe3d6; /* Soft Paper — alternating surface */
+  --color-border-soft: #d9cdbd; /* Faint dividers */
   --color-white-pure: #ffffff;
 
   /* Fonts */
   --font-display:
-    'Bodoni Moda Variable', 'Bodoni Moda Variable Fallback', 'Bodoni Moda Variable Fallback Times',
-    Georgia, 'Times New Roman', serif;
-  --font-body: 'Jost Variable', 'Jost Variable Fallback', system-ui, -apple-system, sans-serif;
+    'Marcellus', 'Marcellus Fallback', 'Marcellus Fallback Times', Georgia, 'Times New Roman', serif;
+  --font-body: 'Karla Variable', 'Karla Variable Fallback', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Consolas, monospace;
-  --font-script: 'Snell Roundhand', 'Apple Chancery', cursive;
+  --font-script: 'Mrs Saint Delafield', 'Snell Roundhand', 'Apple Chancery', cursive;
 
   /* Fluid heading sizes */
   --text-h6: 1rem;
@@ -228,75 +227,78 @@
 
 :root {
   /* Surfaces */
-  --background: #f3eee7;
-  --foreground: #1f1b18;
-  --card: #f7f3ee;
-  --card-foreground: #1f1b18;
-  --popover: #f7f3ee;
-  --popover-foreground: #1f1b18;
+  --background: #f1e9dd;
+  --foreground: #2a2420;
+  --card: #f6f0e7;
+  --card-foreground: #2a2420;
+  --popover: #f6f0e7;
+  --popover-foreground: #2a2420;
 
   /* Brand */
-  --primary: #7a4a40;
-  --primary-foreground: #f3eee7;
-  --secondary: #b9a999;
-  --secondary-foreground: #1f1b18;
+  --primary: #a8434f;
+  --primary-foreground: #ffffff;
+  --secondary: #dfe7df;
+  --secondary-foreground: #2f4a40;
 
   /* Quiet surfaces / muted text */
-  --muted: #eae3d9;
-  --muted-foreground: #5c534b; /* ~5.6:1 on #FBFBFA — passes AA */
+  --muted: #ebe3d6;
+  --muted-foreground: #5d534b; /* ~5.6:1 on #FBFBFA — passes AA */
 
   /* Accent */
-  --accent: #e4dbcf;
-  --accent-foreground: #1f1b18;
+  --accent: #dfe7df;
+  --accent-foreground: #2f4a40;
 
   /* States */
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #d9cfc2;
-  --input: #d9cfc2;
-  --ring: #7a4a40;
-  --link: #7a4a40; /* ~8:1 on #FBFBFA — passes AA */
+  --border: #d9cdbd;
+  --input: #d9cdbd;
+  --ring: #a8434f;
+  --link: #2a2420; /* ~8:1 on #FBFBFA — passes AA */
 
   /* The Feature look's band (src/lib/section-looks.ts, 2026-10-18). Brand tokens
      only, so apply-brand moves it with the palette; src/lib/surfaces.test.ts
      measures every pair. Declared here and NOT in .dark: the band is the same
      deep colour on a light or a dark page, like the Ink CTA band. */
-  --feature: var(--color-primary-dark); /* ~8:1 under Paper text */
+  /* Direction E (2026-12-02): the band is the sage panel's ink, not the primary, because
+     rose is kept for booking actions. */
+  --feature: var(--color-tertiary); /* 8.0:1 under Paper text */
   --feature-foreground: var(--color-bg);
-  --feature-muted-foreground: var(--color-border-soft); /* captions, ~6.8:1 */
+  --feature-muted-foreground: var(--color-border-soft); /* captions, 6.2:1 */
   --feature-link: var(--color-bg);
-  --feature-accent: var(--color-secondary); /* accent word, display size, ~3.9:1 */
+  --feature-accent: var(--color-secondary); /* accent word, 7.6:1 */
 
-  /* Jewel tones (2026-11-20), taken from Erin's own photographs: the Halloween and
-     Valentine reds (wine), the "Taking Up Space" pink (magenta), the lamp-lit rooms
-     (amber) and Midsummer's greens (forest). Each has a -deep and a -soft step, and
-     each band names its own ink, caption and accent. Declared here and NOT in .dark:
-     like Feature, a jewel band is the same colour whatever the reader's theme. The
-     four bands are measured pairs in src/lib/surfaces.ts (the contrast gate); the
-     ratios in the comments are WCAG 2.x against the band. */
-  --jewel-wine: #6e1420;
-  --jewel-wine-deep: #4a0d16;
-  --jewel-wine-soft: #f0d9d6;
-  --jewel-wine-ink: #f3eee7; /* 10.2:1 */
-  --jewel-wine-muted: #e8cfcb; /* 8.0:1 */
-  --jewel-wine-accent: #f5e3c0; /* 9.3:1 */
-  --jewel-magenta: #8f2458;
-  --jewel-magenta-deep: #5e1739;
-  --jewel-magenta-soft: #f2d7e2;
-  --jewel-magenta-ink: #f3eee7; /* 7.1:1 */
-  --jewel-magenta-muted: #f0d3df; /* 5.9:1 */
-  --jewel-magenta-accent: #f5e3c0; /* 6.5:1 */
-  --jewel-amber: #c8893a;
-  --jewel-amber-deep: #7a4a14;
-  --jewel-amber-soft: #f5e3c0;
-  --jewel-amber-ink: #1f1b18; /* 5.8:1, dark ink on the light jewel */
-  --jewel-amber-muted: #3b2410; /* 4.9:1 */
-  --jewel-amber-accent: #4a0d16; /* wine-deep */
-  --jewel-forest: #2f4a32;
-  --jewel-forest-deep: #1e3122;
-  --jewel-forest-soft: #d9e2d1;
-  --jewel-forest-ink: #f3eee7; /* 8.5:1 */
-  --jewel-forest-muted: #cbd8c4; /* 6.6:1 */
-  --jewel-forest-accent: #f2d7e2; /* 7.3:1 */
+  /* Jewel bands, retuned 2026-12-02 for direction E ("Side by Side", DESIGN.md): the site's
+     colour fields are now E's family, never rose (rose is for booking actions only). The KEYS
+     (wine, magenta, amber, forest) are kept because the cadence and stored looks name them;
+     the titles in src/lib/surfaces.ts say what they are now: wine = Deep sage, magenta = Sage,
+     amber = Linen, forest = Walnut. Each has a -deep and a -soft step, and each band names its
+     own ink, caption and accent. Declared here and NOT in .dark: like Feature, a jewel band is
+     the same colour whatever the reader's theme. Measured in src/lib/surfaces.ts (the
+     contrast gate); the ratios in the comments are WCAG 2.x against the band. */
+  --jewel-wine: #2f4a40;
+  --jewel-wine-deep: #1f332b;
+  --jewel-wine-soft: #dfe7df;
+  --jewel-wine-ink: #f1e9dd; /* 8.0:1 */
+  --jewel-wine-muted: #d3ddd5; /* 6.9:1 */
+  --jewel-wine-accent: #dfe7df; /* 7.6:1 */
+  --jewel-magenta: #dfe7df;
+  --jewel-magenta-deep: #b9c9bb;
+  --jewel-magenta-soft: #eef2ee;
+  --jewel-magenta-ink: #2f4a40; /* 7.6:1 */
+  --jewel-magenta-muted: #3d5a4e; /* 6.0:1 */
+  --jewel-magenta-accent: #2a2420; /* 12.1:1 */
+  --jewel-amber: #e5d8c5;
+  --jewel-amber-deep: #cdbba3;
+  --jewel-amber-soft: #f1e9dd;
+  --jewel-amber-ink: #2a2420; /* 10.9:1 */
+  --jewel-amber-muted: #4f443b; /* 6.7:1 */
+  --jewel-amber-accent: #2f4a40; /* 6.9:1 */
+  --jewel-forest: #4a3a2f;
+  --jewel-forest-deep: #33281f;
+  --jewel-forest-soft: #e8dfd1;
+  --jewel-forest-ink: #f1e9dd; /* 9.0:1 */
+  --jewel-forest-muted: #ddd0bf; /* 7.1:1 */
+  --jewel-forest-accent: #dfe7df; /* 8.6:1 */
 
   /* Charts (kept neutral, not used at launch) */
   --chart-1: oklch(0.87 0 0);
@@ -308,22 +310,22 @@
   --radius: 0rem;
 
   /* Sidebar (reserved for Studio-style admin contexts, not used on site) */
-  --sidebar: #f3eee7;
-  --sidebar-foreground: #1f1b18;
-  --sidebar-primary: #7a4a40;
-  --sidebar-primary-foreground: #f3eee7;
-  --sidebar-accent: #eae3d9;
-  --sidebar-accent-foreground: #1f1b18;
-  --sidebar-border: #d9cfc2;
-  --sidebar-ring: #7a4a40;
+  --sidebar: #f1e9dd;
+  --sidebar-foreground: #2a2420;
+  --sidebar-primary: #a8434f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebe3d6;
+  --sidebar-accent-foreground: #2a2420;
+  --sidebar-border: #d9cdbd;
+  --sidebar-ring: #a8434f;
 
-  --tint-rgb: 122, 74, 64;
+  --tint-rgb: 168, 67, 79;
 
   /* Starwind UI extra semantic tokens — not in shadcn's default set.
        Values are harmonized to the existing neutral palette so the starter
        renders sensibly out of the box. apply-brand rewrites these. */
-  --primary-accent: #633a31; /* darker shade of --primary for hover states */
-  --secondary-accent: #1f1b18; /* dark ink — active/pressed secondary */
+  --primary-accent: #8f3540; /* darker shade of --primary for hover states */
+  --secondary-accent: #2f4a40; /* dark ink — active/pressed secondary */
   --info: #93c5fd; /* soft blue, harmonized with slate primary */
   --info-foreground: #1e3a5f; /* deep blue for text on info surfaces */
   --success: #86efac; /* soft green */
@@ -332,7 +334,7 @@
   --warning-foreground: #713f12; /* deep amber for text on warning surfaces */
   --error: oklch(0.577 0.245 27.325); /* matches --destructive */
   --error-foreground: #ffffff;
-  --outline: #7a4a40; /* matches --ring */
+  --outline: #a8434f; /* matches --ring */
 }
 
 /* ---------- Dark mode --------------------------------------------------
@@ -608,7 +610,7 @@ html.motion [data-reveal].is-visible {
   bottom: -0.35rem;
   height: 2px;
   width: 100%;
-  background-color: var(--primary);
+  background-color: var(--secondary-accent);
   transform: translateX(-50%) scaleX(0);
   transform-origin: center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -635,7 +637,7 @@ html.motion [data-reveal].is-visible {
 .reading-progress__bar {
   height: 100%;
   width: 100%;
-  background-color: var(--primary);
+  background-color: var(--secondary-accent);
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform 80ms linear;
@@ -847,7 +849,7 @@ html:has(.mobile-menu[open]) {
   margin-left: 0.4em;
   vertical-align: 0.14em;
   border-radius: 2px;
-  background: var(--primary);
+  background: var(--secondary-accent);
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu__label,
@@ -970,14 +972,15 @@ html:has(.mobile-menu[open]) {
    BOTH rules below still exist, because deleting either one silently breaks a
    measurement it is still passing. */
 .heading-accent {
-  color: var(--section-accent, var(--primary));
+  /* Direction E: the accent word takes the sage ink, never the rose (booking only). */
+  color: var(--section-accent, var(--secondary-accent));
 }
 
 /* On the fixed ink band (the closing CTA panel) a theme-aware token would flip
    with the READER's page theme rather than with the band it is sitting on, so
-   pin it to the lifted slate that reads on near-black in either theme. */
+   pin it to the pale sage that reads on near-black in either theme. */
 .bg-accent-dark {
-  --section-accent: #d6a898;
+  --section-accent: #dfe7df;
 }
 
 /* The Feature look (src/lib/section-looks.ts). A band in the brand's deep colour.
@@ -1255,22 +1258,23 @@ html:has(.mobile-menu[open]) {
   font-size: 4.5em;
   line-height: 0.72;
   float: left;
-  color: var(--primary);
+  color: var(--secondary-accent);
   margin-right: 0.08em;
   margin-top: 0.06em;
   font-weight: 400;
 }
 
-/* ---- Blockquote -- 3px left border, display serif italic. Replaces the
+/* ---- Blockquote -- 3px left border, display serif upright (direction E: Marcellus has no
+   italic, and rose is kept for booking, so the rule is the sage ink). Replaces the
    inline Tailwind classes previously on <blockquote> in JournalPortableText. ---- */
 .prose-blockquote {
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--secondary-accent);
   padding: 0.5rem 0 0.5rem 1.25rem;
   margin: var(--spacing-m) 0;
 }
 .prose-blockquote p {
   font-family: var(--font-display);
-  font-style: italic;
+  font-style: normal;
   font-size: clamp(1rem, 2vw, 1.15rem);
   line-height: 1.65;
   color: var(--foreground);
@@ -1282,7 +1286,7 @@ html:has(.mobile-menu[open]) {
   font-style: normal;
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--primary);
+  color: var(--secondary-accent);
   margin-top: 0.5rem;
 }
 
@@ -1418,7 +1422,7 @@ html.motion .img-curtain.is-revealed {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--primary);
+  background: var(--secondary-accent);
   transform-origin: top;
   transform: scaleY(0);
   transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1) 200ms;
@@ -1757,9 +1761,9 @@ section[data-hero='editorial'] {
   border-bottom: 1px solid var(--border);
 }
 section[data-hero='editorial'] h1 {
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
 /* ---- the shared split (PORTS.md card 91): ONE text/picture column split for

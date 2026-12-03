@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction E: Side by Side | Tate Fine Art Photography</title>
+<!-- Fonts: Big Shoulders Display (wordmark, hero words), Marcellus (headings), Karla (body), Mrs Saint Delafield (pen sublabels) -->
+<!-- References: Avagyan (two photos side by side, tall condensed words down the seam, one unbroken gallery scroll),
+     Jovana Rikalo (photos that change on their own with a numbered pager, warm cream "Meet" band, pen-script sublabels, workshop tiles),
+     Brett Stanley (stacked wordmark over full-screen photos, "Book your shoot" and "Buy prints" in the nav) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Karla:wght@400;500;600&family=Marcellus&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#f1e9dd; --ink:#2a2420; --soft:#5d534b; --sage:#dfe7df; --sage-ink:#2f4a40; --rose:#a8434f; --line:#d9cdbd; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html { scroll-behavior:auto; } }
+  body { font-family:Karla,system-ui,sans-serif; background:var(--cream); color:var(--ink); line-height:1.6; font-size:1.02rem; }
+  img { display:block; width:100%; height:100%; object-fit:cover; }
+  a { color:inherit; }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--rose); outline-offset:3px; }
+  .skip { position:absolute; left:-999px; } .skip:focus { left:12px; top:12px; z-index:50; background:#fff; padding:8px 12px; }
+
+  /* ---------- Header: stacked wordmark (Brett Stanley), nav with pen sublabels (Jovana) ---------- */
+  .top { position:absolute; inset:0 0 auto 0; z-index:10; display:flex; justify-content:space-between; align-items:flex-start; padding:clamp(16px,2.4vw,30px); color:#fff; }
+  .mark { font-family:'Big Shoulders Display',sans-serif; font-weight:900; text-transform:uppercase; line-height:.86; font-size:clamp(1.7rem,2.8vw,2.6rem); text-decoration:none; letter-spacing:.01em; text-shadow:0 1px 14px rgba(0,0,0,.25); }
+  .mark span { display:block; font-weight:700; font-size:.5em; letter-spacing:.12em; margin-top:.35em; }
+  .nav { display:flex; gap:clamp(14px,2vw,28px); list-style:none; align-items:flex-start; }
+  .nav a { text-decoration:none; display:flex; flex-direction:column; align-items:center; font-weight:600; font-size:.9rem; text-shadow:0 1px 10px rgba(0,0,0,.35); }
+  .nav a small { font-family:'Mrs Saint Delafield',cursive; font-size:1.35rem; font-weight:400; line-height:.8; margin-top:2px; opacity:.95; }
+  .nav a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .nav .book { background:var(--rose); padding:9px 16px 6px; border-radius:999px; text-shadow:none; }
+  .nav .book:hover { background:#8f3540; text-decoration:none; }
+  .menu { display:none; background:none; border:1px solid rgba(255,255,255,.8); color:#fff; font:600 .85rem Karla,sans-serif; padding:8px 14px; border-radius:999px; }
+  @media (max-width:900px){ .nav { display:none; } .menu { display:block; } }
+
+  /* ---------- Hero: two photos side by side (Avagyan), each changing on its own (Jovana) ---------- */
+  .hero { position:relative; height:100svh; min-height:560px; display:grid; grid-template-columns:1fr 1fr; overflow:hidden; background:#cbb9a3; }
+  .half { position:relative; overflow:hidden; }
+  .half img { position:absolute; inset:0; opacity:0; transform:scale(1.06); transition:opacity 1.6s ease, transform 7s ease-out; }
+  .half img.on { opacity:1; transform:scale(1); }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); pointer-events:none; }
+  .words { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3; text-align:center; font-family:'Big Shoulders Display',sans-serif; font-weight:900; text-transform:uppercase; color:#fff; line-height:.9; font-size:clamp(3.2rem,9vw,8.6rem); letter-spacing:.01em; text-shadow:0 2px 30px rgba(0,0,0,.25); }
+  .words span { display:block; }
+  .js .words span { opacity:0; transform:translateY(.35em); transition:opacity .9s ease, transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .js .words.in span { opacity:1; transform:none; }
+  .js .words.in span:nth-child(2) { transition-delay:.15s; } .js .words.in span:nth-child(3) { transition-delay:.3s; }
+  .hero h1 { position:absolute; z-index:3; left:clamp(16px,2.4vw,30px); bottom:clamp(20px,3vw,36px); max-width:24ch; color:#fff; font-family:Marcellus,serif; font-weight:400; font-size:clamp(1.05rem,1.6vw,1.4rem); line-height:1.35; text-shadow:0 1px 12px rgba(0,0,0,.45); }
+  .hero h1 a { display:inline-block; margin-top:12px; font-family:Karla,sans-serif; font-weight:600; font-size:.95rem; background:#fff; color:var(--ink); text-decoration:none; padding:10px 20px; border-radius:999px; }
+  .hero h1 a:hover { background:var(--cream); }
+  .pager { position:absolute; z-index:3; right:clamp(16px,2.4vw,30px); bottom:clamp(24px,3vw,40px); display:flex; gap:12px; color:#fff; font-size:.85rem; font-weight:600; letter-spacing:.04em; }
+  .pager button { background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:4px 2px; opacity:.7; border-bottom:2px solid transparent; }
+  .pager button[aria-current="true"] { opacity:1; border-bottom-color:#fff; }
+  @media (max-width:640px){ .words { font-size:clamp(3rem,17vw,5rem); } .pager { bottom:auto; top:50%; right:auto; left:50%; transform:translate(-50%,8.5em); } .hero h1 { right:16px; } }
+
+  /* ---------- Meet Erin (Jovana's cream band) ---------- */
+  .meet { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,4vw,64px); align-items:center; padding:clamp(48px,7vw,110px) clamp(16px,5vw,80px); max-width:1320px; margin:0 auto; }
+  .meet figure { position:relative; aspect-ratio:4/5; overflow:hidden; }
+  .meet figcaption { position:absolute; left:0; right:0; bottom:0; padding:60px 20px 18px; color:#fff; font-family:Marcellus,serif; font-size:clamp(1.6rem,2.6vw,2.3rem); letter-spacing:.06em; background:linear-gradient(transparent, rgba(0,0,0,.45)); }
+  .meet p { color:var(--soft); max-width:54ch; margin-top:14px; font-size:1.06rem; }
+  .meet p:first-child { margin-top:0; color:var(--ink); font-family:Marcellus,serif; font-size:clamp(1.35rem,2.1vw,1.85rem); line-height:1.35; }
+  .pills { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+  .pill { display:inline-block; text-decoration:none; font-weight:600; font-size:.9rem; padding:10px 22px; border-radius:999px; background:var(--rose); color:#fff; }
+  .pill:hover { background:#8f3540; }
+  .pill.ghost { background:transparent; color:var(--rose); box-shadow:inset 0 0 0 1.5px var(--rose); }
+  .pill.ghost:hover { background:var(--rose); color:#fff; }
+  @media (max-width:760px){ .meet { grid-template-columns:1fr; } }
+
+  /* ---------- The work: one unbroken scroll beside a sticky panel (Avagyan) ---------- */
+  .work { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); background:var(--sage); }
+  .panel { position:sticky; top:0; align-self:start; height:100svh; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(28px,4vw,56px); color:var(--sage-ink); }
+  .panel h2 { font-family:Marcellus,serif; font-weight:400; font-size:clamp(2rem,3.4vw,3.2rem); line-height:1.05; }
+  .panel h2 em { font-family:'Mrs Saint Delafield',cursive; font-style:normal; font-size:1.4em; display:block; line-height:.7; margin-top:.15em; }
+  .panel > div > p { margin-top:14px; max-width:34ch; }
+  .sessions { list-style:none; border-top:1px solid rgba(47,74,64,.3); margin-top:22px; }
+  .sessions li { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid rgba(47,74,64,.3); }
+  .sessions b { font-family:Marcellus,serif; font-weight:400; font-size:1.15rem; }
+  .sessions small { display:block; font-size:.88rem; opacity:.9; }
+  .sessions span { white-space:nowrap; font-weight:600; font-size:.92rem; }
+  .panel .pill { align-self:flex-start; margin-top:20px; }
+  .stream { display:flex; flex-direction:column; gap:6px; padding:6px; }
+  .stream figure { position:relative; }
+  .stream img { height:auto; }
+  .stream .pair { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .stream .pair img { aspect-ratio:3/4; height:100%; }
+  .stream figcaption { position:absolute; left:14px; bottom:10px; color:#fff; font-size:.82rem; font-weight:600; text-shadow:0 1px 8px rgba(0,0,0,.5); }
+  .js .stream figure { opacity:0; transform:translateY(40px); transition:opacity 1s ease, transform 1.2s cubic-bezier(.16,1,.3,1); }
+  .js .stream figure.in { opacity:1; transform:none; }
+  @media (max-width:860px){ .work { grid-template-columns:1fr; } .panel { position:static; height:auto; gap:24px; } }
+
+  /* ---------- Mini sessions as Jovana's workshop tiles ---------- */
+  .minis { padding:clamp(56px,8vw,120px) clamp(16px,4vw,64px); text-align:center; }
+  .minis h2 { font-family:Marcellus,serif; font-weight:400; font-size:clamp(2rem,4vw,3.4rem); letter-spacing:.05em; text-transform:uppercase; }
+  .minis > p { color:var(--soft); margin:10px auto 0; max-width:52ch; }
+  .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,28px); max-width:1240px; margin:clamp(28px,4vw,48px) auto 0; text-align:center; }
+  .tile a { text-decoration:none; display:block; }
+  .tile .ph { position:relative; aspect-ratio:4/5; overflow:hidden; }
+  .tile .ph img { transition:transform 1.2s cubic-bezier(.16,1,.3,1); }
+  .tile a:hover .ph img { transform:scale(1.05); }
+  .tile .tag { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(255,255,255,.9); color:var(--ink); font-weight:600; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; padding:8px 14px; }
+  .tile .tag.open { background:var(--rose); color:#fff; }
+  .tile h3 { font-family:Marcellus,serif; font-weight:400; font-size:clamp(1.3rem,2vw,1.7rem); margin-top:14px; }
+  .tile p { color:var(--soft); font-size:.92rem; }
+  @media (max-width:760px){ .tiles { grid-template-columns:1fr; max-width:420px; } }
+
+  /* ---------- Wall art: one full-bleed photo with a line over it ---------- */
+  .wall { position:relative; height:min(92svh,860px); overflow:hidden; }
+  .wall img { object-position:center 40%; }
+  .wall::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 60%); }
+  .wall div { position:absolute; z-index:2; left:clamp(16px,5vw,80px); bottom:clamp(28px,6vw,80px); color:#fff; max-width:30ch; }
+  .wall h2 { font-family:'Big Shoulders Display',sans-serif; font-weight:900; text-transform:uppercase; font-size:clamp(2.6rem,6vw,5.6rem); line-height:.9; }
+  .wall p { margin-top:12px; font-size:1.05rem; }
+  .wall a { display:inline-block; margin-top:16px; background:#fff; color:var(--ink); text-decoration:none; font-weight:600; padding:10px 20px; border-radius:999px; }
+
+  /* ---------- Kind words, press, client galleries ---------- */
+  .words-kind { max-width:900px; margin:0 auto; padding:clamp(56px,8vw,120px) clamp(16px,4vw,48px); text-align:center; }
+  .words-kind blockquote { font-family:Marcellus,serif; font-size:clamp(1.5rem,2.8vw,2.3rem); line-height:1.3; }
+  .words-kind cite { display:block; margin-top:14px; font-style:normal; font-family:'Mrs Saint Delafield',cursive; font-size:2rem; color:var(--rose); }
+  .press { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:22px clamp(16px,4vw,64px); display:flex; flex-wrap:wrap; gap:12px 36px; justify-content:center; align-items:center; color:var(--soft); font-size:.92rem; }
+  .press b { font-family:Marcellus,serif; font-weight:400; color:var(--ink); font-size:1.15rem; }
+
+  footer { padding:clamp(48px,6vw,80px) clamp(16px,4vw,64px) 40px; display:grid; grid-template-columns:1fr auto; gap:28px; align-items:end; }
+  footer .mark { color:var(--ink); text-shadow:none; font-size:clamp(3rem,9vw,8rem); }
+  footer ul { list-style:none; text-align:right; }
+  footer li { margin-top:6px; }
+  .note { grid-column:1/-1; border-top:1px solid var(--line); padding-top:18px; font-size:.85rem; color:var(--soft); }
+  .note p { margin-top:4px; }
+  @media (max-width:640px){ footer { grid-template-columns:1fr; } footer ul { text-align:left; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="#">Tate<span>fine art family</span></a>
+  <nav aria-label="Main">
+    <ul class="nav">
+      <li><a href="#work">Sessions<small>the work</small></a></li>
+      <li><a href="#minis">Minis<small>dates</small></a></li>
+      <li><a href="#wall">Wall art<small>prints &amp; albums</small></a></li>
+      <li><a href="#meet">About<small>meet Erin</small></a></li>
+      <li><a href="#press">Editorial<small>published</small></a></li>
+      <li><a href="#">Client galleries<small>sign in</small></a></li>
+      <li><a class="book" href="#">Book your session<small>say hello</small></a></li>
+    </ul>
+    <button class="menu" type="button" aria-expanded="false">Menu</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-label="Featured photographs">
+    <div class="half" data-set="left">
+      <img class="on" src="photos/p08.jpg" alt="A girl running through wildflowers">
+      <img src="photos/p12.jpg" alt="A family laughing together on a sofa at home">
+      <img src="photos/p04.jpg" alt="Children flying a kite on a hill">
+      <img src="photos/p10.jpg" alt="A girl in a flower crown with ribbons">
+      <img src="photos/p11.jpg" alt="A child by a bright window">
+    </div>
+    <div class="half" data-set="right">
+      <img class="on" src="photos/p01.jpg" alt="A mother lifting her daughter in a meadow">
+      <img src="photos/p16.jpg" alt="A mother and daughter cheek to cheek">
+      <img src="photos/p05.jpg" alt="A mother and toddler in low sun">
+      <img src="photos/p14.jpg" alt="A sibling kissing a baby's cheek">
+      <img src="photos/p06.jpg" alt="Children in tall summer grass">
+    </div>
+    <p class="words" aria-hidden="true"><span>Sunlit</span><span>Playful</span><span>Yours</span></p>
+    <h1>Fine-art family and children's portraits, outdoors and at home, in West Chester and Cincinnati.<br><a href="#">Book a session</a></h1>
+    <div class="pager" role="group" aria-label="Choose photographs">
+      <button type="button" aria-current="true">01</button><button type="button">02</button><button type="button">03</button><button type="button">04</button><button type="button">05</button>
+    </div>
+  </section>
+
+  <section class="meet" id="meet" aria-labelledby="meet-h">
+    <figure><img src="photos/p19.jpg" alt="Erin with her camera"><figcaption id="meet-h">Meet Erin</figcaption></figure>
+    <div>
+      <p>I make the kind of family photographs you hang above the fireplace and still love in twenty years.</p>
+      <p>Sessions happen where your family is most itself: a meadow at golden hour, your own garden, the sofa everyone piles onto. I don't pose you. I bring a little guide on what to wear, play with the kids, and wait for the light.</p>
+      <p>Afterwards we sit down together, choose the pictures, and turn them into framed prints and an heirloom album.</p>
+      <div class="pills"><a class="pill" href="#work">See the sessions</a><a class="pill ghost" href="#">More about me</a></div>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-h">
+    <div class="panel">
+      <div>
+        <h2 id="work-h">One afternoon, <em>start to finish</em></h2>
+        <p>Scroll through a single session, the way it really unfolds. Every family gets the whole story, not three posed frames.</p>
+        <ul class="sessions">
+          <li><div><b>Family</b><small>About an hour, golden light</small></div><span>from $[price]</span></li>
+          <li><div><b>Little ones</b><small>At their pace, in places they know</small></div><span>from $[price]</span></li>
+          <li><div><b>Signature fine art</b><small>Styled, with a story we plan</small></div><span>from $[price]</span></li>
+        </ul>
+      </div>
+      <a class="pill" href="#">Book your session</a>
+    </div>
+    <div class="stream">
+      <figure><img src="photos/p03.jpg" alt="A family walking a path at sunset"><figcaption>5:40pm, the walk out</figcaption></figure>
+      <div class="pair">
+        <figure><img src="photos/p09.jpg" alt="Small feet in red boots"><figcaption>New boots</figcaption></figure>
+        <figure><img src="photos/p13.jpg" alt="A toddler in a mint tulle dress"><figcaption>The twirl</figcaption></figure>
+      </div>
+      <figure><img src="photos/p17.jpg" alt="A family on a hillside"><figcaption>Top of the hill</figcaption></figure>
+      <div class="pair">
+        <figure><img src="photos/p07.jpg" alt="A child blowing dandelion seeds"><figcaption>Wishes</figcaption></figure>
+        <figure><img src="photos/p18.jpg" alt="A black and white photograph of a newborn"><figcaption>Back home, the baby</figcaption></figure>
+      </div>
+      <figure><img src="photos/p02.jpg" alt="A family in silhouette against the sky"><figcaption>7:10pm, last light</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="minis" id="minis" aria-labelledby="minis-h">
+    <h2 id="minis-h">Mini sessions</h2>
+    <p>Twenty minutes, a handful of dates a year, one lovely spot. The list hears first.</p>
+    <div class="tiles">
+      <div class="tile"><a href="#"><div class="ph"><img src="photos/p06.jpg" alt="Children in tall grass"><span class="tag">Fully booked</span></div><h3>Summer meadow</h3><p>[date], [place]</p></a></div>
+      <div class="tile"><a href="#"><div class="ph"><img src="photos/p04.jpg" alt="Children flying a kite"><span class="tag open">Book now</span></div><h3>Autumn hillside</h3><p>[date], [place]</p></a></div>
+      <div class="tile"><a href="#"><div class="ph"><img src="photos/p11.jpg" alt="A child by a window"><span class="tag">Join the list</span></div><h3>Winter window light</h3><p>[date], at a family home</p></a></div>
+    </div>
+  </section>
+
+  <section class="wall" id="wall" aria-labelledby="wall-h">
+    <img src="photos/p05.jpg" alt="A mother holding her toddler in low golden sun" loading="lazy">
+    <div>
+      <h2 id="wall-h">Made for your walls</h2>
+      <p>Every session ends at a viewing, where we choose framed prints and an heirloom album together.</p>
+      <a href="#">Prints and albums</a>
+    </div>
+  </section>
+
+  <section class="words-kind" aria-label="Kind words">
+    <blockquote>"It didn't feel like a photo shoot. It felt like a slow, lovely afternoon, and now it hangs in our hallway."</blockquote>
+    <cite>a family in Mason</cite>
+  </section>
+
+  <div class="press" id="press"><span>As published in</span><b>[Magazine]</b><b>[Magazine]</b><b>[Magazine]</b><a href="#">See the editorial work</a></div>
+</main>
+
+<footer>
+  <a class="mark" href="#">Tate<span>fine art family</span></a>
+  <ul>
+    <li><a href="#">Book your session</a></li>
+    <li><a href="#">Client galleries</a></li>
+    <li><a href="#">Instagram</a></li>
+  </ul>
+  <div class="note">
+    <p><b>Tate Fine Art Photography</b>, Erin Schmerr. West Chester and Cincinnati, Ohio.</p>
+    <p><b>Bet:</b> the photographs do the selling, so the page is mostly pictures that change on their own and one unbroken session to scroll through.</p>
+    <p><b>Rejects:</b> no long copy, no cards with shadows, no white page; nav is built around what parents look for (sessions, minis, wall art), not genres.</p>
+    <p><b>Costs:</b> needs about twenty strong photos, including one whole session in order; the paired hero must be curated as pairs.</p>
+  </div>
+</footer>
+
+<script>
+  // Motion is skipped for automated screenshots and for visitors who ask for reduced motion.
+  const auto = navigator.webdriver, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+  const words = document.querySelector('.words');
+  const figs = document.querySelectorAll('.stream figure');
+  if (auto || still) { words.classList.add('in'); figs.forEach(f => f.classList.add('in')); }
+  else {
+    requestAnimationFrame(() => setTimeout(() => words.classList.add('in'), 200));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold:.15 });
+    figs.forEach(f => io.observe(f));
+  }
+
+  // Paired slideshow: both halves change together, the right one a beat later (Avagyan pairs, Jovana pager).
+  const halves = [...document.querySelectorAll('.half')].map(h => [...h.querySelectorAll('img')]);
+  const btns = [...document.querySelectorAll('.pager button')];
+  let i = 0, timer;
+  function show(n) {
+    i = (n + btns.length) % btns.length;
+    halves.forEach((imgs, k) => setTimeout(() => imgs.forEach((im, j) => im.classList.toggle('on', j === i)), k * 450));
+    btns.forEach((b, j) => b.setAttribute('aria-current', j === i ? 'true' : 'false'));
+  }
+  function run() { clearInterval(timer); if (!auto && !still) timer = setInterval(() => show(i + 1), 5200); }
+  btns.forEach((b, j) => b.addEventListener('click', () => { show(j); run(); }));
+  run();
+</script>
+</body>
+</html>

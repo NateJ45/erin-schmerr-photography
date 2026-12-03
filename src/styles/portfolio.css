@@ -74,18 +74,18 @@
   padding: 0.15rem 0.45rem;
   background-color: var(--color-background);
   color: var(--color-foreground);
-  font-size: 0.6875rem;
+  font-size: 0.85rem;
   line-height: 1.4;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 /* Captions, credits and the small type around photos. */
 .portfolio-label {
   font-family: var(--font-body);
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--color-muted-foreground);
   font-variant-numeric: tabular-nums;
 }
@@ -110,7 +110,7 @@
   margin: 0;
 }
 
-/* Story cards and the archive: plain responsive grids, no card chrome. */
+/* Story cards: a plain responsive grid, no card chrome. */
 .story-grid {
   display: grid;
   gap: 3rem 1.5rem;
@@ -124,22 +124,6 @@
 @media (min-width: 64rem) {
   .story-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.archive-grid {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (min-width: 48rem) {
-  .archive-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 80rem) {
-  .archive-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -378,9 +362,9 @@
 .story-index__toggle button {
   min-height: 44px;
   padding: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted-foreground);
   background: none;
   border: 0;
@@ -452,80 +436,6 @@ html.motion [data-focus].is-focused .focus-image__img {
   transform: none;
 }
 
-/* ARCHIVE CANVAS (src/scripts/archive-canvas.ts). Only applies once the script
-   has switched the archive into canvas mode; the grid above is the default. */
-.archive {
-  padding-bottom: var(--spacing-section-md, 4rem);
-}
-.archive__controls {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-.archive__controls[data-waiting] {
-  visibility: hidden;
-}
-.archive__toggle {
-  min-height: 44px;
-  padding: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--foreground);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  cursor: pointer;
-}
-.archive--canvas {
-  padding-bottom: 0;
-}
-.archive--canvas .archive__viewport {
-  position: relative;
-  height: min(82vh, 56rem);
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  border-block: 1px solid var(--border);
-}
-.archive--canvas.is-dragging .archive__viewport {
-  cursor: grabbing;
-}
-.archive--canvas.is-dragging a {
-  pointer-events: none;
-}
-.archive--canvas .archive__viewport:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-.archive__world {
-  position: absolute;
-  inset: 0 auto auto 0;
-  will-change: transform;
-}
-.archive--canvas .archive__plane {
-  position: absolute;
-  inset: 0 auto auto 0;
-  display: block;
-  margin: 0;
-  padding: 0;
-}
-.archive--canvas .archive__plane > li {
-  position: absolute;
-  width: 240px;
-}
-.archive--canvas .archive__plane img {
-  -webkit-user-drag: none;
-}
-/* Hover: the photo under the pointer stays bright, the rest dim a touch. */
-.archive--canvas .archive__plane > li {
-  transition: opacity 400ms var(--ease-focus, ease);
-}
-.archive--canvas:not(.is-dragging) .archive__world:hover .archive__plane > li:not(:hover) {
-  opacity: 0.72;
-}
-
 /* COVER HERO (CoverHero.astro, src/scripts/cover-hero.ts). The home cinema
    (2026-11-20, after kaatdm.com): an opening frame, then one full-screen frame
    per featured story in three alternating layouts (full bleed, overlap,
@@ -569,10 +479,10 @@ html.motion [data-focus].is-focused .focus-image__img {
 
 /* The small tracked line, the counter and the display italic. */
 .cinema__line {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   line-height: 1.5;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 .cinema__count {
   position: absolute;
@@ -586,7 +496,7 @@ html.motion [data-focus].is-focused .focus-image__img {
   font-variant-numeric: tabular-nums;
 }
 .cinema em {
-  font-style: italic;
+  font-style: normal;
 }
 /* Over a photograph the italic word keeps the type's own paper colour (the
    site's dusk italic is for paper grounds only: on a dark photo it drops
@@ -660,12 +570,12 @@ html.motion [data-focus].is-focused .focus-image__img {
 .cinema-open__name {
   font-size: clamp(5.5rem, 22vw, 20.625rem);
   font-weight: 400;
-  line-height: 0.86;
+  line-height: 1.05;
   text-wrap: balance;
 }
 .cinema-open__name--long {
   font-size: clamp(3rem, 9vw, 9rem);
-  line-height: 0.92;
+  line-height: 1.05;
 }
 .cinema-open__sub {
   margin-top: 1.25rem;
@@ -878,7 +788,7 @@ html.showcase-intro .cover-hero__media {
   max-width: 50vw;
   translate: -57% 0;
   font-size: clamp(4rem, 9vw, 10rem);
-  line-height: 0.92;
+  line-height: 1.05;
   text-wrap: balance;
 }
 .cine--overlap.cine--right .cine__title {
@@ -930,7 +840,7 @@ html.showcase-intro .cover-hero__media {
   /* Bodoni Moda (2026-11-20) sets about a third wider than the old face: sized so an
      eleven-letter word still fits the 46% column. */
   font-size: clamp(4rem, 8vw, 10.5rem);
-  line-height: 0.86;
+  line-height: 1.05;
   font-weight: 400;
 }
 .cine--knock .cine__type {
@@ -1092,7 +1002,7 @@ html.showcase-intro .cover-hero__media {
   line-height: 1.2;
 }
 .proof-item--quote .proof-item__text {
-  font-style: italic;
+  font-style: normal;
 }
 /* Still (wrapping) line on a phone: let a long quote wrap rather than run off. */
 .published-marquee-wrap:not([data-marquee]) .proof-item,
@@ -1131,7 +1041,7 @@ html:not(.motion) .proof-item {
 }
 .craft-note__n {
   font-size: 2rem;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
   color: var(--color-muted-foreground);
   font-variant-numeric: tabular-nums;
@@ -1172,7 +1082,7 @@ html:not(.motion) .proof-item {
 .signed-close__title {
   max-width: 12em;
   font-size: clamp(2.5rem, 6vw, 5rem);
-  line-height: 0.98;
+  line-height: 1.05;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -1184,7 +1094,7 @@ html:not(.motion) .proof-item {
 }
 .signed-close__name {
   font-size: clamp(2.5rem, 5vw, 3.5rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
   color: var(--color-foreground);
 }

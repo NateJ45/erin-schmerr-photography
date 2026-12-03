@@ -1,0 +1,72 @@
+---
+// Safe to edit by hand
+// The inner pages' opener in direction E (2026-12-02, PR B of the inner-page rebuild): the
+// still form of the home's PairedHero. Two photographs side by side, square-cornered, then
+// the page's h1 under them in Marcellus with a few words in the pen script as its tail, and
+// one short line in Karla. No motion and no scrim: the words sit on the cream ground, not on
+// the photos, so they read whatever the photographs are.
+//
+//   ┌──────────────────┬──────────────────┐
+//   │ left photo       │ right photo      │   4:5 each; a phone keeps them side by side
+//   └──────────────────┴──────────────────┘
+//   Heading in Marcellus
+//   pen-script tail
+//   One short line in Karla.
+//
+// Used by AboutOpening and SessionsOpening. A missing photo shows a labelled stand-in
+// (src/lib/family-placeholders.ts), never one of her photographs from the repo.
+// SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/inner-e.css';
+
+interface Props {
+  left?: SanityImageObject | null;
+  right?: SanityImageObject | null;
+  /** Stand-in ids for the two halves when a photo is missing. */
+  standIns?: [string, string];
+  heading: string;
+  /** The few words in the pen script under the heading. */
+  pen?: string;
+  line?: string;
+  headingId: string;
+  class?: string;
+}
+
+const {
+  left,
+  right,
+  standIns = ['p01', 'p02'],
+  heading,
+  pen,
+  line,
+  headingId,
+  class: className,
+} = Astro.props;
+---
+
+<section class:list={['e-open', className]} aria-labelledby={headingId}>
+  <div class="e-open__pair">
+    <FamilyPhoto
+      image={left}
+      standIn={standIns[0]}
+      width={900}
+      sizes="50vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <FamilyPhoto image={right} standIn={standIns[1]} width={900} sizes="50vw" loading="eager" />
+  </div>
+  <div class="e-open__words mx-auto max-w-content px-m">
+    <h1 id={headingId} class="e-open__title">
+      {heading}
+      {pen && (
+        <>
+          {' '}
+          <span class="e-pen e-open__pen">{pen}</span>
+        </>
+      )}
+    </h1>
+    {line && <p class="e-open__line">{line}</p>}
+  </div>
+</section>
