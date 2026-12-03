@@ -18,6 +18,7 @@ import { sanityFetch } from './sanity';
 import {
   PHOTO_PROJECTION,
   placeholderPhoto,
+  storyDecade,
   withoutSeedPlaceholders,
   type PortfolioPhoto,
 } from './portfolio';
@@ -88,6 +89,8 @@ export interface Story {
 export interface ArchivePhoto extends PortfolioPhoto {
   storyTitle: string;
   storySlug: string;
+  /** The story's decade (storyDecade(): the look's decade, else when it was made). */
+  decade: number | null;
 }
 
 // A credit's role falls back to the person's usual role (derived, never retyped).
@@ -187,7 +190,7 @@ export async function getArchivePhotos(): Promise<ArchivePhoto[]> {
       const id = p.asset?._id ?? `${s._id}:${p._key}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      out.push({ ...p, storyTitle: s.title, storySlug: s.slug });
+      out.push({ ...p, storyTitle: s.title, storySlug: s.slug, decade: storyDecade(s) });
     }
   }
   return out;
