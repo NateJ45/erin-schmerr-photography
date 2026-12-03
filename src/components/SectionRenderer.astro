@@ -152,6 +152,18 @@ const anchorIds =
     : classified.map(({ headingId }) => headingId);
 const rows = classified.map((row, i) => ({ ...row, headingId: anchorIds[i] }));
 
+// Direction E's inner pages (2026-12-02, PR B): a few blocks borrow a photo from a sibling
+// block, so the page needs no new field (rule 1). About: the opener pairs its photo with the
+// Approach's, and the Approach's sage panel takes the Process figures as its stream (the
+// Process block then draws nothing). Sessions: the opener pairs its photo with the
+// Experience's. Each lookup is the page's first block of that type.
+const firstOf = <T extends PageBuilderBlock['_type']>(type: T) =>
+  rows.find((r) => r.block._type === type)?.block as
+    Extract<PageBuilderBlock, { _type: T }> | undefined;
+const aboutApproachBlock = firstOf('aboutApproach'); // scaffold: about
+const aboutProcessBlock = firstOf('processFigures'); // scaffold: about
+const sessionExperienceBlock = firstOf('sessionExperience'); // scaffold: sessions
+
 // The jewel cadence (src/lib/jewel-cadence.ts, 2026-11-20): which rows are drawn as a
 // full-bleed colour field from the photographer's palette. A jewel row is wrapped in a
 // plain block div carrying the band's classes, which re-point the page tokens for the
@@ -560,8 +572,12 @@ const editKeyOf = (block: unknown) => {
           <PressContents
             heading={s.heading}
             headingId={headingId}
-            variant={idPrefix === 'home' ? 'line' : 'contents'}
+            variant={idPrefix === 'home' || idPrefix === 'about' ? 'line' : 'contents'}
           />
+        ) : // scaffold-branch: testimonials
+        s._type === 'kindWords' && idPrefix === 'about' ? (
+          // The About page shows one family's words, not the carousel (direction E, PR B).
+          <KindQuote quote={s.quotes?.[0] ?? null} headingId={headingId} />
         ) : // scaffold-branch: testimonials
         s._type === 'kindWords' ? (
           <KindWords
@@ -580,6 +596,7 @@ const editKeyOf = (block: unknown) => {
             headline={s.headline}
             subhead={s.subhead}
             image={s.image}
+            partner={aboutApproachBlock?.image}
             headingId={headingId}
           />
         ) : // scaffold-branch: about
@@ -600,10 +617,14 @@ const editKeyOf = (block: unknown) => {
             voice={s.voice}
             voiceCredit={s.voiceCredit}
             image={s.image}
+            figures={aboutProcessBlock?.figures}
+            figuresHeading={aboutProcessBlock?.heading}
             headingId={headingId}
           />
         ) : // scaffold-branch: about
-        s._type === 'processFigures' ? (
+        s._type === 'processFigures' &&
+          aboutApproachBlock ? null : s // scaffold-branch: about
+          ._type === 'processFigures' ? (
           <ProcessFigures
             label={s.label}
             heading={s.heading}
@@ -618,6 +639,7 @@ const editKeyOf = (block: unknown) => {
             turn={s.turn}
             intro={s.intro}
             photo={s.photo}
+            partner={sessionExperienceBlock?.photo}
             headingId={headingId}
           />
         ) : // scaffold-branch: sessions

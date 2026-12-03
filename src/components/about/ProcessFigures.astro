@@ -1,20 +1,16 @@
 ---
 // scaffold-file: about
 // Safe to edit by hand
-// Page-builder block `processFigures` (aboutSections.ts): behind the scenes, after
-// the M. Fisher reference. A hairline across the column, a small "(Process)"
-// label under it, the heading's first word at the left edge and the rest at
-// the right, then an uneven gallery of up to five photos, each captioned
-// "Fig 01." to "Fig 05." above it like a plate in a book: the first wide on the
-// left, the second tall on the right, the third large on the left, the last
-// two small side by side on the right. A phone stacks them, the two small
-// ones still side by side. Empty slots draw labelled placeholders, so the
-// layout reads as itself until her photos arrive.
-//
-// SELF_CONTAINED: plain page ground. No motion beyond the photos' own focus pull.
-import FocusImage from '@/components/portfolio/FocusImage.astro';
-import { figureLabel, headingEnds } from '@/lib/about-page';
-import { placeholderPhoto, type PortfolioPhoto } from '@/lib/portfolio';
+// Page-builder block `processFigures` (aboutSections.ts): behind the scenes, in direction E
+// (2026-12-02, PR B; DESIGN.md "About page"). When the page also has an Approach block,
+// SectionRenderer hands these photos to it (they scroll beside the Approach's sage panel) and
+// this block draws nothing. On a page without one it draws its own PanelStream: the label and
+// heading in the sage panel, the photos captioned "Fig 01." onwards beside it. Empty, it
+// shows labelled stand-ins so the band reads as itself until her photos arrive.
+// SELF_CONTAINED: draws its own sage ground. No colour field (rule 9).
+import PanelStream, { type StreamFrame } from '@/components/shared/PanelStream.astro';
+import { figureLabel } from '@/lib/about-page';
+import { STAND_IN_SESSION } from '@/lib/family-placeholders';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/page-about.css';
 
@@ -33,54 +29,32 @@ const {
   figures,
   headingId = 'about-process',
 } = Astro.props;
-const [left, right] = headingEnds(heading);
 
-// Each slot's shape, so the gallery keeps its rhythm whatever the photos are.
-const SLOTS = [
-  { crop: 3 / 2, width: 900, sizes: '(min-width: 64rem) 38vw, 100vw' },
-  { crop: 3 / 4, width: 900, sizes: '(min-width: 64rem) 38vw, 100vw' },
-  { crop: 4 / 5, width: 900, sizes: '(min-width: 64rem) 38vw, 100vw' },
-  { crop: 4 / 5, width: 500, sizes: '(min-width: 64rem) 18vw, 50vw' },
-  { crop: 4 / 5, width: 500, sizes: '(min-width: 64rem) 18vw, 50vw' },
-];
 const given = (figures ?? []).filter((f) => f?.asset);
-const plates = SLOTS.map((slot, i) => {
-  const fig = given[i];
-  return {
-    ...slot,
-    label: figureLabel(i),
-    caption: fig?.caption,
-    photo: fig
-      ? (fig as PortfolioPhoto)
-      : placeholderPhoto(i, `Placeholder: behind-the-scenes photo ${i + 1} goes here`),
-  };
-});
+const frames: StreamFrame[] = given.length
+  ? given.map((f, i) => ({
+      key: f._key ?? `fig-${i}`,
+      image: f,
+      standIn: STAND_IN_SESSION[i % STAND_IN_SESSION.length][0],
+      caption: [figureLabel(i), f.caption].filter(Boolean).join(' '),
+      half: i > 0,
+    }))
+  : STAND_IN_SESSION.slice(0, 3).map(([standIn, caption], i) => ({
+      key: `stand-in-${i}`,
+      standIn,
+      caption,
+      half: i > 0,
+    }));
 ---
 
-<section class="about-process bg-background" aria-labelledby={headingId}>
-  <div class="mx-auto max-w-content px-m py-section-lg">
-    <div class="about-process__rule">
-      <p class="about-process__label">({label})</p>
-      <h2 id={headingId} class="about-process__title font-display">
-        <span>{left}</span>
-        {right && <span class="about-process__title-end">{right}</span>}
-      </h2>
-    </div>
-    <ol class="about-process__grid list-none" aria-label={`${heading}, photographs`}>
-      {plates.map((p, i) => (
-        <li class:list={['about-process__fig', `about-process__fig--${i + 1}`]}>
-          <figure>
-            <p class="about-process__num" aria-hidden="true">
-              {p.label}
-            </p>
-            <FocusImage photo={p.photo} width={p.width} crop={p.crop} sizes={p.sizes} />
-            <figcaption class="about-process__caption">
-              <span class="sr-only">{p.label} </span>
-              {p.caption}
-            </figcaption>
-          </figure>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
+<PanelStream
+  class="about-process"
+  frames={frames}
+  headingId={headingId}
+  streamLabel={`${heading}, photographs`}
+>
+  {label && <p class="e-label">{label}</p>}
+  <h2 id={headingId} class="e-title">
+    {heading}
+  </h2>
+</PanelStream>

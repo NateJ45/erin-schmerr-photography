@@ -1,0 +1,86 @@
+---
+// Safe to edit by hand
+// Direction E's panel-and-stream (2026-12-02, PR B of the inner-page rebuild), the inner pages'
+// form of the home's SessionScroll: a pale sage panel (#dfe7df, ink #2f4a40) that holds still
+// while photographs scroll by beside it. Below 54rem the panel sits on top and the photos follow.
+//
+//   ┌──────────────┬──────────────────────────────┐
+//   │ sage panel   │ photo                        │
+//   │ (sticky):    ├──────────────┬───────────────┤
+//   │ <slot />     │ half         │ half          │
+//   │              ├──────────────┴───────────────┤
+//   │              │ <slot name="after" />        │  (optional words under the photos)
+//   └──────────────┴──────────────────────────────┘
+//
+// The panel's contents are the caller's (default slot). `frames` are the photos, in order; two
+// `half` frames in a row sit side by side. `flip` puts the panel on the right, so a page with
+// several of these can alternate. Used by AboutApproach (the approach beside the process
+// photos) and SessionOffers (each session beside its photographs); PR D's story page wants the
+// same. A frame with no photo shows its labelled stand-in.
+// SELF_CONTAINED: draws its own sage ground. No colour field (rule 9).
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import '@/styles/inner-e.css';
+
+export type StreamFrame = {
+  key: string;
+  image?: SanityImageObject | null;
+  standIn: string;
+  caption?: string;
+  half?: boolean;
+};
+
+interface Props {
+  frames: StreamFrame[];
+  headingId?: string;
+  id?: string;
+  flip?: boolean;
+  /** An accessible name for the photo column, e.g. "Portrait and family, photographs". */
+  streamLabel?: string;
+  class?: string;
+}
+
+const { frames, headingId, id, flip = false, streamLabel, class: className } = Astro.props;
+
+// Group into rows: a full photo alone, or two halves together (a lone half shows full width).
+const rows: StreamFrame[][] = [];
+for (let i = 0; i < frames.length; i++) {
+  if (frames[i].half && frames[i + 1]?.half) {
+    rows.push([frames[i], frames[i + 1]]);
+    i++;
+  } else rows.push([frames[i]]);
+}
+const hasAfter = Astro.slots.has('after');
+---
+
+<section class:list={['e-ps', flip && 'e-ps--flip', className]} id={id} aria-labelledby={headingId}>
+  <div class="e-ps__panel">
+    <slot />
+  </div>
+  <div class="e-ps__stream" role="group" aria-label={streamLabel}>
+    {rows.map((row) => (
+      <div class:list={['e-ps__row', row.length === 2 && 'e-ps__row--pair']}>
+        {row.map((f) => (
+          <figure data-reveal>
+            <FamilyPhoto
+              image={f.image}
+              standIn={f.standIn}
+              width={row.length === 2 ? 640 : 1100}
+              sizes={
+                row.length === 2
+                  ? '(min-width: 54rem) 33vw, 50vw'
+                  : '(min-width: 54rem) 66vw, 100vw'
+              }
+            />
+            {f.caption && <figcaption>{f.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    ))}
+    {hasAfter && (
+      <div class="e-ps__after">
+        <slot name="after" />
+      </div>
+    )}
+  </div>
+</section>
