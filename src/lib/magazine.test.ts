@@ -1,69 +1,76 @@
 // scaffold-file: stories
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentsLead, editorialRuns, gridSlot, mastheadSize, storyMasthead } from './magazine.ts';
+import { byDecade, pairUp, plateNo, storyPen, streamRows } from './magazine.ts';
 
-const photo = (n: number) => ({ _key: `p${n}`, alt: `Photo ${n}` });
+// A photo of a given shape: the ratio is read from the asset id, as photoRatio() does.
+const photo = (n: number, w: number, h: number) => ({
+  _key: `p${n}`,
+  alt: `Photo ${n}`,
+  asset: { _id: `image-abc${n}-${w}x${h}-jpg` },
+});
+const tall = (n: number) => photo(n, 800, 1000);
+const wide = (n: number) => photo(n, 1500, 1000);
 
-describe('contentsLead', () => {
-  it('leads with the magazine a story ran in', () => {
-    assert.equal(
-      contentsLead({ publication: { magazine: ' Hollyway Magazine ' } }),
-      'Hollyway Magazine',
-    );
-  });
-  it('falls back to the decade the look comes from, then the decade it was made', () => {
-    assert.equal(contentsLead({ title: "A '60s look", date: '2025-03-29' }), 'The 1960s');
-    assert.equal(contentsLead({ title: 'Mint', date: '2023-11-25' }), 'The 2020s');
-    assert.equal(contentsLead({ title: 'Mint' }), 'Portrait');
+describe('pairUp', () => {
+  it('splits into rows of two, an odd one alone at the end', () => {
+    assert.deepEqual(pairUp([1, 2, 3, 4, 5]), [[1, 2], [3, 4], [5]]);
+    assert.deepEqual(pairUp([]), []);
   });
 });
 
-describe('storyMasthead', () => {
-  it('uses the magazine, else the house name', () => {
-    assert.equal(storyMasthead({ publication: { magazine: 'PhotoVogue' } }, 'Tate'), 'PhotoVogue');
-    assert.equal(storyMasthead({ publication: null }, 'Tate'), 'Tate');
+describe('storyPen', () => {
+  it('is the year the story was made', () => {
+    assert.equal(storyPen({ title: "A '60s look", date: '2025-03-29' }), '2025');
+  });
+  it('falls back to the decade the look comes from, then to nothing', () => {
+    assert.equal(storyPen({ title: "A '60s look" }), 'the 1960s');
+    assert.equal(storyPen({ title: 'Mint' }), '');
   });
 });
 
-describe('mastheadSize', () => {
-  it('caps short names and shrinks long ones with the viewport', () => {
-    assert.equal(mastheadSize('Tate'), 'min(13rem, 37.1vw)');
-    assert.match(mastheadSize('BleachFilm Magazine'), /^min\(13rem, 7\.81vw\)$/);
-  });
-});
-
-describe('editorialRuns', () => {
-  it('runs pair, single, bleed and numbers plates from 2', () => {
-    const runs = editorialRuns([1, 2, 3, 4, 5, 6].map(photo));
+describe('streamRows', () => {
+  it('sets two portraits side by side and anything wide on its own', () => {
+    const rows = streamRows([tall(1), tall(2), wide(3), tall(4), tall(5)], 3);
     assert.deepEqual(
-      runs.map((r) => r.kind),
-      ['pair', 'single', 'bleed', 'pair'],
-    );
-    assert.deepEqual(
-      runs.flatMap((r) => r.plates.map((p) => p.no)),
-      [2, 3, 4, 5, 6, 7],
+      rows.map((r) => r.plates.map((p) => p.no)),
+      [[3, 4], [5], [6, 7]],
     );
   });
-  it('turns a lone last pair into a single and alternates single sides', () => {
-    const runs = editorialRuns([1, 2, 3, 4, 5].map(photo));
+  it('gives a portrait with no partner a row of its own', () => {
+    const rows = streamRows([tall(1), wide(2), tall(3)]);
     assert.deepEqual(
-      runs.map((r) => [r.kind, r.side ?? null]),
-      [
-        ['pair', null],
-        ['single', 'end'],
-        ['bleed', null],
-        ['single', 'start'],
-      ],
+      rows.map((r) => r.plates.length),
+      [1, 1, 1],
     );
   });
   it('is empty with no photos', () => {
-    assert.deepEqual(editorialRuns([]), []);
+    assert.deepEqual(streamRows([]), []);
   });
 });
 
-describe('gridSlot', () => {
-  it('repeats every five', () => {
-    assert.deepEqual([0, 1, 4, 5, 9, 10].map(gridSlot), [0, 1, 4, 0, 4, 0]);
+describe('byDecade', () => {
+  it('groups oldest first, undated last, keeping order inside a decade', () => {
+    const groups = byDecade([
+      { id: 'a', decade: 1960 },
+      { id: 'b', decade: null },
+      { id: 'c', decade: 1950 },
+      { id: 'd', decade: 1960 },
+    ]);
+    assert.deepEqual(
+      groups.map((g) => [g.decade, g.items.map((i) => i.id)]),
+      [
+        [1950, ['c']],
+        [1960, ['a', 'd']],
+        [null, ['b']],
+      ],
+    );
+  });
+});
+
+describe('plateNo', () => {
+  it('pads to two digits', () => {
+    assert.equal(plateNo(3), '03');
+    assert.equal(plateNo(12), '12');
   });
 });

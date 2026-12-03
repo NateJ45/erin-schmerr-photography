@@ -1,22 +1,32 @@
 ---
 // scaffold-file: stories
 // Safe to edit by hand
-// /archive/: every photo kept in the archive (Show in the archive ticked, the
-// default), from every story, as a plain responsive grid. Each photo links to
-// its story. On a wide screen with a mouse, with motion allowed, the grid
-// becomes the draggable, endlessly looping canvas (DESIGN.md "Archive canvas",
-// src/scripts/archive-canvas.ts). The grid stays the markup, so touch, reduced
-// motion and JavaScript-off all get it, and "View as a grid" goes back to it.
+// /archive/ in direction E's idiom (DESIGN.md "Archive", 2026-12-02, PR D of the inner-page
+// rebuild; replaced the 2026-11-20 draggable canvas). Every photo kept in the archive (Show
+// in the archive ticked, the default), from every story, as a square grid in decades: each
+// decade opens with its name in the pen script ("the 1950s"), oldest first, undated last.
+// A photo's decade is its story's (storyDecade(): the decade its look comes from, else the
+// decade it was made), derived at build time (rule 13). Each photo links to its story.
+// Two across on a phone, three from 48rem, four from 64rem, 6px apart like the home's
+// session scroll. Nothing moves but the site's own [data-reveal] on the later decades.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { getArchivePhotos } from '@/lib/storyQueries';
+import { byDecade } from '@/lib/magazine';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
-import '@/styles/portfolio.css';
+import '@/styles/magazine.css';
 
 const [photos, siteSettings] = await Promise.all([getArchivePhotos(), getSiteSettings()]);
 const placeholder = photos.length > 0 && photos.every((p) => !p.asset);
+
+let running = 0;
+const decades = byDecade(photos).map((group) => ({
+  label: group.decade === null ? 'undated' : `the ${group.decade}s`,
+  id: `archive-${group.decade ?? 'undated'}`,
+  items: group.items.map((photo) => ({ photo, index: running++ })),
+}));
 
 const schemas = [
   breadcrumbSchema([
@@ -33,51 +43,44 @@ const schemas = [
   {siteSettings}
   ogCard={{ kicker: 'Archive' }}
 >
-  <section class="bg-background" aria-labelledby="archive-heading">
-    {/* The masthead is the page's one sage panel (direction E; src/lib/jewel-cadence.ts). */}
-    <div class="jewel surface-jewel-magenta jewel-bleed mx-auto max-w-content px-m py-section-md">
-      <h1 id="archive-heading" class="font-display text-h1 leading-headline-tight">
-        Archive
+  <section class="ed-archive" aria-labelledby="archive-heading">
+    {/* The head is the page's one sage panel (direction E; src/lib/jewel-cadence.ts). */}
+    <header class="ed-head jewel surface-jewel-magenta jewel-bleed">
+      <h1 id="archive-heading" class="ed-head__title">
+        Archive<sup class="ed-count">({photos.length})</sup>
       </h1>
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <p class="portfolio-label">
-          {photos.length} photographs{placeholder ? ', all placeholders for now' : ''}
-        </p>
-        <div class="archive__controls" data-waiting>
-          <span class="portfolio-label archive__hint">Drag to explore</span>
-          <button type="button" class="archive__toggle" data-archive-toggle aria-pressed="true">
-            View as a grid
-          </button>
-        </div>
-      </div>
-    </div>
-    <div class="archive mt-section-md" data-archive>
-      <div class="archive__viewport">
-        <ul class="archive-grid archive__plane mx-auto max-w-content px-m list-none">
-          {photos.map((photo, i) => (
-            <li>
+      <p class="ed-head__dek">
+        Every photograph from every story, by the decade it comes from. Each one opens its story.
+      </p>
+      {placeholder && <p class="ed-head__note">All placeholders for now.</p>}
+    </header>
+
+    {decades.map((decade) => (
+      <section class="ed-decade" aria-labelledby={decade.id}>
+        <h2 id={decade.id} class="ed-pen ed-decade__label">
+          {decade.label}
+        </h2>
+        <ul class="ed-squares" role="list">
+          {decade.items.map(({ photo, index }) => (
+            <li data-reveal={index >= 8 ? '' : undefined}>
               <a
                 href={`/stories/${photo.storySlug}/`}
-                class="block no-underline"
+                class="ed-squares__link"
                 aria-label={`${photo.alt || 'Photo'}, from ${photo.storyTitle}`}
               >
                 <FocusImage
                   photo={photo}
-                  width={700}
-                  crop={4 / 5}
-                  sizes="(min-width: 80rem) 20rem, (min-width: 48rem) 33vw, 50vw"
-                  loading={i < 8 ? 'eager' : 'lazy'}
+                  width={600}
+                  crop={1}
+                  sizes="(min-width: 82rem) 20rem, (min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw"
+                  loading={index < 8 ? 'eager' : 'lazy'}
                   alt=""
                 />
               </a>
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+      </section>
+    ))}
   </section>
 </BaseLayout>
-
-<script>
-  import '@/scripts/archive-canvas';
-</script>
