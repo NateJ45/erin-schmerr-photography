@@ -1,6 +1,6 @@
 // Safe to edit by hand
 // The booking funnel's own words (2026-11-20, phase 2): the consultation page's promises, its
-// four steps, the cards of chapter I and the questions beside the form. DRAFTS in Erin's voice
+// three steps, the cards of chapter I and the questions beside the form. DRAFTS in Erin's voice
 // for her to approve or rewrite (docs/PENDING.md, "The consultation page"). Nothing is copied
 // from another photographer, and nothing here names a price.
 //
@@ -22,23 +22,20 @@ export const PROMISES: FunnelPromise[] = [
   { text: 'I reply within one business day', confirmed: false },
 ];
 
-/** "How it unfolds": the consult-first path, used until she writes her own. */
+/** "What happens next" (2026-12-02, PR C): three short steps in the sage panel, used until
+ *  she writes her own (the first three of hers are shown). */
 export const STEPS = [
   {
     title: 'We talk',
-    body: 'A relaxed conversation, free and with no obligation. You tell me who the portrait is for and what you picture, and I listen.',
+    body: 'A relaxed, free conversation about who the portrait is for and what you picture.',
   },
   {
     title: 'We plan',
-    body: 'The clothes, the place, the light and the story behind it. You get the sitting guide, and we choose everything together.',
+    body: 'Clothes, place and light, chosen together, with the sitting guide to hand.',
   },
   {
     title: 'The sitting',
-    body: 'Unhurried and guided the whole way, in the studio or out on location, so all you have to do is be yourself.',
-  },
-  {
-    title: 'Your portraits',
-    body: 'We choose the portraits you love and decide how they will live with you: on a wall, in an album, or both.',
+    body: 'Unhurried and guided. Afterwards we choose the portraits you love, together.',
   },
 ];
 
