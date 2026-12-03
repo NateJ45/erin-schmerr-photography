@@ -1,15 +1,17 @@
-// Site-specific: the boutique About page (2026-11-20; DESIGN.md "About page"): the opening, the
-// portrait and story, the approach, behind the scenes, "As seen in" and the signed close.
-//   - it reads with JavaScript off: the headline is whole text, every paragraph is full ink, every
-//     photo still, and the "As seen in" names and caption list are there;
-//   - under reduced motion nothing is split, faded or moved;
-//   - with motion the headline splits into line masks and the story paragraphs start soft;
-//   - "As seen in": focusing a name with the keyboard dims the others and shows its card (fine
-//     pointer, wide screen); on touch every name stays solid and the caption list shows;
+// Site-specific: the About page in direction E (2026-12-02, PR B of the inner-page rebuild;
+// DESIGN.md "Inner pages rebuilt in E's idiom"): the photo-pair opener, the story on the shared
+// split, the approach in the page's one sage panel beside the process photos, the one-line
+// "As seen in", one kind quote and the signed close.
+//   - it reads finished with JavaScript off: one h1, no italic, two photos side by side, the
+//     approach as numbered lines, the process photos in the stream, one quote;
+//   - the page has one sage panel: the cadence deals no jewel band when the Approach draws it;
+//   - the panel holds still at 1280 and stacks above its photos at 375;
 //   - nothing scrolls sideways at 320px.
-// CI builds from the committed snapshot (the About layout from scripts/set-about-sections.mjs, the
-// photos and publications as placeholders); every check here holds for those too.
+// CI builds from the committed snapshot (the live About blocks); every check holds for the
+// placeholder data too.
 import { test, expect, type Page } from './fixtures';
+
+const SAGE = 'rgb(223, 231, 223)';
 
 async function open(page: Page) {
   await page.addInitScript(() => {
@@ -23,104 +25,75 @@ async function open(page: Page) {
 }
 
 test.describe('JavaScript off', () => {
-  test.use({ javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
 
-  test('the page reads finished', async ({ page }) => {
+  test('the page reads finished, in E', async ({ page }) => {
     await open(page);
     const h1 = page.locator('h1');
     await expect(h1).toHaveCount(1);
-    await expect(h1.locator('.about-line-mask')).toHaveCount(0);
     await expect(h1).toBeVisible();
-    // Every story paragraph at full ink: its band's own ink (the story may be the page's one
-    // sage panel, whose ink is the sage ink), never a half-faded mix.
-    const pairs = await page.locator('[data-about-lighten] p').evaluateAll((ps) =>
-      ps.map((p) => {
-        const band = p.closest('[data-about-lighten]') as HTMLElement;
-        return [getComputedStyle(p).color, getComputedStyle(band).color];
-      }),
+    await expect(h1).toHaveCSS('font-style', 'normal');
+    await expect(h1.locator('em, i')).toHaveCount(0);
+    // The opener: two photos side by side, the words under them.
+    const pair = page.locator('.e-open__pair > img');
+    await expect(pair).toHaveCount(2);
+    const [a, b] = await pair.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
     );
-    expect(pairs.length).toBeGreaterThan(0);
-    for (const [c, ink] of pairs) {
-      expect(c).toBe(ink);
-      expect(['rgb(42, 36, 32)', 'rgb(47, 74, 64)']).toContain(c);
-    }
-    // The five figures, the contents line and the booking link.
-    await expect(page.locator('.about-process__fig')).toHaveCount(5);
-    expect(await page.locator('.press-contents__name').count()).toBeGreaterThan(0);
+    expect(Math.abs(a.top - b.top)).toBeLessThan(1);
+    expect(b.left).toBeGreaterThan(a.right - 1);
+    const words = await page.locator('.e-open__words').boundingBox();
+    expect(words!.y).toBeGreaterThanOrEqual(a.bottom - 1);
+    // The story on the shared split.
+    await expect(page.locator('.about-story .split')).toHaveCount(1);
+    // The approach: numbered lines in the sage panel, the process photos beside it.
+    const panel = page.locator('.about-approach .e-ps__panel');
+    await expect(panel).toHaveCount(1);
+    expect(await panel.locator('.e-lines > li').count()).toBeGreaterThan(0);
+    expect(await page.locator('.about-approach .e-ps__stream figure').count()).toBeGreaterThan(0);
+    await expect(page.locator('.about-process')).toHaveCount(0);
+    // The one-line press contents, one quote and the booking link.
+    await expect(page.locator('.press-contents')).toHaveCount(0);
+    await expect(page.locator('.kq blockquote')).toHaveCount(1);
     await expect(page.locator('.signed-close a')).toHaveAttribute('href', /\/$/);
   });
-});
 
-test.describe('reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
-
-  test('nothing is split, faded or moved', async ({ page }) => {
+  test('one sage panel', async ({ page }) => {
     await open(page);
-    await expect(page.locator('html')).not.toHaveClass(/\bmotion\b/);
-    await expect(page.locator('h1 .about-line-mask')).toHaveCount(0);
-    const last = page.locator('[data-about-lighten] p').last();
-    await expect(last).toHaveCSS('color', 'rgb(42, 36, 32)');
-    const transform = await page
-      .locator('[data-about-parallax] > *')
-      .first()
-      .evaluate((el) => getComputedStyle(el).transform);
-    expect(transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)').toBe(true);
+    await expect(page.locator('main .jewel')).toHaveCount(0);
+    const sage = await page
+      .locator('main section')
+      .evaluateAll(
+        (els, sage) => els.filter((el) => getComputedStyle(el).backgroundColor === sage).length,
+        SAGE,
+      );
+    expect(sage).toBe(1);
   });
 });
 
-test.describe('with motion', () => {
-  test.use({ reducedMotion: 'no-preference', viewport: { width: 1280, height: 800 } });
-
-  test('the headline rises in line masks and the story starts soft', async ({ page }) => {
-    await open(page);
-    await expect(page.locator('h1 .about-line-mask').first()).toBeAttached();
-    // The words are all still there, in order, inside the masks.
-    const text = (await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim();
-    expect(text.length).toBeGreaterThan(10);
-    // A paragraph below the fold is still the soft (muted, AA) colour; scrolled to the middle of
-    // the screen it is full ink.
-    const last = page.locator('[data-about-lighten] p').last();
-    const ink = 'rgb(42, 36, 32)';
-    expect(await last.evaluate((p) => getComputedStyle(p).color)).not.toBe(ink);
-    await last.evaluate((p) => {
-      const r = p.getBoundingClientRect();
-      window.scrollTo(0, window.scrollY + r.top - window.innerHeight * 0.3);
-    });
-    await expect(last).toHaveCSS('color', ink);
-  });
-});
-
-test.describe('"As seen in", fine pointer, wide screen', () => {
+test.describe('wide screen', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('focusing a name dims the others and shows its card', async ({ page }) => {
+  test('the sage panel holds still beside the photos', async ({ page }) => {
     await open(page);
-    const names = page.locator('.press-contents__name');
-    const n = await names.count();
-    test.skip(n < 2, 'needs two magazines to compare');
-    await names.first().focus();
-    await expect(names.first()).toBeFocused();
-    await expect(names.nth(1)).toHaveCSS('opacity', '0.22');
-    await expect(names.first()).toHaveCSS('opacity', '1');
-    const card = page.locator('.press-contents__card').first();
-    await expect(card).toBeVisible();
-    // The cards are aria-hidden copies; the caption list carries the words for screen readers.
-    await expect(card).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.locator('.press-contents__captions li')).toHaveCount(n);
+    const panel = page.locator('.about-approach .e-ps__panel');
+    await expect(panel).toHaveCSS('position', 'sticky');
+    const p = await panel.boundingBox();
+    const s = await page.locator('.about-approach .e-ps__stream').boundingBox();
+    expect(s!.x).toBeGreaterThan(p!.x + p!.width - 1);
   });
 });
 
-test.describe('"As seen in", touch', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.describe('phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
 
-  test('every name stays solid and the caption list shows', async ({ page }) => {
+  test('the sage panel stacks above its photos', async ({ page }) => {
     await open(page);
-    const names = page.locator('.press-contents__name');
-    await names.first().focus();
-    const n = await names.count();
-    for (let i = 0; i < n; i++) await expect(names.nth(i)).toHaveCSS('opacity', '1');
-    await expect(page.locator('.press-contents__card').first()).toBeHidden();
-    await expect(page.locator('.press-contents__captions')).toBeVisible();
+    const panel = page.locator('.about-approach .e-ps__panel');
+    await expect(panel).toHaveCSS('position', 'static');
+    const p = await panel.boundingBox();
+    const s = await page.locator('.about-approach .e-ps__stream').boundingBox();
+    expect(s!.y).toBeGreaterThan(p!.y + p!.height - 1);
   });
 });
 
