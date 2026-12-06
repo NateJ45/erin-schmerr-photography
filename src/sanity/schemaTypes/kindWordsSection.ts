@@ -83,6 +83,23 @@ export const kindQuote = defineType({
       to: [{ type: 'testimonial' }],
       description: 'Pick one testimonial. Empty shows the first featured one.',
     }),
+    defineField({
+      name: 'photo',
+      title: 'Photo (optional)',
+      type: 'image',
+      description:
+        'A portrait of the family beside their words. Leave it empty and the quote stands alone, centred.',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Describe the photo',
+          type: 'string',
+          description: 'For people who cannot see it. Say who is in it and what they are doing.',
+          validation: (Rule) => Rule.max(160),
+        }),
+      ],
+    }),
   ],
   preview: {
     select: { quote: 'quote.quote', who: 'quote.attribution' },

@@ -13,14 +13,20 @@ import {
   KIND_WORDS_PLACEHOLDER,
   type KindWordsDoc,
 } from '@/lib/kind-words';
+import SanityImage from '@/components/SanityImage.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
 
+// An optional photo (2026-12-06) sits beside the words on the shared .split grammar, the
+// picture on the narrow track (rule 17). With none, the quote stands alone as before.
 interface Props {
   quote?: { _ref?: string } | null;
+  photo?: SanityImageObject | null;
   headingId?: string;
 }
 
-const { quote, headingId = 'kind-quote' } = Astro.props;
+const { quote, photo, headingId = 'kind-quote' } = Astro.props;
+const hasPhoto = Boolean(photo?.asset);
 const docs = await sanityFetch<KindWordsDoc>(
   `*[_type == "testimonial" && defined(quote)]{ _id, quote, attribution, sessionType, confirmed, featured, date }`,
   {},
@@ -32,13 +38,26 @@ const who = entry?.attribution?.trim() || 'Placeholder: a family in [town]';
 const placeholder = entry ? isPlaceholderQuote(entry) : true;
 ---
 
-<section class="kq" aria-labelledby={headingId}>
+<section class:list={['kq', hasPhoto && 'kq--photo']} aria-labelledby={headingId}>
   <h2 id={headingId} class="sr-only">
     Kind words
   </h2>
   {placeholder && entry && <p class="kq__marker">{KIND_WORDS_PLACEHOLDER}</p>}
-  <figure>
-    <blockquote>{text.replace(/^["“]|["”]$/g, '')}</blockquote>
-    <figcaption>{who}</figcaption>
-  </figure>
+  <div class:list={[hasPhoto && 'split split--media-first kq__split']}>
+    {hasPhoto && photo && (
+      <div class="kq__ph">
+        <SanityImage
+          source={photo}
+          width={520}
+          sizes="(min-width: 64rem) 36vw, 90vw"
+          quality={70}
+          class="fam-photo"
+        />
+      </div>
+    )}
+    <figure>
+      <blockquote>{text.replace(/^["“]|["”]$/g, '')}</blockquote>
+      <figcaption>{who}</figcaption>
+    </figure>
+  </div>
 </section>

@@ -653,6 +653,8 @@ export interface ProjectedKindQuoteSection {
   _key: string;
   /** The chosen testimonial (a raw reference; the block reads it itself). */
   quote?: { _ref?: string } | null;
+  /** Optional portrait beside the words (the quote-only layout when empty). */
+  photo?: SanityImageObject | null;
 }
 // scaffold:end
 // scaffold: sessions

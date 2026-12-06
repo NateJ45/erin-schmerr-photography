@@ -1392,6 +1392,14 @@ export type TestimonialReference = {
 export type KindQuote = {
   _type: 'kindQuote';
   quote?: TestimonialReference;
+  photo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
 };
 
 export type KindWords = {

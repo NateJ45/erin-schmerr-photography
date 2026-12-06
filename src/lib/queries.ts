@@ -107,6 +107,7 @@ const SECTION_ARMS = `
     _type == "meetBand" => { ..., portrait${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION} },
     _type == "sessionScroll" => { ..., cta${CTA_PROJECTION}, frames[]{ _key, caption, frameWidth, image${IMAGE_PROJECTION} } },
     _type == "miniSessions" => { ..., tiles[]{ _key, title, when, bookingStatus, image${IMAGE_PROJECTION}, link${CTA_PROJECTION} } },
+    _type == "kindQuote" => { ..., photo${IMAGE_PROJECTION} }, // scaffold: testimonials
     _type == "wallFeature" => { ..., image${IMAGE_PROJECTION}, cta${CTA_PROJECTION} },
     _type == "coverHero" => { ..., portrait${IMAGE_PROJECTION}, primaryCta${CTA_PROJECTION}, secondaryCta${CTA_PROJECTION} }, // scaffold: stories
     _type == "crewSection" => { ..., link${CTA_PROJECTION} }, // scaffold: stories
