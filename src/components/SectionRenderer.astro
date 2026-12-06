@@ -588,7 +588,7 @@ const editKeyOf = (block: unknown) => {
           />
         ) : // scaffold-branch: testimonials
         s._type === 'kindQuote' ? (
-          <KindQuote quote={s.quote} headingId={headingId} />
+          <KindQuote quote={s.quote} photo={s.photo} headingId={headingId} />
         ) : // scaffold-branch: about
         s._type === 'aboutOpening' ? (
           <AboutOpening

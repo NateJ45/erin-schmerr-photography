@@ -69,10 +69,19 @@ test('the sage panel is sticky at 1280 and static at 375', async ({ page }) => {
   await expect(panel).toHaveCSS('position', 'static');
 });
 
-test('each mini tile names its status', async ({ page }) => {
+test('each mini tile is one link with one status chip', async ({ page }) => {
   await page.goto('/');
   const tags = page.locator('.minis__tag');
-  await expect(tags).toHaveText(['Fully booked', 'Book now', 'Join the list']);
+  await expect(tags).toHaveText(['Fully booked', 'Spots open', 'Waitlist']);
+  const links = page.locator('a.minis__link');
+  await expect(links).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    const link = links.nth(i);
+    await expect(link).toHaveAttribute('href', /^\/contact\/\?topic=(family|portrait|creative)/);
+    await expect(link.locator('a')).toHaveCount(0);
+    const box = await link.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test('nothing scrolls sideways at 320px', async ({ page }) => {
