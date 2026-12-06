@@ -31,7 +31,7 @@ export const DEFAULT_HOME_SECTIONS: PageBuilderBlock[] = [
     _key: 'default-home-hero',
     words: ['Sunlit', 'Playful', 'Yours'],
     line: 'Placeholder: what you photograph, and where (West Chester and Cincinnati, Ohio).',
-    cta: { _type: 'ctaBlock', label: 'Book a session', href: '/contact/' },
+    cta: { _type: 'ctaBlock', label: 'Book a consultation', href: '/contact/' },
   },
   {
     _type: 'meetBand',
@@ -71,7 +71,7 @@ export const DEFAULT_HOME_SECTIONS: PageBuilderBlock[] = [
         price: 'from $[price]',
       },
     ],
-    cta: { _type: 'ctaBlock', label: 'Book your session', href: '/contact/' },
+    cta: { _type: 'ctaBlock', label: 'Book a consultation', href: '/contact/' },
   },
   {
     _type: 'miniSessions',

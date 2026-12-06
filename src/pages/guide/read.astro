@@ -14,6 +14,7 @@
 // consultation band steps aside. Photos: featured story covers, else labelled stand-ins
 // (src/lib/family-placeholders.ts). Styles in page-quiet.css (.q-*, .qr-*); print drops the
 // chrome and starts each chapter on a new page.
+import { BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
@@ -118,7 +119,7 @@ const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
         </p>
         <div class="q-pills">
           <a class="fam-pill" href="/contact/">
-            Reserve a complimentary consultation
+            {BOOK_HEADLINE_PLAIN}
           </a>
         </div>
       </section>

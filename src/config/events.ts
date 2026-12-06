@@ -39,7 +39,7 @@ import { hostUnder, type EventsConfig } from '../lib/track.ts';
 export const eventsConfig: EventsConfig = {
   links: [
     // Booking (2026-11-18). Any link to the contact page is a step towards a session:
-    // the "Book a session" buttons, the footer link and any text link an editor adds.
+    // the "Book a consultation" buttons, the phone booking bar, the footer link and any text link an editor adds.
     {
       own: true,
       path: /^\/contact(\/|$)/,

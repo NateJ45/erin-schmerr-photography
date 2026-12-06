@@ -19,6 +19,7 @@
 //
 // Without JavaScript none of this runs and the form posts to /api/booking/ (see the component).
 
+import { BOOK_SUBMIT } from '@/data/booking-label';
 import { sendContactSubmission } from '@/lib/contact-transport';
 import { track } from '@/lib/track';
 import {
@@ -170,7 +171,8 @@ function init(): void {
 
   // ---- Chapters -----------------------------------------------------------------------
   const progressLabel = form.querySelector<HTMLElement>('[data-bk-progress-label]');
-  const progressFill = form.querySelector<HTMLElement>('[data-bk-progress-fill]');
+  // The rail of four steps (BookingForm.astro): done ones tick, the current one goes ink.
+  const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-bk-step]'));
 
   function show(index: number, moveFocus: boolean): void {
     current = index;
@@ -179,7 +181,10 @@ function init(): void {
       ch.classList.toggle('is-entering', i === index && moveFocus);
     });
     if (progressLabel) progressLabel.textContent = `Chapter ${ROMAN[index]} of IV`;
-    if (progressFill) progressFill.style.transform = `scaleX(${(index + 1) / chapters.length})`;
+    steps.forEach((step, i) => {
+      step.classList.toggle('is-done', i < index);
+      step.classList.toggle('is-current', i === index);
+    });
     if (moveFocus) {
       const heading = chapters[index].querySelector<HTMLElement>('[data-bk-chapter-heading]');
       // Bring the chapter's top into view (native scroll, rule 5), then focus its heading.
@@ -256,7 +261,15 @@ function init(): void {
   const topic = params.get('topic')?.trim().toLowerCase();
   if (topic && !value('kind')) {
     const match = form.querySelector<HTMLInputElement>(`[data-bk-topic*="${CSS.escape(topic)}"]`);
-    if (match) match.checked = true;
+    if (match) {
+      match.checked = true;
+      // Arrived from a session tier ("/contact/?topic=family", 2026-12-06): who it is for is
+      // already answered, so open on chapter II. Back still reaches chapter I.
+      if (stepped) {
+        applyBranch();
+        show(1, false);
+      }
+    }
   }
   const about = params.get('about')?.trim().slice(0, 120);
   const story = form.querySelector<HTMLTextAreaElement>('[data-bk-story]');
@@ -369,7 +382,7 @@ function init(): void {
       form.setAttribute('aria-busy', 'false');
       if (sendButton) {
         sendButton.disabled = false;
-        sendButton.textContent = 'Reserve my consultation';
+        sendButton.textContent = BOOK_SUBMIT;
       }
     }
   });

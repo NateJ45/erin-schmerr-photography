@@ -24,6 +24,7 @@
 // Without JavaScript it answers with a 303 to /guide/#guide-sent, #guide-ready or
 // #guide-failed; nothing typed travels in the address.
 
+import { BOOK_LABEL } from '@/data/booking-label';
 import type { APIContext, APIRoute } from 'astro';
 import { POST as contactPost } from './contact';
 import { looksAutomated } from '@/lib/contact-submission';
@@ -85,9 +86,9 @@ async function guideEmail(origin: string, name: string) {
       { kind: 'button', label: 'Read the sitting guide', url },
       {
         kind: 'paragraph',
-        text: 'When you are ready, reserve a complimentary consultation and we will plan your portrait together. There is no obligation.',
+        text: 'When you are ready, book a complimentary consultation and we will plan your portrait together. There is no obligation.',
       },
-      { kind: 'button', label: 'Reserve a consultation', url: `${origin}/contact/` },
+      { kind: 'button', label: BOOK_LABEL, url: `${origin}/contact/` },
     ],
     footer: {
       address: await mailAddress(),

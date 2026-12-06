@@ -32,6 +32,7 @@
 //
 // siteSettings is optional. Defaults render cleanly before Sanity is wired up.
 
+import { BOOK_LABEL } from '@/data/booking-label';
 import { getImage } from 'astro:assets';
 import { site } from '@/data/site';
 import MobileNav from './MobileNav.astro';
@@ -77,10 +78,10 @@ const brandName = siteSettings?.siteName ?? siteSettings?.title ?? site.name;
 // The chrome resolves through one shared helper so header, menu and footer agree.
 const chrome = resolveSiteSettings(siteSettings);
 // The booking button, the one rose pill in the bar (direction E, 2026-12-02). This site's own
-// default reads "Book your session"; a label typed in Site settings still wins.
+// default is BOOK_LABEL (src/data/booking-label.ts); a label typed in Site settings still wins.
 const headerCta = {
   ...chrome.headerCta,
-  label: siteSettings?.headerCta?.label?.trim() ? chrome.headerCta.label : 'Book your session',
+  label: siteSettings?.headerCta?.label?.trim() ? chrome.headerCta.label : BOOK_LABEL,
 };
 // Card 191: Site settings > Phone menu groups. Empty keeps the menu's one list.
 const phoneGroups = phoneMenuGroups(

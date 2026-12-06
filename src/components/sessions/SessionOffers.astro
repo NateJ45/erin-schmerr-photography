@@ -14,6 +14,8 @@
 import PanelStream from '@/components/shared/PanelStream.astro';
 import type { ProjectedSessionOffersSection } from '@/lib/pageBuilder.types';
 import { figure } from '@/lib/sessions';
+import { sessionBookingHref } from '@/lib/booking-link';
+import { BOOK_LABEL } from '@/data/booking-label';
 import '@/styles/page-sessions.css';
 
 type Props = Omit<ProjectedSessionOffersSection, '_type' | '_key'> & { headingId?: string };
@@ -24,7 +26,7 @@ const {
   intro,
   offers,
   featuredLabel = 'Most chosen',
-  askLabel = 'Book this session',
+  askLabel = BOOK_LABEL,
   headingId = 'session-offers',
 } = Astro.props;
 const list = (offers ?? []).filter((o) => o?.name);
@@ -69,7 +71,7 @@ const PRICE = '$[price]';
           <p class="sx-offer__from">
             {offer.fromLabel || 'Sessions from'} <b>{from}</b>
           </p>
-          <a class="fam-pill" href="/contact/">
+          <a class="fam-pill" href={sessionBookingHref(offer.name)}>
             {askLabel}
             <span class="sr-only">: {offer.name}</span>
           </a>

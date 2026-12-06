@@ -699,7 +699,7 @@ export const sessionQuestions = defineType({
       name: 'cta',
       title: 'Booking link',
       type: 'ctaBlock',
-      description: 'Left empty, it reads "Book a session" and goes to the Contact page.',
+      description: 'Left empty, it reads "Book a consultation" and goes to the Contact page.',
     }),
   ],
   preview: {
@@ -975,7 +975,7 @@ export const sessionsClose = defineType({
       validation: (Rule) => Rule.max(12),
     }),
     photoField('photo', 'The photo inside the word'),
-    headingField('Reserve a complimentary consultation'),
+    headingField('Book a complimentary consultation'),
     defineField({
       name: 'body',
       title: 'A sentence or two',
@@ -987,7 +987,7 @@ export const sessionsClose = defineType({
       name: 'cta',
       title: 'Button',
       type: 'ctaBlock',
-      description: 'Left empty, it reads "Reserve a consultation" and goes to the Contact page.',
+      description: 'Left empty, it reads "Book a consultation" and goes to the Contact page.',
     }),
     defineField({
       name: 'replyNote',

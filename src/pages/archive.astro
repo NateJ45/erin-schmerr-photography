@@ -55,6 +55,24 @@ const schemas = [
       {placeholder && <p class="ed-head__note">All placeholders for now.</p>}
     </header>
 
+    {/* The decades as a row of jump links (2026-12-06, after Visual Electric's chip row): the
+        archive runs to well over a dozen phone screens, so each decade is one tap away. It
+        sticks under the header and scrolls sideways on a phone. Plain anchors, no script. */}
+    {decades.length > 1 && (
+      <nav class="ed-jump" aria-label="Jump to a decade">
+        <ul class="ed-jump__list" role="list">
+          {decades.map((decade) => (
+            <li>
+              <a class="ed-jump__link" href={`#${decade.id}`}>
+                {decade.label.replace(/^the /, '')}
+                <span class="ed-jump__count">{decade.items.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
     {decades.map((decade) => (
       <section class="ed-decade" aria-labelledby={decade.id}>
         <h2 id={decade.id} class="ed-pen ed-decade__label">

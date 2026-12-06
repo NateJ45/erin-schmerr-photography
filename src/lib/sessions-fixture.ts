@@ -247,7 +247,7 @@ export const SESSIONS_FIXTURE = [
       question,
       answer: [para(`${k}-a`, answer)],
     })),
-    cta: { _type: 'ctaBlock', label: 'Book a session', href: '/contact/' },
+    cta: { _type: 'ctaBlock', label: 'Book a consultation', href: '/contact/' },
   },
   {
     _type: 'sessionsClose',
@@ -255,9 +255,9 @@ export const SESSIONS_FIXTURE = [
     eyebrow: 'When you are ready',
     word: 'Begin',
     photo: photo(PORTRAIT[3], ph),
-    heading: 'Reserve a complimentary consultation',
+    heading: 'Book a complimentary consultation',
     body: 'Placeholder: a sentence inviting them to tell you who the portrait is for.',
-    cta: { _type: 'ctaBlock', label: 'Reserve a consultation', href: '/contact/' },
+    cta: { _type: 'ctaBlock', label: 'Book a consultation', href: '/contact/' },
     replyNote: 'Placeholder: how soon you reply.',
   },
 ];

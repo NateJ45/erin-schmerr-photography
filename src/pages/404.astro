@@ -15,6 +15,7 @@
 // search field follows (a plain GET form to /search/, so it works without JavaScript).
 // [data-page-not-found] is what SiteEvents looks for to send page_not_found: keep it.
 // =============================================================================
+import { BOOK_LABEL } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import { getNotFoundPage, getSiteSettings } from '@/lib/queries';
@@ -69,7 +70,7 @@ const [left, right] = STAND_IN_PAIRS[2];
             Back to the home page
           </a>
           <a class="fam-pill" href="/contact/">
-            Book your session
+            {BOOK_LABEL}
           </a>
         </div>
 
