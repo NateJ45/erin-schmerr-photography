@@ -1133,22 +1133,16 @@ html:has([data-paired-hero]) .site-header.bq-header {
 
 /* ---- The phone booking bar (ActionBar.astro, 2026-12-06) ---------------------------------- */
 /* The family bar restyled in this site's idiom, from here rather than in the foundation file:
-   a hairline instead of the thick rule, frosted paper, and the same rose pill as the header.
-   The ids raise the specificity over ActionBar's scoped styles. */
+   a hairline instead of the thick rule, solid paper, and the same rose pill as the header.
+   The ids raise the specificity over ActionBar's scoped styles. Solid, not frosted: the bar
+   sits inside the footer, which carries view-transition-name, so a backdrop blur here could
+   only see the footer's own paint (_vault gotcha view-transition-name-kills-backdrop-blur). */
 @media (max-width: 767px) {
   #site-footer .action-bar:not([hidden]) {
     gap: 0.75rem;
     border-top: 0;
     background: var(--background);
     box-shadow: 0 -1px 0 var(--border);
-  }
-  @supports (backdrop-filter: blur(1px)) {
-    #site-footer .action-bar:not([hidden]) {
-      background: color-mix(in srgb, var(--background) 86%, transparent);
-      --frost: blur(14px) saturate(1.1);
-      -webkit-backdrop-filter: var(--frost);
-      backdrop-filter: var(--frost);
-    }
   }
   #site-footer .action-bar__text {
     font-weight: 400;
