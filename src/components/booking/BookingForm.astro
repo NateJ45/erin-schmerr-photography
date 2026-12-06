@@ -8,7 +8,7 @@
 //      tagged "Placeholder" until she confirms it), then the request itself in the same wide
 //      track, all beside ONE tall photograph that sticks under the header from 64rem.
 //   2. The request: ONE real <form> in four <fieldset> chapters (inputs on cream with
-//      hairlines, the Continue and Back pills, the rose "Reserve my consultation" pill):
+//      hairlines, the Continue and Back pills, the rose "Book my consultation" pill):
 //        I.   Who it is for      four photo cards: family, portrait, model or creative, other
 //        II.  A little more      the questions for THAT kind (src/lib/booking-message.ts),
 //                                then one shared "rough timing or dates"
@@ -29,6 +29,7 @@
 //     heading. Either way /api/booking/ writes only the chosen kind's answers.
 // The answers go in the email body through the contact route (/api/contact/, PORTS.md card
 // 45: honeypot, timing check, store first then notify) and never into Sanity.
+import { BOOK_HEADLINE, BOOK_SUBMIT } from '@/data/booking-label';
 import SanityImage from '@/components/SanityImage.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideInvite from '@/components/funnel/GuideInvite.astro';
@@ -117,7 +118,7 @@ const headingId = 'booking-heading';
       alt={coverAlt}
       standIn="p16"
       eyebrow={eyebrow}
-      title={heading || 'Reserve a complimentary _consultation_'}
+      title={heading || BOOK_HEADLINE}
       sub={subhead}
       level={H}
       id={headingId}
@@ -174,9 +175,31 @@ const headingId = 'booking-heading';
               <p class="portfolio-label" aria-live="polite" data-bk-progress-label>
                 Chapter I of IV
               </p>
-              <span class="bk__progress-track" aria-hidden="true">
-                <span class="bk__progress-fill" data-bk-progress-fill></span>
-              </span>
+              {/* The four chapters as a rail (2026-12-06, after HoneyBook's stepper): each one
+                  ticks when it is done, so the end is always in sight. Decorative; the line
+                  above says the same thing to a screen reader. */}
+              <ol class="bk__steps" aria-hidden="true">
+                {['Who it is for', 'A little more', 'In your words', 'How to reach you'].map(
+                  (name, i) => (
+                    <li class="bk__step" data-bk-step={i}>
+                      <span class="bk__step-mark">
+                        <span class="bk__step-num">{['I', 'II', 'III', 'IV'][i]}</span>
+                        <svg class="bk__step-tick" viewBox="0 0 16 16" width="12" height="12">
+                          <path
+                            d="M3 8.5l3.2 3L13 4.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
+                        </svg>
+                      </span>
+                      <span class="bk__step-name">{name}</span>
+                    </li>
+                  ),
+                )}
+              </ol>
             </div>
 
             <p class="bk__alert" role="alert" data-bk-alert hidden></p>
@@ -577,7 +600,7 @@ const headingId = 'booking-heading';
                   Back
                 </button>
                 <button type="submit" class="bk__send" data-bk-send>
-                  Reserve my consultation
+                  {BOOK_SUBMIT}
                 </button>
               </div>
             </fieldset>

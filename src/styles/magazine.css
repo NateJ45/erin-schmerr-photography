@@ -259,6 +259,15 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
+/* 44px targets on a phone (2026-12-06): the credits and the "Stories" back link were about
+   20px tall. The rows keep their look; the link grows into the row's own padding. */
+.ed-panel dd a,
+.ed-open__kicker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -0.4rem;
+}
 .ed-ask {
   margin-top: 1.5rem;
 }
@@ -466,6 +475,77 @@ a.ed-press__link:focus-visible {
 .ed-decade__label {
   margin: clamp(2rem, 4vw, 3rem) calc(var(--ed-gutter) - var(--ed-gap)) 0.75rem;
   font-size: clamp(2rem, 4vw, 3rem);
+  /* Clear the sticky header and the decade row when a jump link lands here. */
+  scroll-margin-top: 8.5rem;
+}
+
+/* The decade jump row (archive.astro, 2026-12-06): small pills on frosted paper, sticky under
+   the header, sideways scroll on a phone. Each pill is 44px tall. */
+.ed-jump {
+  position: sticky;
+  top: 3.75rem;
+  z-index: 20;
+  background: var(--background);
+  box-shadow: 0 1px 0 var(--border);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .ed-jump {
+    background: color-mix(in srgb, var(--background) 86%, transparent);
+    --frost: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: var(--frost);
+    backdrop-filter: var(--frost);
+  }
+}
+@media (min-width: 1024px) {
+  .ed-jump {
+    top: 6rem;
+  }
+}
+.ed-jump__list {
+  display: flex;
+  gap: 0.5rem;
+  max-width: var(--ed-col);
+  margin: 0 auto;
+  padding: 0.5rem var(--ed-gutter, 1rem);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.ed-jump__list::-webkit-scrollbar {
+  display: none;
+}
+.ed-jump__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 300ms var(--ease-focus, ease),
+    color 300ms var(--ease-focus, ease);
+}
+.ed-jump__count {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+@media (hover: hover) {
+  .ed-jump__link:hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .ed-jump__link:hover .ed-jump__count {
+    color: inherit;
+  }
+}
+.ed-jump__link:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
 }
 .ed-squares {
   margin: 0;

@@ -178,3 +178,11 @@
   color: var(--foreground);
   text-underline-offset: 4px;
 }
+/* Each name and the "See the editorial work" link is a 44px target (2026-12-06): the line wraps
+   to several rows on a phone, and the bare text was about 28px tall. */
+.press-line__names a,
+.press-line__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

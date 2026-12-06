@@ -16,6 +16,18 @@
     'body';
   padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
 }
+/* With a body (the booking request on /contact/), the request comes straight after the words on
+   a phone and the photo follows it (2026-12-06): the first chapter used to start about 1.4
+   screens down, below a 4:3 photograph. */
+.fo--body {
+  grid-template-areas:
+    'head'
+    'body'
+    'photo';
+}
+.fo--body .fo__photo {
+  margin-top: clamp(2rem, 6vw, 3rem);
+}
 .fo__head {
   grid-area: head;
   min-width: 0;
@@ -112,6 +124,28 @@
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--color-border, #d9cdbd);
   font-size: 0.98rem;
+}
+/* On a phone the three promises sit on one or two lines, separated by dots, so the request
+   starts sooner (2026-12-06). */
+@media (width < 64rem) {
+  .fo-promises {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin-top: 1.25rem;
+    border-top: 0;
+  }
+  .fo-promises li {
+    padding: 0;
+    border-bottom: 0;
+    font-size: 0.92rem;
+    color: var(--color-muted-foreground);
+  }
+  .fo-promises li + li::before {
+    content: '·';
+    margin-inline: 0.5rem;
+    color: var(--color-border, #d9cdbd);
+  }
 }
 .fo__actions {
   display: flex;

@@ -20,6 +20,7 @@
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
 import { isBookingHref } from '@/lib/booking-href';
+import { sessionBookingHref } from '@/lib/booking-link';
 import { STAND_IN_SESSION } from '@/lib/family-placeholders';
 import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
@@ -59,6 +60,11 @@ const list: (Shown & { half: boolean })[] = frames?.length
       half: width === 'half',
     }));
 
+// Each session row is a link into the request (2026-12-06, after metic.'s priced rows): it opens
+// the form on chapter II with who it is for already chosen (src/lib/booking-link.ts).
+const bookingBase = cta && isBookingHref(ctaHref(cta)) ? ctaHref(cta) : '/contact/';
+const sessionHref = (name?: string) => sessionBookingHref(name, bookingBase);
+
 // Group the stream into rows: a full photo alone, or two halves in a row (a half with no
 // partner shows full width).
 const rows: Shown[][] = [];
@@ -82,11 +88,18 @@ for (let i = 0; i < list.length; i++) {
         <ul class="work__sessions">
           {sessions.map((s) => (
             <li>
-              <div>
-                <b>{s.name}</b>
-                {s.note && <small>{s.note}</small>}
-              </div>
-              {s.price && <span>{s.price}</span>}
+              <a class="work__session" href={sessionHref(s.name)}>
+                <span class="work__session-words">
+                  <b>{s.name}</b>
+                  {s.note && <small>{s.note}</small>}
+                </span>
+                <span class="work__session-end">
+                  {s.price && <span class="work__session-price">{s.price}</span>}
+                  <span class="work__session-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </a>
             </li>
           ))}
         </ul>

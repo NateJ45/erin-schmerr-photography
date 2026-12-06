@@ -236,6 +236,10 @@
   margin: 1.5rem 0 0;
 }
 .sx-textlink {
+  /* A 44px target with the text's own look (2026-12-06). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
   color: var(--foreground);
   text-decoration: underline;

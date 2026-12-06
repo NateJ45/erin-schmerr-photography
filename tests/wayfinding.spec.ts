@@ -152,7 +152,10 @@ test.describe('wayfinding', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/about/', { waitUntil: 'load' });
     await expect(page.locator('.where-next')).toHaveCount(0);
-    await expect(page.locator('div[data-action-bar]')).toHaveCount(0);
+    // The one bar a page gets with nothing set is the default booking bar (Footer.astro, 2026-12-06).
+    const bar = page.locator('div[data-action-bar]');
+    await expect(bar).toHaveCount(1);
+    await expect(bar).toContainText('Book a consultation');
     await expect(page.locator('.mobile-menu--groups')).toHaveCount(0);
     // This site draws its own footer (Footer.astro) whatever the footer style.
     await expect(page.locator('footer.bqf-footer')).toHaveCount(1);

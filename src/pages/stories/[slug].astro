@@ -52,6 +52,7 @@ import { plateNo, storyPen, streamRows } from '@/lib/magazine';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { storySchema } from '@/lib/portfolio-schemas';
 import { site } from '@/data/site';
+import { BOOK_LABEL } from '@/data/booking-label';
 import { pageDescription, pageTitle } from '@/lib/page-meta';
 import '@/styles/magazine.css';
 import '@/styles/cta.css';
@@ -236,8 +237,13 @@ const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefin
             Bring me a decade, a character or a book you love, and I will plan the clothes, the
             place and the light with you.
           </p>
-          <a class="fam-pill" href="/contact/">
-            Plan your sitting
+          {/* The one booking label (src/data/booking-label.ts); the story's name rides along
+              into the request's story box ("About Sleepy Hollow: "). */}
+          <a
+            class="fam-pill"
+            href={`/contact/?${new URLSearchParams({ about: story.title ?? '' }).toString()}`}
+          >
+            {BOOK_LABEL}
           </a>
         </div>
       </aside>

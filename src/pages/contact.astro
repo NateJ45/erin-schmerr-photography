@@ -13,6 +13,7 @@
 // So existing content keeps rendering with no migration; scripts/main-pages-builder.mjs seeds
 // the Page layout when the editor should be able to rearrange the page.
 
+import { BOOK_HEADLINE, BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getContactPage, getSiteSettings } from '@/lib/queries';
@@ -24,10 +25,10 @@ import ContactFormSection from '@/components/sections/ContactFormSection.astro';
 const [page, siteSettings] = await Promise.all([getContactPage(), getSiteSettings()]);
 
 // Real words only (src/lib/page-meta.ts): a seeded placeholder in the Studio is skipped.
-const title = pageTitle(page?.seoTitle, 'Reserve a complimentary consultation');
+const title = pageTitle(page?.seoTitle, BOOK_HEADLINE_PLAIN);
 const description = pageDescription(
   page?.seoDescription,
-  'Reserve a complimentary, no-obligation consultation with Erin Schmerr for family, portrait or model and creative sittings in Cincinnati and West Chester, Ohio.',
+  'Book a complimentary, no-obligation consultation with Erin Schmerr for family, portrait or model and creative sittings in Cincinnati and West Chester, Ohio.',
 );
 
 // The Hero tab's words head the request. The starter's seeded defaults ("Get in Touch.",
@@ -41,7 +42,7 @@ const own = (v: unknown) => {
   return t && !STARTER_WORDS.test(t) ? t : null;
 };
 const heroEyebrow = own(page?.heroEyebrow) ?? 'Cincinnati and West Chester, Ohio';
-const heroHeadline = own(page?.heroHeadline) ?? 'Reserve a complimentary _consultation_';
+const heroHeadline = own(page?.heroHeadline) ?? BOOK_HEADLINE;
 const heroSubhead =
   own(page?.heroSubhead) ??
   'Every portrait I make begins with a conversation. Tell me who it is for, and we will plan it together, with no obligation at all.';

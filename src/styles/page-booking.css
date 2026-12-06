@@ -223,19 +223,69 @@
 .bk__progress[hidden] {
   display: none;
 }
-.bk__progress-track {
-  display: block;
-  height: 1px;
-  background: var(--bk-rule);
-  overflow: hidden;
+/* The rail (2026-12-06): four steps on hairlines. The current step's rule and name go ink,
+   a finished step swaps its numeral for a tick. On a phone only the current name shows. */
+.bk__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.bk__progress-fill {
-  display: block;
-  height: 100%;
+.bk__step {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--bk-rule);
+  color: var(--bk-muted, var(--color-muted-foreground));
+  transition:
+    border-color 400ms var(--bk-ease),
+    color 400ms var(--bk-ease);
+}
+.bk__step.is-current,
+.bk__step.is-done {
+  border-top: 2px solid var(--bk-ink);
+  padding-top: calc(0.6rem - 1px);
+  color: var(--bk-ink);
+}
+.bk__step-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+.bk__step.is-done .bk__step-mark {
   background: var(--bk-ink);
-  transform: scaleX(0.25);
-  transform-origin: left center;
-  transition: transform 600ms var(--bk-ease);
+  border-color: var(--bk-ink);
+  color: var(--background);
+}
+.bk__step-tick,
+.bk__step.is-done .bk__step-num {
+  display: none;
+}
+.bk__step.is-done .bk__step-tick {
+  display: block;
+}
+.bk__step-name {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+@media (width < 40rem) {
+  .bk__step:not(.is-current) .bk__step-name {
+    visibility: hidden;
+  }
+  .bk__step.is-current .bk__step-name {
+    white-space: nowrap;
+  }
+  /* The last name hangs leftwards so it never runs off the screen. */
+  .bk__step:last-child .bk__step-name {
+    justify-self: end;
+  }
 }
 
 /* ---- Chapter I: who it is for, four tall photo cards -------------------------------- */

@@ -155,7 +155,7 @@ test.describe('site events: this site’s rules', () => {
     });
   }
 
-  test('a "Book a session" link in the footer says so', async ({ page }) => {
+  test('a "Book a consultation" link in the footer says so', async ({ page }) => {
     const calls = await clickLink(page, '/contact/', 'footer');
     expect(calls[0]).toEqual([
       'event',

@@ -45,7 +45,8 @@ test('a story opens on a pair whose cover shares the /stories/ transition name',
   const opener = page.locator('.ed-open__pic').first();
   expect(await opener.evaluate((el) => getComputedStyle(el).viewTransitionName)).toBe(name);
   const pill = page.locator('.ed-panel .fam-pill');
-  await expect(pill).toHaveAttribute('href', '/contact/');
+  // The ask names the story it came from (?about=, booking-form.ts prefills the story box).
+  await expect(pill).toHaveAttribute('href', /^\/contact\/\?about=.+/);
   // A booking pill: rose with white words (src/lib/booking-href.ts, cta.css).
   await expect(pill).toHaveCSS('background-color', 'rgb(168, 67, 79)');
   await expect(pill).toHaveCSS('color', 'rgb(255, 255, 255)');

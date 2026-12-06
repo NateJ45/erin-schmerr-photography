@@ -22,7 +22,7 @@
 //
 // Bands, top to bottom:
 //   0. Where next rows, when Site settings switch them on (card 191), on paper above the field.
-//   1. The close: "Reserve a complimentary consultation" as one huge Bodoni link to the header
+//   1. The close: "Book a complimentary consultation" as one huge Bodoni link to the header
 //      button's target, a short line, and a small "Get the sitting guide" link (/guide/). Left
 //      out on the page the button points to, and where the page closes on its own invitation.
 //      The copy is a DRAFT for Erin (docs/PENDING.md).
@@ -38,6 +38,7 @@
 // the footer starts below the fold; GSAP loads on demand. JS off, reduced motion and print
 // show everything at rest. Transform, opacity and clip-path only: nothing shifts layout.
 
+import { BOOK_LABEL } from '@/data/booking-label';
 import { site } from '@/data/site';
 import { resolveSocialLinks, socialLabel, type SocialLink } from '@/lib/social-links';
 import { ArrowUpRight } from 'lucide-react';
@@ -106,7 +107,7 @@ const socialLinks: SocialLink[] = chrome.showFooterSocials ? resolveSocialLinks(
 
 // The close's link: the header button's target (Header.astro's default).
 const book = {
-  label: siteSettings?.headerCta?.label?.trim() ? chrome.headerCta.label : 'Book a session',
+  label: siteSettings?.headerCta?.label?.trim() ? chrome.headerCta.label : BOOK_LABEL,
   href: chrome.headerCta.href,
 };
 const here = publicPath(Astro.url.pathname);
@@ -203,10 +204,17 @@ const whereNext = siteSettings?.whereNext?.length
   ? whereNextRows(siteSettings.whereNext, here, await getAllPageSlugs())
   : [];
 const pickedBar = pickActionBar(siteSettings?.actionBars, here);
+// No bar chosen in Site settings: the booking bar (2026-12-06), so on a phone the booking action
+// is one tap away down a long page (the Klook and OpenTable pattern). Not on the booking page
+// itself, the same rule pickActionBar() applies to a chosen bar. Styled in chrome-header.css.
+const bookingBar =
+  showClose && book.href
+    ? { text: 'Complimentary, no obligation', label: book.label, href: book.href }
+    : null;
 const actionBar =
   pickedBar && !pickedBar.text
     ? { ...pickedBar, text: todayBarLine(facts, new Date(), site.timeZone) }
-    : pickedBar;
+    : (pickedBar ?? bookingBar);
 ---
 
 <footer id="site-footer" class="bqf-footer">
@@ -231,7 +239,7 @@ const actionBar =
           <h2 id="bqf-close-title" class="bqf-close__title">
             <a href={book.href} class="bqf-close__link">
               <span class="bqf-close__words">
-                Reserve a <em>complimentary</em> consultation
+                Book a <em>complimentary</em> consultation
               </span>
               <span class="bqf-close__arrow" aria-hidden="true">
                 <ArrowUpRight size={28} strokeWidth={1.25} />

@@ -8,6 +8,7 @@
 // to a minus). The worries, when there are any, come first as numbered lines: the worry in
 // Marcellus, her reply under it. The page's rose ask is the close, so the link here is quiet.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import { BOOK_LABEL } from '@/data/booking-label';
 import PortableText from '@/components/PortableText';
 import type { ProjectedSessionQuestionsSection } from '@/lib/pageBuilder.types';
 import type { PortableTextBlock } from '@portabletext/types';
@@ -32,7 +33,7 @@ const {
 const rows = (items ?? []).filter((q) => q?.question);
 const fears = (worries ?? []).filter((w) => w?.worry);
 const bookHref = ctaHref(cta, '/contact/');
-const bookLabel = cta?.label || 'Book a session';
+const bookLabel = cta?.label || BOOK_LABEL;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 

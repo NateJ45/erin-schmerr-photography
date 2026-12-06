@@ -49,7 +49,11 @@ test('the offers: three sage panels, tiers on the same rows, one most chosen', a
     await expect(offer.locator(`h3#${id}`)).toHaveCount(1);
     await expect(offer).toHaveCSS('background-color', 'rgb(223, 231, 223)');
     const pill = offer.locator('.e-ps__panel .fam-pill');
-    await expect(pill).toHaveAttribute('href', '/contact/');
+    // Each ask opens the request on its kind with the session named (src/lib/booking-link.ts).
+    await expect(pill).toHaveAttribute(
+      'href',
+      /^\/contact\/\?topic=(family|portrait|creative)&about=.+/,
+    );
     await expect(pill).toHaveCSS('background-color', ROSE);
     // No figure typed yet: the placeholder, never a made-up price.
     await expect(offer.locator('.sx-offer__from')).toContainText('$[price]');
@@ -69,7 +73,7 @@ test('the offers: three sage panels, tiers on the same rows, one most chosen', a
   // Each ask names its offer for a screen reader.
   await expect(page.getByRole('link', { name: /:\s*Creative$/ })).toHaveAttribute(
     'href',
-    '/contact/',
+    /^\/contact\/\?topic=creative&about=/,
   );
   expect(await page.locator('main').innerText()).not.toMatch(/\$\s?\d/);
 });

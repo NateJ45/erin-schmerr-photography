@@ -4,9 +4,10 @@
 // Page-builder block `sessionsClose` (sessionSections.ts): the Sessions page's one closing ask,
 // in direction E (2026-12-02, PR B; DESIGN.md "Sessions page"). Centred on the cream ground:
 // the heading in Marcellus with the big word (if set) as its pen-script tail, the line under
-// it, then one rose "Book your session" pill (the Studio's button label wins) and the reply
+// it, then one rose "Book a consultation" pill (the Studio's button label wins) and the reply
 // note. Rose only when the link is a booking link (src/lib/booking-href.ts); otherwise ink.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import { BOOK_LABEL, BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import type { ProjectedSessionsCloseSection } from '@/lib/pageBuilder.types';
 import { ctaHref } from '@/lib/cta-href';
 import { isBookingHref } from '@/lib/booking-href';
@@ -21,7 +22,7 @@ type Props = Omit<ProjectedSessionsCloseSection, '_type' | '_key'> & {
 const {
   eyebrow,
   word,
-  heading = 'Reserve a complimentary consultation',
+  heading = BOOK_HEADLINE_PLAIN,
   body,
   cta,
   replyNote,
@@ -29,7 +30,7 @@ const {
 } = Astro.props;
 const pen = (word ?? '').trim();
 const href = ctaHref(cta, '/contact/');
-const label = cta?.label || 'Book your session';
+const label = cta?.label || BOOK_LABEL;
 ---
 
 <section class="e-close sx-close" aria-labelledby={headingId} data-final-cta>

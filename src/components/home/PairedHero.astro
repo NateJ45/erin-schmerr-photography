@@ -18,6 +18,7 @@
 // html.motion and not in automated browsers, so with JavaScript off, under reduced motion and
 // in the test runs every visitor sees the first pair at rest and the words in place.
 // SELF_CONTAINED: draws its own ground (sectionCadence.ts). No colour field (rule 9).
+import { BOOK_LABEL } from '@/data/booking-label';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
 import { STAND_IN_PAIRS } from '@/lib/family-placeholders';
@@ -46,7 +47,7 @@ const set = pairs?.length
     }))
   : STAND_IN_PAIRS.map((standIns) => ({ left: null, right: null, standIns }));
 const two = (n: number) => String(n).padStart(2, '0');
-const label = cta?.label || 'Book a session';
+const label = cta?.label || BOOK_LABEL;
 ---
 
 <section class="ph" aria-labelledby={headingId} data-paired-hero>
