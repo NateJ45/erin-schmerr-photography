@@ -25,6 +25,8 @@ export interface MailSkin {
     text: string;
     html: string;
   };
+  /** The "when" line of an event, as Intl wrote it, restyled. Page and RSVP email both. */
+  when?: (words: string) => string;
 }
 
 export const mailSkin: MailSkin = {};
