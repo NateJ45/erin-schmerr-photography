@@ -65,7 +65,19 @@ export const kitConfig: KitConfig = {
 
   // The Report is left off so only administrators see it; add 'report' here
   // when the client should have it (PORTS.md card 218).
-  staffTools: ['home', 'structure', 'presentation', 'messages', 'rsvps', 'site-guide', 'checkup'],
+  // A photographer's helper uploads photographs and posts from a phone, so the Photo library and
+  // Quick update are here too (docs/agent/studio-design.md, "Decisions made here").
+  staffTools: [
+    'home',
+    'structure',
+    'media',
+    'presentation',
+    'quick-update',
+    'messages',
+    'rsvps',
+    'site-guide',
+    'checkup',
+  ],
   toolOrder: [
     'home',
     'report',
@@ -77,7 +89,13 @@ export const kitConfig: KitConfig = {
     'checkup',
     'media',
   ],
-  toolTitles: { structure: 'Content', presentation: 'Live preview' },
+  // "Content" is now one row of the menu that holds every list; each list also has a row of its own.
+  toolTitles: {
+    structure: 'All content',
+    presentation: 'Live preview',
+    messages: 'Requests',
+    media: 'Photo library',
+  },
 
   // Desk item ids only a developer needs (ids from src/sanity/structure.ts,
   // for example 'start-here' or 'content'). None by default.
@@ -169,12 +187,12 @@ export const kitConfig: KitConfig = {
     {
       title: 'Lists',
       links: [
-        { title: 'Announcements', target: { pane: 'content;announcement' } },
+        { title: 'Notices', target: { pane: 'content;announcement' } },
         { title: 'Popups', target: { pane: 'content;popup' } },
         { title: 'Stories', target: { pane: 'portfolio;story' } }, // scaffold: stories
-        { title: 'Collaborators', target: { pane: 'portfolio;collaborator' } }, // scaffold: stories
-        { title: 'Publications', target: { pane: 'press;publication' } }, // scaffold: press
-        { title: 'Testimonials', target: { pane: 'content;testimonial' } }, // scaffold: testimonials
+        { title: 'People credited', target: { pane: 'portfolio;collaborator' } }, // scaffold: stories
+        { title: 'Magazines', target: { pane: 'press;publication' } }, // scaffold: press
+        { title: 'Kind words', target: { pane: 'content;testimonial' } }, // scaffold: testimonials
         { title: 'Documents', target: { pane: 'content;libraryDocument' } }, // scaffold: documents
       ],
     },
@@ -238,10 +256,10 @@ export const kitConfig: KitConfig = {
       body: 'Home opens first every time. It shows what to do this week, whether your last change is on the website yet, and anything that needs fixing.',
     },
     {
-      title: 'Content is where you edit',
-      short: 'Content',
+      title: 'The menu holds your work',
+      short: 'Menu',
       meaning: 'content',
-      body: 'Click Content in the top bar to change the words and pictures on any page or add something new.',
+      body: 'Stories, Magazines and Pages are in the side menu. Open one to change its words and photographs, or add something new.',
     },
     {
       title: 'Live preview shows the real page',
@@ -253,13 +271,13 @@ export const kitConfig: KitConfig = {
       title: 'Nothing is public until you press Publish',
       short: 'Publish',
       meaning: 'publishing',
-      body: 'Your changes are private until you press the green Publish button. After that the website updates itself in a few minutes. Changed your mind? Use Undo, or move a thing to the Trash and bring it back later.',
+      body: 'Your changes are private until you press Publish. After that the website updates itself in a few minutes. Changed your mind? Use Undo, or move a thing to the Trash and bring it back later.',
     },
     {
       title: 'Help is always one click away',
       short: 'Help',
       meaning: 'help',
-      body: 'Site Guide in the top bar has step-by-step help for every job, and you can print any of it. Stuck? Home has a card for asking for help.',
+      body: 'Site Guide in the side menu has step-by-step help for every job, and you can print any of it. Stuck? Home has a card for asking for help.',
     },
   ],
 

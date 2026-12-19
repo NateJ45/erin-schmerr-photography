@@ -1,0 +1,440 @@
+/* Safe to edit by hand.
+   =============================================================================
+   The light table: this site's finish over the shared Studio interface
+   =============================================================================
+   Settings do most of it (src/sanity/studioInterface.config.ts); this file holds what they cannot
+   say, and the styles of the parts in this folder (.lt-*). Why each choice: docs/agent/
+   studio-design.md. Loaded by sanity.config.ts, so only the Studio has it. Every color is a
+   --si-* variable from the config, except rose, which is here because it has one job.
+
+   The shared sheets are drawn in <style> tags after this file, so an override here carries one
+   more attribute than the rule it answers. */
+
+:root {
+  --lt-rose: #a8434f;
+  --lt-pen: 'Mrs Saint Delafield', 'Snell Roundhand', cursive;
+  --lt-gap: 4px;
+}
+
+/* The shared tables and kit screens draw with their own variables (set inline, hence the
+   !important). Point them at the same colors as the rest, so one page has one green. */
+.ncs-ui {
+  --ui-paper: var(--si-ground) !important;
+  --ui-surface: var(--si-card) !important;
+  --ui-ink: var(--si-ink) !important;
+  --ui-muted: var(--si-muted) !important;
+  --ui-rule: var(--si-rule) !important;
+  --ui-heading: var(--si-accent) !important;
+  --ui-focus: var(--si-ring) !important;
+}
+/* A list's name is a title, not a link. */
+.ncs-ui h1 {
+  color: var(--si-ink) !important;
+}
+
+/* ---------- The sage panel ---------- */
+
+[data-si-shell] .ash-brand.ash-brand--own,
+[data-si-shell] .ash-brand,
+[data-si-shell] .ash-rail__foot {
+  border-color: transparent;
+}
+.lt-lockup {
+  display: block;
+  padding: 22px 24px 14px;
+}
+.lt-lockup img {
+  display: block;
+  width: 160px;
+  height: auto;
+}
+.lt-lockup .lt-lockup__dark,
+:root[data-si-scheme='dark'] .lt-lockup .lt-lockup__light {
+  display: none;
+}
+:root[data-si-scheme='dark'] .lt-lockup .lt-lockup__dark {
+  display: block;
+}
+
+/* Group names are set like a heading on the website, not as small capitals. */
+[data-si-shell] .ash-nav .ash-group__title,
+[data-si-shell] .ash-nav button.ash-group__title {
+  padding: 4px 12px 2px;
+  font-family: var(--si-display);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ash-label);
+}
+[data-si-shell][data-collapsed] .ash-nav .ash-group__title {
+  padding: 0;
+  font-size: 0;
+}
+[data-si-shell] .ash-rail .ash-item,
+[data-si-shell] .ash-rail .ash-collapse,
+[data-si-shell] .ash-rail .ash-shortcuts {
+  border-radius: 0;
+}
+[data-si-shell] .ash-rail .ash-item {
+  color: var(--ash-ink);
+  font-size: 15px;
+}
+
+/* The open screen is a tab onto the page: the page's own cream, out to the menu's edge. */
+[data-si-shell][data-marker] .ash-rail .ash-item[aria-current='page'] {
+  margin-right: -12px;
+  padding-right: 24px;
+  background: var(--si-ground);
+  color: var(--ash-label);
+  box-shadow: none;
+}
+[data-si-shell][data-marker][data-collapsed] .ash-rail .ash-item[aria-current='page'] {
+  margin-right: -10px;
+  padding-right: 10px;
+}
+[data-si-shell] .ash-rail .ash-item[aria-current='page'] .ash-item__time {
+  color: inherit;
+}
+
+/* Rose is a booking request, here and on Home, and nothing else. */
+[data-si-shell] .ash-nav .ash-badge.ash-badge--alert,
+.lt-rose {
+  background: var(--lt-rose);
+  color: #fff;
+}
+
+/* ---------- Square, except buttons ---------- */
+
+[data-si-shell] .ahm .ahm-shot,
+[data-si-shell] .ahm .ahm-date,
+[data-si-shell] .ahm .ahm-row__icon,
+[data-si-shell] .ahm .ahm-site__problem,
+[data-si-shell] .ahm .ahm-check__box,
+[data-si-shell] .ahm .ahm-check__head {
+  border-radius: 0;
+}
+
+/* ---------- Photographs ---------- */
+
+.lt-photo {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--si-soft) center / cover no-repeat;
+}
+.lt-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.lt-photo img[data-shown] {
+  opacity: 1;
+}
+.lt-cover {
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: var(--si-ink);
+  text-decoration: none;
+}
+/* In the shared tables the link sits inside .lt-cover, not on it. */
+.ncs-ui .lt-cover a:not([data-ui]) {
+  display: block;
+  color: var(--si-ink);
+  text-decoration: none;
+}
+.ncs-ui .lt-cover a:not([data-ui]):focus-visible,
+.lt-cover:focus-visible {
+  outline: 2px solid var(--si-ring);
+  outline-offset: 3px;
+}
+.lt-cap {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0 0;
+  min-width: 0;
+  font-family: var(--si-body);
+}
+.lt-cap--wait {
+  min-height: 52px;
+}
+.lt-cap__title {
+  overflow: hidden;
+  font-family: var(--si-display);
+  font-size: 17px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-cover:hover .lt-cap__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.lt-cap__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 13.5px;
+  color: var(--si-muted);
+}
+.lt-cap__state {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+/* ---------- Home: the pair and the contact sheet ---------- */
+
+.lt-head,
+.lt-head__words {
+  margin: 0;
+  font-family: var(--si-display);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--si-ink);
+}
+.lt-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.lt-head--row .ahm-link {
+  font: 600 15px/1.4 var(--si-body);
+}
+.lt-pen {
+  margin-left: 12px;
+  font-family: var(--lt-pen);
+  font-size: 30px;
+  line-height: 0.8;
+  color: var(--si-accent);
+}
+.lt-pair-card,
+.lt-sheet-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-family: var(--si-body);
+}
+.lt-sheet-card {
+  margin-top: 16px;
+}
+.lt-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lt-gap);
+}
+/* One story so far: it keeps its half, as a print on a table does. */
+.lt-cover--large .lt-cap {
+  padding: 10px 8px 0 0;
+}
+.lt-cover--large .lt-cap__title {
+  font-size: 20px;
+}
+.lt-sheet,
+.lt-grid,
+.lt-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lt-sheet {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px var(--lt-gap);
+}
+.lt-sheet .lt-cap {
+  padding-right: 6px;
+}
+.lt-sheet .lt-cap__title {
+  font-size: 14.5px;
+}
+.lt-sheet .lt-cap__line {
+  font-size: 13px;
+}
+.lt-cover--new .lt-photo {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--si-muted);
+  background: none;
+  font: 400 26px/1 var(--si-display);
+  color: var(--si-accent);
+}
+@container (max-width: 759px) {
+  .lt-pair-card,
+  .lt-sheet-card {
+    min-width: 0;
+  }
+  /* A strip that scrolls inside its own box; the page never moves sideways. */
+  .lt-sheet {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 116px;
+    overflow-x: auto;
+    padding: 4px 4px 12px;
+    scroll-snap-type: x proximity;
+  }
+  .lt-sheet > li {
+    scroll-snap-align: start;
+  }
+  .lt-cover--large .lt-cap__title {
+    font-size: 17px;
+  }
+}
+
+/* ---------- Home: people waiting, and mini dates ---------- */
+
+.lt-rose {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font: 700 13px/1 var(--si-body);
+  vertical-align: 2px;
+}
+.lt-waiting {
+  justify-items: start;
+}
+.lt-waiting__line {
+  margin: 0;
+  font-size: 15px;
+  color: var(--si-muted);
+}
+.lt-quiet {
+  margin: 0;
+  padding: 2px 0 6px;
+  font-family: var(--si-display);
+  font-size: 17px;
+  color: var(--si-muted);
+}
+.lt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--si-rule);
+}
+.lt-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.lt-list li:last-child {
+  padding-bottom: 0;
+}
+.lt-list__words {
+  display: grid;
+  flex: 1 1 110px;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--si-muted);
+}
+.lt-list__words strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--si-ink);
+}
+.lt-list__words > * {
+  overflow-wrap: anywhere;
+}
+.lt-minis__photo {
+  flex: none;
+  width: 48px;
+}
+/* The three states a visitor sees on a tile. */
+.lt-state {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--si-muted);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--si-ink);
+}
+.lt-state[data-state='open'] {
+  border-color: var(--si-accent);
+  background: var(--si-accent);
+  color: var(--si-on-accent);
+}
+.lt-state[data-state='booked'] {
+  border-color: var(--si-soft);
+  background: var(--si-soft);
+}
+
+/* ---------- Covers: Stories and Magazines ---------- */
+
+.lt-grid {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 6px;
+  --lt-across: 2;
+}
+.lt-grid > li {
+  width: calc((100% - 6px * (var(--lt-across) - 1)) / var(--lt-across));
+  min-width: 0;
+}
+.lt-grid .lt-cap {
+  padding-right: 8px;
+}
+@media (min-width: 700px) {
+  .lt-grid {
+    --lt-across: 3;
+  }
+}
+@media (min-width: 1200px) {
+  .lt-grid {
+    --lt-across: 4;
+  }
+}
+@media (min-width: 1500px) {
+  .lt-grid {
+    --lt-across: 5;
+  }
+}
+
+/* ---------- Nothing here yet ---------- */
+
+.lt-empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 8px 0 4px;
+  font-family: var(--si-body);
+}
+.lt-empty__frames {
+  display: flex;
+  gap: var(--lt-gap);
+}
+.lt-empty__frames i {
+  width: 96px;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--si-muted);
+}
+.lt-empty__frames i + i {
+  margin-top: 22px;
+}
+.lt-empty__line {
+  margin: 0;
+  font-family: var(--si-display);
+  font-size: 21px;
+  color: var(--si-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lt-photo img {
+    transition: opacity 0.2s ease-out;
+  }
+}

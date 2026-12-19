@@ -1,0 +1,9 @@
+{
+  "stories": "structure/portfolio;story",
+  "story": "structure/portfolio;story;placeholder-story-four",
+  "magazines": "structure/press;publication",
+  "people": "structure/portfolio;collaborator",
+  "kind-words": "structure/content;testimonial",
+  "pages": "structure/pages;page",
+  "editor": "structure/pages;page;page-sessions"
+}

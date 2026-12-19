@@ -138,7 +138,8 @@ export const story = defineType({
       name: 'photos',
       title: 'Photos',
       type: 'array',
-      group: 'photos',
+      // On the first tab too: the photographs are the story (docs/agent/studio-design.md).
+      group: ['story', 'photos'],
       description:
         'The sequence, in order. Drop several files on the list at once to add them together, then drag to reorder.',
       of: [defineArrayMember({ type: 'photo' })],
@@ -148,9 +149,9 @@ export const story = defineType({
       name: 'credits',
       title: 'Credits',
       type: 'array',
-      group: 'credits',
+      group: ['story', 'credits'],
       description:
-        'Everyone who made the story. Add a person once under Collaborators, then pick them here.',
+        'Everyone who made the story. Add a person once under People credited, then pick them here.',
       of: [
         defineArrayMember({
           type: 'object',

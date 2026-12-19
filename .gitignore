@@ -77,3 +77,6 @@ tools/tutorial-videos/chk/
 tools/**/*.mp3
 tools/**/*.wav
 .lighthouseci/
+
+# Pictures from tools/studio-bench (PORTS.md card 241).
+.studio-shots/
