@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: "Add a section" offers this site's own blocks again._ The shared sections list had replaced the site's input, so the hidden starter blocks came back on offer and Sessions lost its short list; About had missed the shared list. `src/sanity/siteSectionLists.tsx`, rules tested in `src/lib/section-choices.ts`. No content changed.
+
 _2026-12-19: the Studio, "the light table" (starter card 241)._ The shared Studio interface arrives (112 new PORTABLE files, `src/sanity/interface/**` and its `src/lib` rules) with this site's own design over it: a sage menu named after her work, Home opening on two story covers and a contact sheet, Stories and Magazines as covers, rose kept for booking requests, drawn icons. `story.photos` and `story.credits` also show on the first tab (a tab change only). The desk's Stories list is now the covers; the drag list moved to "Arrange the order". Helpers see the Photo library and Quick update. Sanity's comments, tasks, releases and scheduled drafts are off. `docs/agent/studio-design.md`.
 
 _2026-12-12: contrast spec retakes a failing photo reading (starter card 235)._ `tests/contrast.spec.ts` synced from the starter: its full-page capture sometimes returned the wrong pixels on a loaded CI runner (fbc-auburn saw white words read at 1:1), so a reading below the required ratio is taken again up to twice and the best kept; a real problem fails every time. No site change.

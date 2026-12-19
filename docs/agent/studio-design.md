@@ -10,6 +10,7 @@
 - **Setup list:** three steps that can be worked out from the data: session prices, mini dates, first kind words confirmed.
 - **Tables show one extra column:** Photos, Story it ran, Usual role, Kind of sitting. The covers grid is two, three, four or five across (700, 1200, 1500px). Ticks and bulk actions are in List.
 - **Post a photo stays off for stories.** The kit saves a plain `image`; a story's list holds `photo` items, so the result would be invalid.
+- **"Add a section" keeps this site's rules.** The shared list would offer every block a page accepts, and skips About (no block name there ends in `Section`). `src/sanity/siteSectionLists.tsx` offers this site's own blocks, Sessions blocks only on Sessions, and gives About the same list.
 - **Off:** Sanity's comments, tasks, releases and scheduled drafts. Nothing in this repo or its guides uses them.
 
 Site design it answers to: `DESIGN.md` (Side by Side) and `brand/brand.config.json`. Not PORTABLE.

@@ -16,13 +16,12 @@
 
 import type { ArrayOfObjectsInputProps } from 'sanity';
 import { useFormValue } from 'sanity';
+import { narrowedChoices } from '../../lib/section-choices';
 import { PageBuilderInput } from './PageBuilderInput';
 import { SESSION_SECTION_TYPES } from '../schemaTypes/sessionSections';
 
 /** The page address whose sections list is narrowed to the Sessions blocks. */
 export const SESSIONS_SLUG = 'sessions';
-
-type InsertGroup = { name: string; title?: string; of?: string[] };
 
 export function SessionsPageBuilderInput(props: ArrayOfObjectsInputProps) {
   const slug = useFormValue(['slug', 'current']);
@@ -31,25 +30,6 @@ export function SessionsPageBuilderInput(props: ArrayOfObjectsInputProps) {
   const present = ((props.value ?? []) as { _type?: string }[])
     .map((item) => item?._type)
     .filter((t): t is string => typeof t === 'string');
-  const keep = new Set<string>([...SESSION_SECTION_TYPES, ...present]);
-  const { schemaType } = props;
-  const options = schemaType.options ?? {};
-  const menu = (options as { insertMenu?: { groups?: InsertGroup[] } }).insertMenu;
-  const narrowed = {
-    ...schemaType,
-    of: (schemaType.of ?? []).filter((t) => keep.has(t.name)),
-    options: {
-      ...options,
-      insertMenu: menu
-        ? {
-            ...menu,
-            groups: (menu.groups ?? [])
-              .map((g) => ({ ...g, of: (g.of ?? []).filter((n) => keep.has(n)) }))
-              .filter((g) => g.of.length > 0),
-          }
-        : menu,
-    },
-  } as typeof schemaType;
-
+  const narrowed = narrowedChoices(props.schemaType, SESSION_SECTION_TYPES, present);
   return <PageBuilderInput {...props} schemaType={narrowed} />;
 }

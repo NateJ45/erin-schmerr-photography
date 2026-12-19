@@ -31,6 +31,7 @@ import { PAGE_TEMPLATES, templateMenuTitle } from './src/sanity/pageTemplates';
 import { studioInterface } from './src/sanity/interface';
 import { archivePageActionWithPublish } from './src/sanity/interface/editor/archiveAction';
 import { studioInterfaceConfig } from './src/sanity/studioInterface.config';
+import { withSiteSectionLists } from './src/sanity/siteSectionLists';
 import { deskStructure } from './src/sanity/structure';
 import { resolve } from './src/sanity/resolve';
 import { PreviewNavigator } from './src/sanity/components/PreviewNavigator';
@@ -277,7 +278,10 @@ export default defineConfig({
   schema: {
     // Portable Text styles drawn in the site's fonts (StudioLook.tsx, card 116).
     // Every document type gets its icon and a picture in list rows (card 119).
-    types: withBrandPreviews(studio.types(withEditorTypography(schemaTypes, STUDIO_FONTS))),
+    // withSiteSectionLists: "Add a section" offers this site's own blocks (siteSectionLists.tsx).
+    types: withBrandPreviews(
+      withSiteSectionLists(studio.types(withEditorTypography(schemaTypes, STUDIO_FONTS))),
+    ),
     // Page templates (the authoring kit, PORTS.md card 109): the starting
     // points offered when someone makes a Custom page. The list is the site's
     // own, in src/sanity/pageTemplates.ts, shown as "<group>: <title>" because
