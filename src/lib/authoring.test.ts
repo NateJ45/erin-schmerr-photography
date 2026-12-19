@@ -51,6 +51,16 @@ function arrayMembers(value: unknown, out: Record<string, unknown>[] = []) {
   return out;
 }
 
+/** The `{ type: 'x' }` names in one list of a schema file. */
+function listOfTypes(file: string, name: string): string[] {
+  const src = readFileSync(new URL(`../sanity/schemaTypes/${file}`, import.meta.url), 'utf8');
+  const start = src.indexOf(name);
+  assert.ok(start >= 0, `${name} not found in ${file}`);
+  return [...src.slice(start, src.indexOf('];', start)).matchAll(/type: '(\w+)'/g)].map(
+    (m) => m[1],
+  );
+}
+
 /** Block type names declared in a schema library file ([] when a scaffold removed the file). */
 function declaredTypes(file: string): string[] {
   const url = new URL(`../sanity/schemaTypes/${file}`, import.meta.url);
@@ -341,8 +351,12 @@ const PAGE_BLOCKS = [
   ...declaredTypes('kindWordsSection.ts'),
 ];
 
+// A template built from a block "Add a section" does not list gives the editor a section they can
+// never add again (2026-12-19), so templates use only the ones offered on any page.
+const OFFERED = listOfTypes('richSections.ts', 'export const SITE_GENERAL_TYPES');
+
 describe('page templates (src/sanity/pageTemplates.ts)', () => {
-  const allowed = new Set(LIBRARY);
+  const allowed = new Set(OFFERED);
 
   it('has a blank page and unique ids', () => {
     const ids = PAGE_TEMPLATES.map((t) => t.id);
@@ -391,9 +405,12 @@ describe('page templates (src/sanity/pageTemplates.ts)', () => {
       checkLimits(template.id, template.sections());
     });
 
-    it(`${template.id}: uses only blocks a custom page accepts`, () => {
+    it(`${template.id}: starts only with sections "Add a section" offers`, () => {
       for (const s of template.sections()) {
-        assert.ok(allowed.has(String(s._type)), `${template.id} uses unknown block ${s._type}`);
+        assert.ok(
+          allowed.has(String(s._type)),
+          `${template.id}: ${s._type} is not offered on a page`,
+        );
       }
     });
 

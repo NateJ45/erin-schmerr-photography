@@ -49,7 +49,7 @@ export const TOURS: TourDef[] = [
         title: 'The menu holds your work',
         short: 'Menu',
         meaning: 'content',
-        body: 'Stories, photographs and magazines are at the top, bookings under them, then the website itself. Press a heading to fold or open a group.',
+        body: 'Stories, photographs and magazines are at the top, bookings under them, then the website itself. The things you need less often are under Looking after it, at the bottom.',
       },
       {
         title: 'Nothing is public until you press Publish',
@@ -79,7 +79,7 @@ export const TOURS: TourDef[] = [
       },
       {
         anchor: 'home-is-it-live',
-        title: 'Is it live?',
+        title: 'Your website',
         meaning: 'publishing',
         body: 'After you publish, this says when the website has caught up, usually within a few minutes.',
       },

@@ -74,7 +74,7 @@ The menu names the work directly. There is no "Content" item to open first: the 
 - **Stories:** Stories, Arrange the order (the drag list).
 - **Pages:** Custom pages, Built-in pages (Home, About, Contact, Page not found, Privacy policy), Private pages, Saved sections, Redirects, Short links, Documents, Forms.
 - **Notices and popups:** Notices, Popups, Newsletter.
-- **Settings:** Site settings, Business info, Brand kit, Your business at a glance, How the website works.
+- **Settings:** Site settings, Business info, Brand kit, Your business at a glance. ("How the website works" left the menu on 2026-12-19; its pane still opens.)
 
 **Names used everywhere** (menu, top bar, palette, empty states): Stories, Magazines, People credited, Requests, Kind words, Notices. Schema titles do not change.
 

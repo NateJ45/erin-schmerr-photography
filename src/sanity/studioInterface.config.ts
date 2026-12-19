@@ -130,7 +130,6 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
           'rsvps',
           { title: 'Who can edit', to: { tool: 'people' } },
           'structure',
-          { title: 'How the website works', to: { pane: 'start-here' } },
           { title: 'Trash', to: { pane: 'trash' } },
         ],
       },
@@ -457,6 +456,8 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
   },
 
   preview: {
+    // Header.astro adds every page with "Show in the top menu" on, so "Add to menu" turns that on.
+    menu: 'switch',
     pages: [
       { type: 'homePage', label: 'Home' },
       { type: 'aboutPage', label: 'About' },
