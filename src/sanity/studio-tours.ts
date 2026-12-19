@@ -10,8 +10,8 @@
 // Each stop's `anchor` is what gets the spotlight:
 //   - a kit hook: 'home-banner', 'home-quick-actions', 'home-this-week',
 //     'home-is-it-live', 'home-fix-it', 'home-coming-up', 'home-recent',
-//     'home-pick-up', 'home-ask', 'home-visitors', 'home-pages', 'home-videos',
-//     'home-help', 'quick-list', 'guide-index', 'guide-videos', 'navbar-status';
+//     'home-pick-up', 'home-ask', 'home-visitors', 'home-pages',
+//     'home-help', 'quick-list', 'guide-index', 'navbar-status';
 //   - a Quick update tile: 'quick:<form id>' ('quick:post-photo');
 //   - Sanity's own UI: 'tool:<tool name>', 'tools', 'search', 'publish',
 //     'document-actions', 'document-menu', 'document-form', 'pane:list',
@@ -130,11 +130,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-10-19',
-    title: 'Tours and videos',
+    title: 'Tours',
     items: [
       'Show me around, on Home and in the Site Guide, walks you through the editor.',
       'How this screen works explains the screen you are on.',
-      'Some guides now have a short video showing the job.',
     ],
     tour: 'first-run',
   },

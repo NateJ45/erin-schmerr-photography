@@ -81,13 +81,7 @@ export interface Guide {
   lead: string;
   diy: DiyLevel;
   body: GuideBlock[];
-  /**
-   * Optional short clip of the job being done (PORTS.md card 115). Shows under
-   * "Watch how it is done" on Home and in the Site Guide; with no clips anywhere
-   * the row hides itself. Either a file in public/ (record the screen, save as
-   * MP4, put it at public/guides/<slug>.mp4 and write "/guides/<slug>.mp4"), or
-   * a YouTube (unlisted is fine) or Vimeo link. Keep clips under two minutes.
-   */
+  /** Not used: the guides have no clips (2026-12-19). Goes when the shared clip feature goes. */
   video?: string;
 }
 
@@ -756,7 +750,6 @@ guides.push(
           '**Fix-it list**: the things the Checkup found, by name, like a picture with no description or a page with no Google description. `Edit` opens the page at the right spot. `See the whole list` opens the Checkup.',
           '**Visitors**: how many people visited in the last 7 days against the week before, a small chart of the last four weeks, the most-read pages and how people found the website. Hover a bar to see that day.',
           '**Your pages**: every page you can change, in groups, one click each. Pages you build yourself are added to it automatically.',
-          '**Watch how it is done**: short videos of common jobs, when there are any. `Watch` plays one without leaving the Studio.',
         ],
       },
       {
