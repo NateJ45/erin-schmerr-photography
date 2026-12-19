@@ -444,8 +444,7 @@ the status line and on Home, and Try again starting a run (needs `GITHUB_DEPLOY_
 
 Built and unit-tested (`studio-home.test.ts`, `studio-analytics.test.ts`), `astro check` and the build clean, and
 `/api/studio/visitors/` checked under `wrangler dev`: 403 without the site's Origin, 401 without a Sanity session. Not
-yet seen, signed in, in light and dark at 375 and 1280: the dated greeting and the "Need help?" line; Coming up with a
-real scheduled draft (and its empty sentence); the Fix-it list's rows and that each Edit opens the right field; Your
+yet seen, signed in, in light and dark at 375 and 1280: the dated greeting and the "Need help?" line; the Fix-it list's rows and that each Edit opens the right field; Your
 pages (every link opens, a new custom page appears); the Visitors card with real numbers once a site has the three
 Worker settings (OPERATIONS.md, "Visitor numbers"; compare the week's total with the Cloudflare dashboard, since the
 GraphQL field names were taken from the dashboard's own query and have not been run against a real token yet); and a

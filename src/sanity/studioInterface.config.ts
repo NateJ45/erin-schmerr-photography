@@ -196,7 +196,7 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
   },
 
   // Photographs and cards are square; only buttons are round, as on the website.
-  type: { corners: 0, buttonCorners: 999, headingWeight: 400, scale: 1.04 },
+  type: { corners: 0, buttonCorners: 999, pictureCorners: 0, headingWeight: 400, scale: 1.04 },
 
   // What "Add a section" offers, in the form, in a paste and in the outline beside the live
   // preview: this site's own blocks, and on the Sessions page its own short list.
@@ -216,7 +216,7 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
     thumbnail: false,
     cards: [
       [Stories, 'needs', 'recent'],
-      [Waiting, MiniDates, 'website', 'checklist', 'coming', 'visitors', 'newsletter'],
+      [Waiting, MiniDates, 'website', 'checklist', 'visitors', 'newsletter'],
     ],
     actions: [
       { title: 'New story', target: { create: 'story' }, icon: PrintsIcon, main: true },
