@@ -45,6 +45,14 @@ export function pageTitle(...candidates: unknown[]): string {
   return firstReal(...candidates) ?? site.name;
 }
 
+/**
+ * A story's name wherever it is shown: the tab, headings, links, the share card. A story
+ * published with no title still builds (card 245), so it needs words to stand in, not "null".
+ */
+export function storyName(title: unknown): string {
+  return (typeof title === 'string' && title.trim()) || 'Untitled story';
+}
+
 // ---------------------------------------------------------------------------
 // Questions and answers: real ones only (FAQPage, llms-full.txt)
 // ---------------------------------------------------------------------------

@@ -8,6 +8,8 @@
 // instead of reaching up to the repo-root config file, which keeps the config
 // free to import them without a cycle.
 
+import { site } from '../data/site.ts';
+
 // -----------------------------------------------------------------------------
 // Env access that works in BOTH bundlers. The sanity CLI defines
 // process.env.SANITY_STUDIO_*; the EMBEDDED /studio (bundled by Astro/Vite) has
@@ -25,11 +27,24 @@ export const envVal = (...names: string[]): string | undefined => {
   return undefined;
 };
 
-// Preview/site base used by urlForDoc. A fresh clone has no deployed URL yet,
-// so this defaults to the local dev server; set SANITY_STUDIO_PREVIEW_URL (or
-// PUBLIC_SITE_URL) to the real origin once the project is deployed.
-export const SITE_URL_FOR_PREVIEW =
-  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL') || 'http://localhost:4321';
+/**
+ * The website's address for every "see it on the website" link in the Studio: an override
+ * when one is set, the local server under `npm run dev`, else the address the public pages
+ * use (src/data/site.ts, from brand.config.json).
+ *
+ * The built Studio must never depend on a variable here. Vite gives the browser only PUBLIC_*
+ * names, so SANITY_STUDIO_PREVIEW_URL and the repo's SITE_URL never reach it, and until
+ * 2026-12-19 every page link in the live Studio read localhost:4321.
+ */
+export function siteAddress(override: string | undefined, dev: boolean, siteUrl: string): string {
+  return (override || (dev ? 'http://localhost:4321' : siteUrl)).replace(/\/+$/, '');
+}
+
+export const SITE_URL_FOR_PREVIEW = siteAddress(
+  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL'),
+  (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true,
+  site.url,
+);
 
 // Map doc _type -> live-site PATH (no host). Singletons get a fixed path;
 // slug-based docs build it from the slug. Returns null for types with no public

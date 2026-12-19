@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: Studio links go to the website, not localhost._ The built Studio read its address from variables the browser never gets and fell back to the dev server, so page links, "See it" after Publish, a private page's address and the Google preview were wrong. `src/sanity/urls.ts` now uses `src/data/site.ts`, like the public pages. A story with no title is called "Untitled story" instead of "null".
+
 _2026-12-19: the Studio keeps your place and shows your pages (starter card 244)._ A menu link goes back to where you were, small pictures of pages sit in the tables, and a card after Publish shows Saved, Building and Live. On a wide screen the one `Publish` is in the bar at the top, and the three dots stay at the bottom right, so the guides now say only "the three dots at the bottom right". Page pictures are square here (`lightTable.css`), because this site's button corner is fully round. `docs/agent/studio-interface.md`.
 
 _2026-12-19: the shared address guards (starter card 245)._ They replace this site's copy of fbcm's `redirect-spaces.ts`. Every slug field uses `addressRule()`, the Checkup lists redirects and pages left out of the build, the last build step removes any line Cloudflare would refuse, and CI builds once from deliberately awkward content. `docs/agent/seo.md`.
