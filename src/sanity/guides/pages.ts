@@ -292,7 +292,7 @@ export const pageGuides = (contactName: string): Guide[] => [
         kind: 'steps',
         items: [
           'Open the page.',
-          'In the row of small icons at its top right, click `Share a preview`.',
+          'Click the three dots beside `Publish` at the bottom right and choose `Share a preview`.',
           'Pick how long the link should work.',
           'Click `Make the link`, then `Copy`, and paste it into an email or a message.',
         ],
