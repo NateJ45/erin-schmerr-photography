@@ -17,7 +17,20 @@
    WordPress-template-part gesture: in Edit mode the chrome outlines as an
    editable surface and a click opens Site settings in the edit panel.
    ============================================================================ */
-import '../styles/globals.css';
+// The SAME site stylesheets BaseLayout loads, in the SAME order: the header, the menu
+// and the wordmark are dressed by chrome-header.css and erin.css, so with globals.css
+// alone the preview drew them as bare run-together links (2026-12-18). Add a site
+// stylesheet to BaseLayout and it goes here too (print.css is left out: nobody prints a
+// draft). They hide no page content here: what starts hidden on the public site needs
+// html.motion or html.first-visit, classes only BaseLayout adds. Never add either to
+// this shell. src/lib/preview-styles.test.ts keeps the two lists equal.
+import '@/styles/globals.css';
+import '@/styles/starwind.css';
+import '@/styles/erin.css';
+import '@/styles/erin-motion.css';
+import '@/styles/chrome-header.css';
+import { layout } from '@/data/layout';
+import { layoutAttrs } from '@/lib/site-layout';
 import VisualEditingOverlay from '@/components/preview/VisualEditingOverlay.tsx';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
@@ -80,7 +93,7 @@ const footerAttr = docEditAttr('siteSettings', 'siteSettings', 'tagline');
 ---
 
 <!doctype html>
-<html lang="en" data-draft={draftMode ? '1' : '0'}>
+<html lang="en" {...layoutAttrs(layout)} data-draft={draftMode ? '1' : '0'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
