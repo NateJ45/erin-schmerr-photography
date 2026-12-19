@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the guides have no clips, and an audit of every guide (site-specific)._ Nathan asked for the video guides to go and the written ones to match the new Studio. There were no video files here: the "Watch how it is done" line, the What's new line, the empty clip examples and one recording script are gone (`src/sanity/guides/videos.ts` stays as an empty list while shared files import it). `docs/agent/guide-audit.md` lists what each guide gets wrong and the new section tree; the rewrite follows the starter's wiki layout.
+
 _2026-12-19: section limits everywhere, Copy and Paste back (starter f5ee071)._ The last copy of the shared Studio files. This site's limits are also in `sections.allow`, so the outline beside Live preview and a paste follow them, not only the form. Copy and Paste are on the section menus again. A hidden starter block already on a page keeps its row.
 
 _2026-12-19: "Add a section" offers this site's own blocks again._ The shared sections list had replaced the site's input, so the hidden starter blocks came back on offer and Sessions lost its short list; About had missed the shared list. `src/sanity/siteSectionLists.tsx`, rules tested in `src/lib/section-choices.ts`. No content changed.
