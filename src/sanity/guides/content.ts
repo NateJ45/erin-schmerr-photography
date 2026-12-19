@@ -67,8 +67,7 @@ export const GUIDE_CATEGORIES = [
   'When something goes wrong',
 ] as const;
 
-/** The last two are the shared phoneGuides.ts's own names. No page keeps them: see `shared` below. */
-export type GuideCategory = (typeof GUIDE_CATEGORIES)[number] | 'Pictures' | 'Housekeeping';
+export type GuideCategory = (typeof GUIDE_CATEGORIES)[number];
 
 export interface Guide {
   slug: string;
@@ -94,10 +93,10 @@ export interface Guide {
 
 // The family's own guides, under this site's sections. 'post-a-photo' is left out: its job
 // needs a gallery or a post to put the photo in, and this site has neither.
-const shared = phoneGuides(SITE.contactName, ['post-a-photo']).map((g): Guide => ({
-  ...g,
-  category: g.slug === 'earlier-versions' ? 'When something goes wrong' : 'Start here',
-}));
+const shared = phoneGuides(SITE.contactName, ['post-a-photo'], {
+  Pictures: 'Stories and photographs',
+  Housekeeping: 'When something goes wrong',
+});
 
 /** Every guide, in the order the contents list them inside each section. */
 export const guides: Guide[] = [

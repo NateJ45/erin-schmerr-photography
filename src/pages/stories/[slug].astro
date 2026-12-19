@@ -54,11 +54,13 @@ import { storySchema } from '@/lib/portfolio-schemas';
 import { site } from '@/data/site';
 import { BOOK_LABEL } from '@/data/booking-label';
 import { pageDescription, pageTitle } from '@/lib/page-meta';
+import { buildableAddress } from '@/lib/web-address';
 import '@/styles/magazine.css';
 import '@/styles/cta.css';
 
 export async function getStaticPaths() {
-  const stories = await getStories();
+  // One odd address never stops the build (card 245).
+  const stories = (await getStories()).filter((s) => buildableAddress(s.slug));
   return stories.map((story, i) => {
     const prev = stories[i - 1] ?? null;
     // The first story follows the last, so every story ends on a next one.
