@@ -140,7 +140,6 @@ SANITY_API_READ_TOKEN=<Viewer token from manage.sanity.io -> API -> Tokens>
 SANITY_API_WRITE_TOKEN=<Editor token, needed by the seed scripts>
 SANITY_STUDIO_PROJECT_ID=your-project-id
 SANITY_STUDIO_DATASET=production
-SANITY_STUDIO_PREVIEW_URL=https://your-worker-name.your-account.workers.dev
 ```
 
 **c) Allow your origins in Sanity CORS.** The Studio is embedded at `/studio` on
@@ -488,8 +487,8 @@ than a missing CORS entry.
 
 Full detail is in PORTS.md card 48 and `docs/agent/deployment.md`.
 
-After the move: add the real origin to Sanity CORS, update
-`SANITY_STUDIO_PREVIEW_URL`, confirm `/sitemap-index.xml` and `/robots.txt` name
+After the move: add the real origin to Sanity CORS, set `domain`
+in `brand/brand.config.json` and run `apply-brand`, confirm `/sitemap-index.xml` and `/robots.txt` name
 the real domain, and submit the sitemap to Google Search Console.
 
 ---

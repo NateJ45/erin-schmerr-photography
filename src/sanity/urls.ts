@@ -8,6 +8,8 @@
 // instead of reaching up to the repo-root config file, which keeps the config
 // free to import them without a cycle.
 
+import { site } from '../data/site.ts';
+
 // -----------------------------------------------------------------------------
 // Env access that works in BOTH bundlers. The sanity CLI defines
 // process.env.SANITY_STUDIO_*; the EMBEDDED /studio (bundled by Astro/Vite) has
@@ -25,11 +27,15 @@ export const envVal = (...names: string[]): string | undefined => {
   return undefined;
 };
 
-// Preview/site base used by urlForDoc. A fresh clone has no deployed URL yet,
-// so this defaults to the local dev server; set SANITY_STUDIO_PREVIEW_URL (or
-// PUBLIC_SITE_URL) to the real origin once the project is deployed.
+// The website's address for every "see it on the website" link in the Studio: an override when
+// one is set, else the address the Studio was opened on (it is embedded at /studio, so that is
+// the website, on the dev server too), else the site's own. The same line as the other sites.
+// Never a fixed localhost: Vite gives the browser only PUBLIC_* names, so
+// SANITY_STUDIO_PREVIEW_URL and the repo's SITE_URL never reach it, and until 2026-12-19 every
+// page link in the live Studio read localhost:4321.
 export const SITE_URL_FOR_PREVIEW =
-  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL') || 'http://localhost:4321';
+  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL') ||
+  (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : site.url);
 
 // Map doc _type -> live-site PATH (no host). Singletons get a fixed path;
 // slug-based docs build it from the slug. Returns null for types with no public

@@ -439,10 +439,8 @@
   }
 }
 
-/* Page pictures (card 244) take the button corner, which is fully round here. Photographs and
-   pictures stay square on this site (docs/agent/studio-design.md); only buttons are round. */
-.pgp,
-.pbm__shot,
+/* The search box's big icon stands where a page's picture would, so it is square like one. The
+   pictures themselves are square through type.pictureCorners (studioInterface.config.ts). */
 .ashp__bigicon {
   border-radius: 0 !important;
 }

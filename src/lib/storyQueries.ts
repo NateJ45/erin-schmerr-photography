@@ -15,6 +15,7 @@
 // =============================================================================
 
 import { sanityFetch } from './sanity';
+import { firstText } from './page-title';
 import {
   PHOTO_PROJECTION,
   placeholderPhoto,
@@ -165,7 +166,9 @@ export async function getStories(): Promise<Story[]> {
     [],
   );
   const real = withoutSeedPlaceholders(rows);
-  return real.length ? real : PLACEHOLDER_STORIES;
+  return real.length
+    ? real.map((s) => ({ ...s, title: firstText(s.title) ?? 'Untitled story' }))
+    : PLACEHOLDER_STORIES;
 }
 
 /** The stories ticked Featured (all of them when none is), up to `limit`. */
