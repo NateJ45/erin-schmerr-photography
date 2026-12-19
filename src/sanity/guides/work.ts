@@ -188,7 +188,7 @@ export const storyGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Click the photo in the story or on the page.',
-          'Type one sentence in `Alt text`. On some sections the box is called `Describe the photo`.',
+          'Type one sentence in `Alt text`.',
           'Press `Publish`.',
         ],
       },
