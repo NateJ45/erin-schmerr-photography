@@ -1,5 +1,9 @@
 # Change history
 
+_2026-12-19: one bad address can no longer stop a deploy._ A redirect with a space in it makes Cloudflare refuse the whole upload. `src/lib/redirect-spaces.ts` (from fbcm) leaves such an entry out of the build and names it in the log, and stories and newsletters now refuse a web address that is not small letters, numbers and dashes.
+
+_2026-12-19: the Site Guide rewritten as a wiki (starter cards 242 and 243)._ Every guide is new, written for this Studio: seven sections from adding a story to "When something goes wrong", each page one job, with a glossary of this site's words. The pages are in `src/sanity/guides/` (`basics`, `work`, `pages`, `links`, `care`, `people`), ordered by `content.ts`; old addresses open the nearest page. "How the website works" left the menu, "Post a photo" left Quick update (nowhere to put one), and new pages start only from sections "Add a section" offers.
+
 _2026-12-19: the guides have no clips, and an audit of every guide (site-specific)._ Nathan asked for the video guides to go and the written ones to match the new Studio. There were no video files here: the "Watch how it is done" line, the What's new line, the empty clip examples and one recording script are gone (`src/sanity/guides/videos.ts` stays as an empty list while shared files import it). `docs/agent/guide-audit.md` lists what each guide gets wrong and the new section tree; the rewrite follows the starter's wiki layout.
 
 _2026-12-19: section limits everywhere, Copy and Paste back (starter f5ee071)._ The last copy of the shared Studio files. This site's limits are also in `sections.allow`, so the outline beside Live preview and a paste follow them, not only the form. Copy and Paste are on the section menus again. A hidden starter block already on a page keeps its row.

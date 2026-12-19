@@ -20,7 +20,13 @@ import { genericRules, unconfirmedRule } from '../lib/studio-checkup';
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
-import { guides, GUIDE_CATEGORIES, GUIDE_FOR_FIELD, GUIDES_FOR_TYPE } from './guides/content';
+import {
+  guides,
+  GUIDE_CATEGORIES,
+  GUIDE_FOR_FIELD,
+  GUIDES_FOR_TYPE,
+  GUIDES_TO_START,
+} from './guides/content';
 import { makeGuideView } from './components/GuideView';
 import { envVal } from './urls';
 import { boardConfig } from '../config/board';
@@ -158,6 +164,7 @@ export const kitConfig: KitConfig = {
   guide: {
     guides,
     categories: GUIDE_CATEGORIES,
+    start: GUIDES_TO_START,
     view: makeGuideView,
     // "Help for this page" (card 110): which guides each document type shows.
     forType: GUIDES_FOR_TYPE,
@@ -372,19 +379,14 @@ export const kitConfig: KitConfig = {
     {
       id: 'short-link',
       title: 'Make a short link',
-      detail: 'A short address like /spring for a flyer, a card or a QR code.',
+      detail: 'A short address like /minis for a flyer, a card or a QR code.',
       meaning: 'link',
       job: { kind: 'link', target: { create: 'shortLink' } },
     },
   ],
 
-  // "Post a photo" on Quick update (card 125): a photo from the phone into a
-  // gallery on any page, or into a new journal post. Always a DRAFT; the editor
-  // presses Publish. A fork names its own post type and words (a church: "A
-  // new news post"), and can add a `note` for a site rule about photos.
-  postPhoto: {
-    galleryTypes: [...PAGE_BUILDER_TYPES],
-  },
+  // No "Post a photo" here (2026-12-19): it needs a gallery or a post to put the photo in, and
+  // this site has neither. A photo goes into a story instead.
 
   liveSlowAfterMinutes: 15,
 
@@ -450,19 +452,16 @@ kitConfig.quickUpdate = kitConfig.quickUpdate?.filter(
  * section with nothing picked) apply everywhere whatever this says. Logic and
  * tests: src/lib/page-guardrails.ts.
  *
- * The starter's defaults suit a custom page: open with a hero, one hero only,
- * and a nudge past twenty sections. A fork tunes these, or empties them.
+ * No rule about what a page opens with: the only banners are the Home page's and the
+ * Sessions page's, and "Add a section" offers neither on a page you build.
  */
 export const pageRules: PageRules = {
   // Document types the rules below apply to ('page' is a Custom page). The
   // built-in pages often open with something else on purpose, so they are off.
   appliesTo: ['page'],
-  mustStartWith: [
-    'heroSection',
-    'sessionsOpening', // scaffold: sessions
-  ],
+  mustStartWith: [],
   atMostOnce: [
-    'heroSection',
+    'signedClose', // scaffold: stories
     'sessionsOpening', // scaffold: sessions
   ],
   maxSections: 20,

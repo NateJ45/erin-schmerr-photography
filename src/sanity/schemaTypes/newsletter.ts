@@ -43,6 +43,13 @@ export const newsletter = defineType({
       type: 'slug',
       options: { source: 'subject', maxLength: 80 },
       description: 'Used for the copy on the website. Press Generate.',
+      validation: (R) =>
+        R.custom((slug) => {
+          const v = slug?.current;
+          if (!v) return true;
+          if (!/^[a-z0-9-]+$/.test(v)) return 'Use only lowercase letters, numbers, and dashes.';
+          return true;
+        }),
     }),
     defineField({
       name: 'preheader',

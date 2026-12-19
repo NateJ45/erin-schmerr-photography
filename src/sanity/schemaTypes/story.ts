@@ -41,7 +41,13 @@ export const story = defineType({
       group: 'story',
       description: 'The story lives at /stories/{this}/. Made from the title.',
       options: { source: 'title', maxLength: 96 },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) =>
+        Rule.required().custom((slug) => {
+          const v = slug?.current;
+          if (!v) return 'Add a web address (click Generate).';
+          if (!/^[a-z0-9-]+$/.test(v)) return 'Use only lowercase letters, numbers, and dashes.';
+          return true;
+        }),
     }),
     defineField({
       name: 'dek',

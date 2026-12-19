@@ -313,3 +313,19 @@ export const photoCards = (heading: string, cards: Rec[], intro?: string): Rec =
   ...(intro ? { intro } : {}),
   cards,
 });
+
+// ── This site's own blocks ───────────────────────────────────────────────────
+
+/** Everything in the Kind words list, as rows. */
+export const kindWords = (heading = 'Kind _words_'): Rec => ({ _type: 'kindWords', heading });
+
+/** The magazines, from the Magazines list. */
+export const pressContents = (heading = 'As seen in'): Rec => ({ _type: 'pressContents', heading });
+
+/** A heading, a short note, one button and a signature. */
+export const signedClose = (o: {
+  heading: string;
+  body?: string;
+  cta?: Rec;
+  signature?: string;
+}): Rec => ({ _type: 'signedClose', ...o });
