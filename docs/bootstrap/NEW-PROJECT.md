@@ -488,7 +488,7 @@ than a missing CORS entry.
 Full detail is in PORTS.md card 48 and `docs/agent/deployment.md`.
 
 After the move: add the real origin to Sanity CORS, set `domain`
-in `brand/brand.config.json` and run `apply-brand` (the Studio's links follow it), confirm `/sitemap-index.xml` and `/robots.txt` name
+in `brand/brand.config.json` and run `apply-brand`, confirm `/sitemap-index.xml` and `/robots.txt` name
 the real domain, and submit the sitemap to Google Search Console.
 
 ---

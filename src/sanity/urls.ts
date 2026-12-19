@@ -27,24 +27,15 @@ export const envVal = (...names: string[]): string | undefined => {
   return undefined;
 };
 
-/**
- * The website's address for every "see it on the website" link in the Studio: an override
- * when one is set, the local server under `npm run dev`, else the address the public pages
- * use (src/data/site.ts, from brand.config.json).
- *
- * The built Studio must never depend on a variable here. Vite gives the browser only PUBLIC_*
- * names, so SANITY_STUDIO_PREVIEW_URL and the repo's SITE_URL never reach it, and until
- * 2026-12-19 every page link in the live Studio read localhost:4321.
- */
-export function siteAddress(override: string | undefined, dev: boolean, siteUrl: string): string {
-  return (override || (dev ? 'http://localhost:4321' : siteUrl)).replace(/\/+$/, '');
-}
-
-export const SITE_URL_FOR_PREVIEW = siteAddress(
-  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL'),
-  (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true,
-  site.url,
-);
+// The website's address for every "see it on the website" link in the Studio: an override when
+// one is set, else the address the Studio was opened on (it is embedded at /studio, so that is
+// the website, on the dev server too), else the site's own. The same line as the other sites.
+// Never a fixed localhost: Vite gives the browser only PUBLIC_* names, so
+// SANITY_STUDIO_PREVIEW_URL and the repo's SITE_URL never reach it, and until 2026-12-19 every
+// page link in the live Studio read localhost:4321.
+export const SITE_URL_FOR_PREVIEW =
+  envVal('SANITY_STUDIO_PREVIEW_URL', 'PUBLIC_SITE_URL') ||
+  (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : site.url);
 
 // Map doc _type -> live-site PATH (no host). Singletons get a fixed path;
 // slug-based docs build it from the slug. Returns null for types with no public
