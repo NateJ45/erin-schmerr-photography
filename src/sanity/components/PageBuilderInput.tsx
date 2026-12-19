@@ -40,6 +40,7 @@ import {
   type PatternDoc,
 } from '../../lib/authoring';
 import { sectionLabel } from '../../lib/page-checks';
+import { siteChoices } from '../../lib/section-choices';
 import { SITE_BLOCK_TYPES } from '../schemaTypes/sections';
 
 const API = { apiVersion: '2025-01-01' } as const;
@@ -59,10 +60,7 @@ export function PageBuilderInput(props: ArrayOfObjectsInputProps) {
   // its schema lists, so a page that holds an older starter block opens and renders as before;
   // the block just is not offered in "+ Add item" or "Insert a saved section". An array with no
   // site block at all (the old process page) keeps its full list rather than an empty menu.
-  const offered = useMemo(() => {
-    const of = (schemaType.of ?? []).filter((t) => SITE_BLOCK_TYPES.has(t.name));
-    return of.length ? { ...schemaType, of } : schemaType;
-  }, [schemaType]);
+  const offered = useMemo(() => siteChoices(schemaType, SITE_BLOCK_TYPES), [schemaType]);
   const allowed = (offered.of ?? []).map((t) => t.name);
   const acceptsSynced = allowed.includes('syncedSection');
 
