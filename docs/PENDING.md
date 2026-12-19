@@ -221,7 +221,7 @@ Drop it during a slop sweep (card 16) if it is still unused then.
 
 ### 4. The adapter and wrangler pins are tighter than the bug requires
 
-`@astrojs/cloudflare` is pinned exact at 14.4.3 (with `astro` ^7.4.4 since 2026-10-30, card 204; 14.4.0 from card 97)
+`@astrojs/cloudflare` is pinned exact at 14.4.11 since 2026-12-18 (card 240); before that 14.3 to 14.4 (with `astro` ^7.4.4 since 2026-10-30, card 204; 14.4.0 from card 97)
 and `wrangler` at `~4.129.0` (moved from 14.2.4 and `~4.110.0` on 2026-10-13, card 94, with a
 real `wrangler deploy`). Verified that 14.3.4 and 14.4.0 do **not** emit `legacy_env` into the
 generated config, so card 14's

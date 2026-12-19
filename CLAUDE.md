@@ -13,7 +13,7 @@ Companion tactical runbook: `OPERATIONS.md`. Setup entry point: `docs/bootstrap/
 
 ## What this is
 
-The portfolio on **Astro 7 + Sanity v6 + Cloudflare Workers**, forked from `ncs-astro-sanity-starter` on 2026-11-17. Sanity project `feuqkbki`, dataset `production` (public, so no personal data in it). Worker `erin-schmerr-photography`, pre-launch address https://erin-schmerr-photography.nathanjnixon86.workers.dev. **Page-builder-first**: pages render through `SectionRenderer` from Sanity `pageBuilder` arrays. Full overview, capabilities and scaffold list: `docs/claude/overview.md`.
+The portfolio on **Astro 7 + Sanity v7 + Cloudflare Workers**, forked from `ncs-astro-sanity-starter` on 2026-11-17. Sanity project `feuqkbki`, dataset `production` (public, so no personal data in it). Worker `erin-schmerr-photography`, pre-launch address https://erin-schmerr-photography.nathanjnixon86.workers.dev. **Page-builder-first**: pages render through `SectionRenderer` from Sanity `pageBuilder` arrays. Full overview, capabilities and scaffold list: `docs/claude/overview.md`.
 
 The must-knows:
 
