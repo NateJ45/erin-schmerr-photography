@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: the Studio keeps your place and shows your pages (starter card 244)._ A menu link goes back to where you were, small pictures of pages sit in the tables, and a card after Publish shows Saved, Building and Live. On a wide screen the one `Publish` is in the bar at the top, and the three dots stay at the bottom right, so the guides now say only "the three dots at the bottom right". Page pictures are square here (`lightTable.css`), because this site's button corner is fully round. `docs/agent/studio-interface.md`.
+
 _2026-12-19: the shared address guards (starter card 245)._ They replace this site's copy of fbcm's `redirect-spaces.ts`. Every slug field uses `addressRule()`, the Checkup lists redirects and pages left out of the build, the last build step removes any line Cloudflare would refuse, and CI builds once from deliberately awkward content. `docs/agent/seo.md`.
 
 _2026-12-19: one bad address can no longer stop a deploy._ A redirect with a space in it makes Cloudflare refuse the whole upload. `src/lib/redirect-spaces.ts` (from fbcm) leaves such an entry out of the build and names it in the log, and stories and newsletters now refuse a web address that is not small letters, numbers and dashes.

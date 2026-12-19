@@ -325,7 +325,7 @@ export const storyGuides: Guide[] = [
         kind: 'steps',
         items: [
           'Open the story.',
-          'Click the three dots beside the `Publish` button at the bottom right.',
+          'Click the three dots at the bottom right.',
           'Choose `Take off the website` or `Move to Trash`, and say yes.',
           'It leaves the website a few minutes later.',
         ],
