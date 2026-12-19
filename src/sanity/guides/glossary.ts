@@ -1,7 +1,9 @@
 // Safe to edit by hand. How to write an entry: docs/agent/studio-guides.md, "The glossary".
 
+import type { GlossaryEntry } from '../../lib/guide-glossary.ts';
+
 /** This site's own words. An entry with the same `word` as a shared one replaces what it gives. */
-export const GLOSSARY = [
+export const GLOSSARY: GlossaryEntry[] = [
   {
     word: 'Story',
     means:
