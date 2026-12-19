@@ -2,7 +2,7 @@
 
 The portfolio site for Erin Schmerr, a fine-art portrait photographer in Cincinnati and West Chester, Ohio. A credits-first editorial portfolio: stories (shoots) with their credits and publications, an archive of every image, a press page, and a session inquiry.
 
-Built on **Astro 7 + Sanity v6 + Cloudflare Workers**, forked from Nixon Creative Studio's `ncs-astro-sanity-starter`. Content is edited in the Sanity Studio embedded at `/studio`.
+Built on **Astro 7 + Sanity v7 + Cloudflare Workers**, forked from Nixon Creative Studio's `ncs-astro-sanity-starter`. Content is edited in the Sanity Studio embedded at `/studio`.
 
 Pre-launch address: https://erin-schmerr-photography.nathanjnixon86.workers.dev
 
