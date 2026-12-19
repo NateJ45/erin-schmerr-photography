@@ -1,6 +1,16 @@
 # The Studio's design: the light table
 
-**Status: design only (2026-12-18).** Nothing here is built yet. The structure and behavior come from shared files in `ncs-astro-sanity-starter` (grouped menu, top bar, command palette, Home, full-width tables, focused editor, Live preview outline). This file decides what those shared parts look like, say and hold on this site. When it is built, rewrite this line and correct anything that came out differently.
+**Status: built (2026-12-19).** The structure and behavior come from the shared `src/sanity/interface/` (PORTS.md card 241 in the starter, `docs/agent/studio-interface.md`; never edit those files here). What is this site's own: `src/sanity/studioInterface.config.ts` (menu, colors, Home, tables, editor, readiness rules), `src/sanity/lightTable/` (Home's cards, the covers grid, the wordmark, `lightTable.css`), `src/lib/studio-covers.ts` (the photo queries, unit tested), `src/sanity/brandIconArt.tsx` (icons), `src/sanity/studioPen.css` and `src/sanity/StudioSplashMotif.astro`. Where the build differs from the design below, "What came out differently" is right.
+
+## What came out differently
+
+- **Menu:** "Home page and minis" under The website replaces the Mini sessions row, and opens the home page at its sections (the kit has no count for dates marked open; Home's Mini dates card shows them). Business info has its own row. Looking after it folds shut and also holds All content, How the website works and Trash.
+- **Stories has a second list, "Arrange the order".** Covers and List draw the website's order but cannot be dragged; the old drag list is one tab along (pane `portfolio;story-order`). `portfolio;story` still opens Stories.
+- **Home:** the greeting is a band above the pair, and its weekday is plain words; the pen sits beside "On the table" instead. The pair and contact sheet take two thirds, with Needs you (the design's "Worth doing") and Recent edits under them. Waiting for you says how many and who has waited longest; the people themselves are rows in Needs you, so nobody is listed twice.
+- **Setup list:** three steps that can be worked out from the data: session prices, mini dates, first kind words confirmed.
+- **Tables show one extra column:** Photos, Story it ran, Usual role, Kind of sitting. The covers grid is two, three, four or five across (700, 1200, 1500px). Ticks and bulk actions are in List.
+- **Post a photo stays off for stories.** The kit saves a plain `image`; a story's list holds `photo` items, so the result would be invalid.
+- **Off:** Sanity's comments, tasks, releases and scheduled drafts. Nothing in this repo or its guides uses them.
 
 Site design it answers to: `DESIGN.md` (Side by Side) and `brand/brand.config.json`. Not PORTABLE.
 
@@ -145,7 +155,7 @@ The shared bar (back link, title, status, History, Ready to publish, Publish) an
 | Everything else                               | One column                             | Status in the bar                                                                                                                                  |
 
 - **Photos belong on a story's first tab.** Today they sit behind a second tab. Phase 2 lists `photos` in both the `story` and `photos` groups. That is a change of tab only: no field, name or value moves.
-- **The photo grid is large** inside a story: 4:5 cells, her caption under each, and a plain "Needs a description" note on any photo with no alt text.
+- **The photo grid** (not built: Sanity's own grid is used) **is large** inside a story: 4:5 cells, her caption under each, and a plain "Needs a description" note on any photo with no alt text.
 - **Ready to publish, for a story:** title, web address, cover, at least one photo, every photo described, at least one credit, Google description at most 160 characters. For kind words: confirmed, name, quote. For a magazine: name, date, tear sheet. It advises; it never blocks.
 - **Live preview:** stories, people and magazines have no preview route today, so their bar says "Shows on the website after you publish" and offers no preview button.
 

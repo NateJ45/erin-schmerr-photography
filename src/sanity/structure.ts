@@ -120,7 +120,7 @@ export const deskStructure = (S: StructureBuilder, context: StructureResolverCon
 
 const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
   S.list()
-    .title('Studio Starter')
+    .title('Content')
     .items([
       // HELP & GUIDE — the handbook, first so it is always in reach.
       //
@@ -314,7 +314,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               S.divider(),
 
               S.documentTypeListItem('testimonial')
-                .title('Testimonials')
+                .title('Kind words')
                 .icon(typeIcon('testimonial')), // scaffold: testimonials
               // scaffold: documents
               S.documentTypeListItem('libraryDocument')
@@ -329,7 +329,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
               // The active announcement is picked at build time; a rebuild is required
               // for the banner to appear or disappear on the live site.
               S.documentTypeListItem('announcement')
-                .title('Announcements')
+                .title('Notices')
                 .icon(typeIcon('announcement')),
               // Popups (card 170, schemaTypes/popup.ts): a box over the page, one at a time,
               // with dates. Also built into the site at build time.
@@ -356,16 +356,19 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
           S.list()
             .title('Portfolio')
             .items([
+              // The covers (and the list beside them). The id stays 'story', so saved links hold.
+              S.documentTypeListItem('story').title('Stories').icon(brandIcon('image')),
+              // Dragging stories into the website's order needs the plugin's own list.
               orderableDocumentListDeskItem({
                 type: 'story',
-                id: 'story',
-                title: 'Stories',
+                id: 'story-order',
+                title: 'Arrange the order',
                 icon: brandIcon('image'),
                 S,
                 context,
               }),
               S.documentTypeListItem('collaborator')
-                .title('Collaborators')
+                .title('People credited')
                 .icon(brandIcon('people')),
             ]),
         ),
@@ -382,9 +385,7 @@ const fullDesk = (S: StructureBuilder, context: StructureResolverContext) =>
           S.list()
             .title('Press')
             .items([
-              S.documentTypeListItem('publication')
-                .title('Publications')
-                .icon(brandIcon('document')),
+              S.documentTypeListItem('publication').title('Magazines').icon(brandIcon('document')),
             ]),
         ),
       // scaffold:end

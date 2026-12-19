@@ -35,27 +35,27 @@ export const TOURS: TourDef[] = [
         title: 'This is Home',
         short: 'Home',
         meaning: 'home',
-        body: 'Home opens first every time. It shows what to do this week, whether your last change is on the website yet, and anything that needs fixing.',
+        body: 'Home opens first every time. The two stories you worked on last are on the table, then everyone who is waiting to hear from you, then every story in order.',
       },
       {
         anchor: 'home-quick-actions',
         title: 'The jobs you do most',
         short: 'Jobs',
         meaning: 'post',
-        body: 'These tiles go straight to the everyday jobs. Quick update has the short ones, made for a phone.',
+        body: 'A new story, the booking requests, the mini dates. Quick update has the short jobs, made for a phone.',
       },
       {
-        anchor: 'tool:structure',
-        title: 'Content is where you edit',
-        short: 'Content',
+        anchor: 'shell-rail',
+        title: 'The menu holds your work',
+        short: 'Menu',
         meaning: 'content',
-        body: 'Content in the top bar holds every page and list. Open one, change the words or pictures, and nothing is public yet.',
+        body: 'Stories, photographs and magazines are at the top, bookings under them, then the website itself. Press a heading to fold or open a group.',
       },
       {
         title: 'Nothing is public until you press Publish',
         short: 'Publish',
         meaning: 'publishing',
-        body: 'Your changes are private until you press the green Publish button. After that the website updates itself in a few minutes.',
+        body: 'Your changes are private until you press Publish. After that the website updates itself in a few minutes.',
       },
       {
         anchor: 'home-help',
@@ -72,10 +72,10 @@ export const TOURS: TourDef[] = [
     tool: 'home',
     steps: [
       {
-        anchor: 'home-this-week',
-        title: 'This week',
-        meaning: 'step',
-        body: 'The jobs that come around every week. Each one checks itself when it is done.',
+        anchor: 'home-fix-it',
+        title: 'Needs you',
+        meaning: 'checkup',
+        body: 'Changes you have not published, anything broken, and photographs still missing a description. Each row opens the place to fix it.',
       },
       {
         anchor: 'home-is-it-live',
@@ -110,13 +110,24 @@ export const WELCOME: WelcomeConfig = {
   title: 'Welcome to your website editor',
   body: 'This is where you look after the website. You cannot break anything by looking around: nothing changes for visitors until you press Publish.',
   points: [
-    'Home shows what needs doing this week.',
+    'Home shows your latest stories and who is waiting.',
     'Quick update has the short jobs, made for a phone.',
     'The Site Guide explains every job, step by step.',
   ],
 };
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-19',
+    title: 'A new look, built around your photographs',
+    items: [
+      'The menu is down the side now, with Stories, Magazines and your booking requests named in it.',
+      'Stories and Magazines open as covers. Press List for rows you can tick.',
+      'A story opens on its photographs, with the cover, date and web address beside them.',
+      'Press Ctrl K (Command K on a Mac) to find anything by name.',
+    ],
+    tour: 'first-run',
+  },
   {
     date: '2026-10-19',
     title: 'Tours and videos',

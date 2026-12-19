@@ -1,9 +1,36 @@
 ---
 // Safe to edit by hand
-// The optional site motif under the name on the /studio loading splash
-// (src/pages/studio/index.astro, PORTS.md card 120). NOT PORTABLE: a site draws
-// its own art here (plain SVG or HTML, decorative, no script). The starter draws
-// nothing. Keep it small: it is on screen for a second or two while the
-// editor loads, in both light and dark (use currentColor or the --splash-*
-// custom properties the page sets).
+// The site motif under the name on the /studio loading splash (src/pages/studio/index.astro,
+// PORTS.md card 120). NOT PORTABLE. Two empty frames, the right one a step lower, filling one
+// after the other while the Studio loads. With reduced motion they are simply filled.
 ---
+
+<svg viewBox="0 0 168 122" fill="none" stroke="currentColor" aria-hidden="true">
+  <g class="lt-splash">
+    <rect x="1" y="1" width="80" height="100"></rect>
+    <rect x="87" y="21" width="80" height="100"></rect>
+  </g>
+</svg>
+
+<style>
+  .lt-splash rect {
+    fill: #dfe7df;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lt-splash rect {
+      animation: lt-splash-fill 2.4s ease-out infinite alternate;
+    }
+    .lt-splash rect + rect {
+      animation-delay: 0.6s;
+    }
+  }
+  @keyframes lt-splash-fill {
+    from {
+      fill: transparent;
+    }
+    45%,
+    to {
+      fill: #dfe7df;
+    }
+  }
+</style>
