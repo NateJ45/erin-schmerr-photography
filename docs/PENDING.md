@@ -202,7 +202,7 @@ chip and icons on every document field group. The sign-in heading is blocked in 
 login component slot, and a custom `AuthStore` drops the Studio's request handler (studio-kit.md "The edges"). Revisit
 on each Sanity upgrade. PreviewNavigator keeps its Spinner (preview stack; change it only with the
 preview rules in hand). Also: check the new surfaces signed in on the live Studio (the bench uses made-up data).
-Card 133 fixed Home's ways-in tile grid after a signed-in review on Auburn. Other sites' `PreviewLayout.astro` import only `globals.css` (BaseLayout also loads `starwind.css` and a site brand layer): compare the two before trusting a brand-token colour in the preview.
+Card 133 fixed Home's ways-in tile grid after a signed-in review on Auburn. Other sites' `PreviewLayout.astro` import only `globals.css` (BaseLayout also loads `starwind.css` and a site brand layer): compare the two before trusting a brand-token colour in the preview. Fixed on this site 2026-12-18 (`src/lib/preview-styles.test.ts` keeps the two lists equal).
 Detail: `docs/agent/studio-kit.md` "Every surface in the language".
 
 ### 2. `npm run parity compare` is not a CI step
