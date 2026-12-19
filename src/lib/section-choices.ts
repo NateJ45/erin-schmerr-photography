@@ -23,10 +23,19 @@ export interface ListType {
   options?: object;
 }
 
-/** Rule 1. A list with none of the site's blocks keeps its full list, not an empty menu. */
-export function siteChoices<T extends ListType>(list: T, site: ReadonlySet<string>): T {
-  const of = (list.of ?? []).filter((t) => site.has(t.name));
-  return of.length ? ({ ...list, of } as T) : list;
+/**
+ * Rule 1. A list with none of the site's blocks keeps its full list, not an empty menu.
+ * `present`: types already on the page. The shared list needs them in `of` to draw their rows;
+ * `offeredTypes` below is what keeps them off the menu there.
+ */
+export function siteChoices<T extends ListType>(
+  list: T,
+  site: ReadonlySet<string>,
+  present: readonly string[] = [],
+): T {
+  const all = list.of ?? [];
+  if (!all.some((t) => site.has(t.name))) return list;
+  return { ...list, of: all.filter((t) => site.has(t.name) || present.includes(t.name)) } as T;
 }
 
 /** Rule 2: `only`, plus what the page already holds, in the list and in the menu's groups. */
@@ -46,4 +55,18 @@ export function narrowedChoices<T extends ListType>(
     of: (list.of ?? []).filter((t) => keep.has(t.name)),
     options: { ...options, insertMenu: menu ? { ...menu, groups } : menu },
   } as T;
+}
+
+/**
+ * Both rules as the shared interface asks for them (`sections.allow` in studioInterface.config.ts):
+ * the types that can be added to a page. The form, a paste and the outline beside the live
+ * preview all follow it.
+ */
+export function offeredTypes(
+  site: ReadonlySet<string>,
+  only?: readonly string[],
+  present: readonly string[] = [],
+): string[] {
+  if (!only) return [...site];
+  return [...new Set([...only, ...present])].filter((t) => site.has(t));
 }

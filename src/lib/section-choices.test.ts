@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { narrowedChoices, siteChoices } from './section-choices.ts';
+import { narrowedChoices, offeredTypes, siteChoices } from './section-choices.ts';
 
 const names = (l: { of?: { name: string }[] }) => (l.of ?? []).map((t) => t.name);
 const list = {
@@ -33,4 +33,20 @@ test('a narrowed page offers its own blocks and what it already holds', () => {
     n.options.insertMenu.groups.map((g) => g.name),
     ['sessions'],
   );
+});
+
+test('a hidden block already on the page stays in the list, so its row is drawn', () => {
+  assert.deepEqual(names(siteChoices(list, new Set(['kindWords']), ['heroSection'])), [
+    'heroSection',
+    'kindWords',
+  ]);
+});
+
+test('but it is not offered again', () => {
+  const site = new Set(['kindWords', 'sessionRow']);
+  assert.deepEqual(offeredTypes(site), ['kindWords', 'sessionRow']);
+  assert.deepEqual(offeredTypes(site, ['sessionRow'], ['heroSection', 'kindWords']), [
+    'sessionRow',
+    'kindWords',
+  ]);
 });

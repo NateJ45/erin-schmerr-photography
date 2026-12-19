@@ -7,8 +7,8 @@
 // input offers every type the list accepts, so this puts this site's two rules
 // back in front of it (src/lib/section-choices.ts).
 //
-// It also gives the shared list to pages it skips: it looks for block names
-// ending in "Section", and the About page has none.
+// The same rules are in `sections.allow` (studioInterface.config.ts), which the
+// outline beside the live preview reads. This wrapper narrows the form's list.
 //
 // Used once, in sanity.config.ts, around `studio.types(...)`. With
 // `editor.sections: false` in studioInterface.config.ts it changes nothing.
@@ -28,14 +28,14 @@ export function SiteSectionList(props: ArrayOfObjectsInputProps) {
   const { schemaType, value } = props;
   const slug = useFormValue(['slug', 'current']);
   const offered = useMemo(() => {
+    const present = ((value ?? []) as { _type?: string }[]).flatMap((s) => s?._type ?? []);
     let list = schemaType;
     // scaffold:start sessions
     if (slug === SESSIONS_SLUG) {
-      const present = ((value ?? []) as { _type?: string }[]).flatMap((s) => s?._type ?? []);
       list = narrowedChoices(list, SESSION_SECTION_TYPES, present);
     }
     // scaffold:end
-    return siteChoices(list, SITE_BLOCK_TYPES);
+    return siteChoices(list, SITE_BLOCK_TYPES, present);
   }, [schemaType, slug, value]);
   return <SharedSectionList {...props} schemaType={offered} />;
 }
@@ -52,11 +52,12 @@ export function withSiteSectionLists<T>(types: T[]): T[] {
     if (input !== SharedSectionList && input !== SitePageBuilderInput) return f;
     return {
       ...f,
-      // The same options the shared code sets (withSectionLists.ts); it skipped the second kind.
+      // The same options the shared code sets (withSectionLists.ts).
       options: {
         ...f.options,
         modal: { type: 'dialog', width: 2 },
-        disableActions: ['add', 'addBefore', 'addAfter', 'copy'],
+        // Never 'add' or 'copy' here: without them editors lose Paste and Copy.
+        disableActions: ['addBefore', 'addAfter'],
         collapseItemsAfter: false,
       },
       components: { ...f.components, input: SiteSectionList },

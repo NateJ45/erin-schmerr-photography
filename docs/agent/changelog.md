@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: section limits everywhere, Copy and Paste back (starter f5ee071)._ The last copy of the shared Studio files. This site's limits are also in `sections.allow`, so the outline beside Live preview and a paste follow them, not only the form. Copy and Paste are on the section menus again. A hidden starter block already on a page keeps its row.
+
 _2026-12-19: "Add a section" offers this site's own blocks again._ The shared sections list had replaced the site's input, so the hidden starter blocks came back on offer and Sessions lost its short list; About had missed the shared list. `src/sanity/siteSectionLists.tsx`, rules tested in `src/lib/section-choices.ts`. No content changed.
 
 _2026-12-19: the Studio, "the light table" (starter card 241)._ The shared Studio interface arrives (112 new PORTABLE files, `src/sanity/interface/**` and its `src/lib` rules) with this site's own design over it: a sage menu named after her work, Home opening on two story covers and a contact sheet, Stories and Magazines as covers, rose kept for booking requests, drawn icons. `story.photos` and `story.credits` also show on the first tab (a tab change only). The desk's Stories list is now the covers; the drag list moved to "Arrange the order". Helpers see the Photo library and Quick update. Sanity's comments, tasks, releases and scheduled drafts are off. `docs/agent/studio-design.md`.

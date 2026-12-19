@@ -12,6 +12,7 @@
 // lightTable.css) and src/sanity/brandIconArt.tsx (icons).
 // =============================================================================
 import type { StudioInterfaceConfig } from '../lib/studio-interface';
+import { offeredTypes } from '../lib/section-choices';
 import { MAGAZINE_COVERS, STORY_COVERS } from '../lib/studio-covers';
 import { site } from '../data/site';
 import {
@@ -29,6 +30,9 @@ import { makeCoverGrid } from './lightTable/CoverGrid';
 import { FramesArt } from './lightTable/Empty';
 import { MiniDates, Stories, Waiting } from './lightTable/HomeCards';
 import { Lockup } from './lightTable/Lockup';
+import { SESSIONS_SLUG } from './components/SessionsPageBuilderInput'; // scaffold: sessions
+import { SITE_BLOCK_TYPES } from './schemaTypes/sections';
+import { SESSION_SECTION_TYPES } from './schemaTypes/sessionSections'; // scaffold: sessions
 
 /** Her lists, named as she names them. The same names head the menu, the tables and the search. */
 const STORIES = { pane: 'portfolio;story', title: 'Stories' };
@@ -194,6 +198,18 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
 
   // Photographs and cards are square; only buttons are round, as on the website.
   type: { corners: 0, buttonCorners: 999, headingWeight: 400, scale: 1.04 },
+
+  // What "Add a section" offers, in the form, in a paste and in the outline beside the live
+  // preview: this site's own blocks, and on the Sessions page its own short list.
+  sections: {
+    allow: ({ type, slug, present }) => {
+      // scaffold:start sessions
+      if (type === 'page' && slug === SESSIONS_SLUG)
+        return offeredTypes(SITE_BLOCK_TYPES, SESSION_SECTION_TYPES, present);
+      // scaffold:end
+      return offeredTypes(SITE_BLOCK_TYPES);
+    },
+  },
 
   home: {
     arrangement: 'split',
