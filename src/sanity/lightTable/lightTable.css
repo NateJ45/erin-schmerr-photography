@@ -438,3 +438,11 @@
     transition: opacity 0.2s ease-out;
   }
 }
+
+/* Page pictures (card 244) take the button corner, which is fully round here. Photographs and
+   pictures stay square on this site (docs/agent/studio-design.md); only buttons are round. */
+.pgp,
+.pbm__shot,
+.ashp__bigicon {
+  border-radius: 0 !important;
+}

@@ -103,7 +103,7 @@ export const pageGuides = (contactName: string): Guide[] => [
         body: [
           {
             kind: 'p',
-            text: 'Click the three dots beside `Publish` at the bottom right and choose `Undo last change`. It steps back one change at a time.',
+            text: 'Click the three dots at the bottom right and choose `Undo last change`. It steps back one change at a time.',
           },
         ],
       },
@@ -125,7 +125,7 @@ export const pageGuides = (contactName: string): Guide[] => [
         kind: 'steps',
         items: [
           'Open the page that has the section you like.',
-          'Click the three dots beside `Publish` at the bottom right, and choose `Save a section as preset...`.',
+          'Click the three dots at the bottom right, and choose `Save a section as preset...`.',
           'Pick the section and give it a name you will know later.',
           'Click `Save section`.',
         ],
@@ -255,7 +255,7 @@ export const pageGuides = (contactName: string): Guide[] => [
       {
         kind: 'steps',
         items: [
-          'Open the page and click the three dots beside `Publish` at the bottom right.',
+          'Open the page and click the three dots at the bottom right.',
           'Choose `Archive`. The page says `Archived, but still on the website until you publish`.',
           'Press `Publish`. Visitors stop seeing it a few minutes later.',
         ],
@@ -282,7 +282,7 @@ export const pageGuides = (contactName: string): Guide[] => [
         kind: 'steps',
         items: [
           'Open the story.',
-          'Click the three dots beside `Publish` at the bottom right and choose `Copy share link`.',
+          'Click the three dots at the bottom right and choose `Copy share link`.',
           'Paste it into an email or a message. It works for about an hour.',
         ],
       },
@@ -292,7 +292,7 @@ export const pageGuides = (contactName: string): Guide[] => [
         kind: 'steps',
         items: [
           'Open the page.',
-          'In the row of small icons at its top right, click `Share a preview`.',
+          'Click the three dots at the bottom right and choose `Share a preview`.',
           'Pick how long the link should work.',
           'Click `Make the link`, then `Copy`, and paste it into an email or a message.',
         ],
