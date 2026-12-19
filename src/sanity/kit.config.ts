@@ -20,6 +20,7 @@ import { genericRules, unconfirmedRule } from '../lib/studio-checkup';
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { addressRules } from '../lib/studio-checkup-addresses';
 import { RESERVED_SLUGS } from '../lib/reservedSlugs';
+import { FIXED_PAGES, PAGE_ROUTES } from './page-addresses';
 import { site } from '../data/site';
 import { exampleTextRule, llmsRules } from '../lib/studio-prepublish';
 import { TOURS, WELCOME, WHATS_NEW } from './studio-tours';
@@ -137,34 +138,16 @@ export const kitConfig: KitConfig = {
       // `confirmed` boxes. Harmless when nothing carries them.
       unconfirmedRule(),
       // Links, headings, long Google text, pages nobody can reach, private
-      // pages (PORTS.md card 122). fixedPaths are this site's built routes;
-      // routes maps each slugged type to its address.
+      // pages (PORTS.md card 122). The site's addresses are in page-addresses.ts.
       ...qualityRules({
         seoTypes: SEO_TYPES,
-        fixedPaths: [
-          '/',
-          '/about/', // scaffold: about
-          '/stories/', // scaffold: stories
-          '/archive/', // scaffold: stories
-          '/press/', // scaffold: press
-          '/contact/',
-          '/privacy/',
-        ],
-        routes: {
-          page: (slug) => `/${slug}/`,
-          privatePage: (slug) => `/private/${slug}/`,
-          story: (slug) => `/stories/${slug}/`, // scaffold: stories
-        },
+        fixedPaths: FIXED_PAGES,
+        routes: PAGE_ROUTES,
       }),
       // Card 245: redirects and short links the build had to leave out, and untidy addresses.
       ...addressRules({
         reserved: RESERVED_SLUGS,
-        routes: {
-          page: (slug) => `/${slug}`,
-          privatePage: (slug) => `/private/${slug}`,
-          story: (slug) => `/stories/${slug}`, // scaffold: stories
-          newsletter: (slug) => `/newsletter/${slug}`,
-        },
+        routes: PAGE_ROUTES,
         timeZone: site.timeZone,
       }),
       // Card 123: words still starting "Example:" from a page template, and the

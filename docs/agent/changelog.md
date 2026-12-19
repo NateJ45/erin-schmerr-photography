@@ -1,5 +1,7 @@
 # Change history
 
+_2026-12-19: fewer false warnings in the Checkup (starter PORTS.md card 248)._ The Checkup and "Before you publish" treated a type the Checkup skips (`checkup.ignoreTypes`) as not there, so a link to one read as broken, and "redirect not in use" could never show. Both now look links up among everything published. The site's addresses are in one list now, `src/sanity/page-addresses.ts`, which a test compares with `src/pages`; the guide and newsletter pages were missing from it.
+
 _2026-12-19: Studio links go to the website, not localhost._ The built Studio read its address from variables the browser never gets and fell back to the dev server, so page links, "See it" after Publish, a private page's address and the Google preview were wrong. `src/sanity/urls.ts` now uses the address the Studio was opened on, else `src/data/site.ts`. A story with no title is called "Untitled story" instead of "null".
 
 _2026-12-19: scheduled publishing is gone, and small Studio faults are fixed (starter cards 247 and 246)._ "Publish automatically at" ran about every 8 hours, so the time picked meant little, and nothing here used it. A page for later stays a draft until somebody presses Publish; a popup can still wait for its "Show from" date. Page pictures take their corners from `type.pictureCorners`, and a story's row shows only its cover.
