@@ -27,6 +27,7 @@ import {
   StripIcon,
 } from './brandIconArt';
 import { makeCoverGrid } from './lightTable/CoverGrid';
+import { largeArtFrom } from '../lib/studio-large-art';
 import { FramesArt } from './lightTable/Empty';
 import { MiniDates, Stories, Waiting } from './lightTable/HomeCards';
 import { Lockup } from './lightTable/Lockup';
@@ -466,6 +467,9 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
       { type: 'notFoundPage', label: 'Page not found' },
     ],
   },
+
+  // Her large drawings (card 249). The contact sheet (edit) stands for stories, what she edits most.
+  largeArt: largeArtFrom('/studio-art/large', undefined, { story: 'edit' }),
 
   emptyArt: { image: FramesArt, post: FramesArt, page: FramesArt, message: FramesArt },
 };
