@@ -8,13 +8,14 @@
    opening split is SplitOpener's own (funnel-opener.css, 2026-12-02).
 
    THREE STATES, all readable without JavaScript:
-     - default (no JS, or reduced motion): the four chapters stacked;
+     - default (no JavaScript): the four chapters stacked;
      - `.bk--stepped` (set by src/scripts/booking-form.ts): one chapter at a time, the
        others carry `hidden`;
      - sent: `.bk.is-sent` (script) or `#booking-sent:target` (the no-JS redirect) hides
        the form and shows the thank-you and the sitting guide.
-   THE BRANCH without JavaScript: `:has()` shows only the chosen kind's questions; with no
-   `:has()` every kind's questions stay listed under their own heading.
+   THE BRANCH without JavaScript: `:has()` shows only the chosen kind's questions, and none
+   until somebody has chosen; with no `:has()` every kind's questions stay listed under their
+   own heading.
    ============================================================================= */
 
 /* On a jewel band (2026-11-20, src/lib/jewel-cadence.ts) the same four tokens are declared
@@ -439,8 +440,10 @@
   font-size: var(--text-lg);
   color: var(--bk-ink);
 }
-/* No JavaScript, a browser with :has(): only the chosen kind's questions show. With the
-   script running it sets `hidden` and `disabled` itself, which wins either way. */
+/* No JavaScript, a browser with :has(): only the chosen kind's questions show, and none before
+   a choice. With the script running it sets `hidden` and `disabled` itself, which wins either
+   way. */
+.bk__form:not(:has([name='kind']:checked)) [data-bk-branch],
 .bk__form:has([name='kind'][value='family']:checked)
   [data-bk-branch]:not([data-bk-branch='family']),
 .bk__form:has([name='kind'][value='portrait']:checked)

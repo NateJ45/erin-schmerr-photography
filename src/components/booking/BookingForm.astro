@@ -29,9 +29,10 @@
 //
 // THE BRANCH, THREE WAYS:
 //   - JavaScript (src/scripts/booking-form.ts): only the chosen kind's questions are shown
-//     and the others are `disabled`, so they neither tab nor post. Motion allowed: one chapter
-//     at a time with a progress line; reduced motion: stacked, checks on Send.
-//   - No JavaScript, a browser with :has(): the CSS shows only the chosen kind's questions.
+//     and the others are `disabled`, so they neither tab nor post. One chapter at a time with a
+//     progress line; reduced motion takes the glide and the fades away, never the chapters.
+//   - No JavaScript, a browser with :has(): the four chapters stacked, and the CSS shows only
+//     the chosen kind's questions (none before a choice).
 //   - No JavaScript, no :has(): every kind's questions are listed under their own small
 //     heading. Either way /api/booking/ writes only the chosen kind's answers.
 // The answers go in the email body through the contact route (/api/contact/, PORTS.md card
@@ -512,6 +513,9 @@ const headingId = 'booking-heading';
 
               {/* Something else */}
               <div class="bk__branch bk__branch--note" data-bk-branch="other">
+                <div class="bk__branch-name">
+                  <Hq class="bk__branch-title">{BOOKING_KINDS.other}</Hq>
+                </div>
                 <p class="bk__hint">
                   Tell me about it in the next chapter. Anything goes: a gift, an heirloom, an idea
                   you have carried around for years.

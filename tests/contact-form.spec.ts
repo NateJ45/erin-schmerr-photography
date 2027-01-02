@@ -1,4 +1,5 @@
 // Safe to edit by hand
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect, type Page } from './fixtures';
 import { settle } from './helpers';
 
@@ -8,10 +9,10 @@ import { settle } from './helpers';
 // One real <form> in four <fieldset> chapters: I. who it is for (four photo cards: family,
 // portrait, model or creative, something else), II. that kind's own questions plus a shared
 // "rough timing", III. in your words (required only for "Something else"), IV. how to reach
-// you. With JavaScript and motion: one chapter at a time, Continue checks the chapter, focus
-// lands on each chapter's heading, and only the chosen kind's questions are shown and posted.
-// Reduced motion: all four stacked. No JavaScript: all four stacked, :has() shows the chosen
-// kind's questions, and a plain POST to /api/booking/ comes back to #booking-sent. The suite
+// you. With JavaScript: one chapter at a time, Continue checks the chapter, focus lands on each
+// chapter's heading, and only the chosen kind's questions are shown and posted; reduced motion
+// takes the movement away and nothing else. No JavaScript: all four stacked, :has() shows the
+// chosen kind's questions, and a plain POST to /api/booking/ comes back to #booking-sent. The suite
 // runs against the static build, so every send is answered by page.route: nothing leaves the
 // test and no email is sent.
 // =============================================================================
@@ -45,6 +46,12 @@ test.describe('Consultation request without JavaScript', () => {
     await page.route(/\/api\/booking\/?$/, (route) =>
       route.fulfill({ status: 303, headers: { location: '/contact/#booking-sent' } }),
     );
+
+    // Nobody has chosen yet, so no kind's questions stand there (only the shared timing).
+    for (const kind of ['family', 'portrait', 'creative', 'other']) {
+      await expect(branch(page, kind)).toBeHidden();
+    }
+    await expect(form.locator('#bk-timing')).toBeVisible();
 
     // Family: :has() shows only the family questions (and the shared timing).
     await form.locator('.bk-card').first().click();
@@ -371,23 +378,64 @@ test.describe('When the request cannot be sent', () => {
   });
 });
 
+// Less movement, never a longer form (2027-01-02). This setting used to show all four chapters
+// and every kind's questions at once: 4,400px of form on a computer, 5,700 on a phone.
 test.describe('Consultation request under reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('all four chapters stay stacked and Send checks them all', async ({ page }) => {
-    const form = await ready(page);
-    await expect(visibleChapters(page)).toHaveCount(4);
-    await expect(form.locator('[data-bk-progress]')).toBeHidden();
-    await expect(form.locator('[data-bk-next]:visible')).toHaveCount(0);
+  for (const [width, height] of [
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    // The shared axe run opens /contact/ and sees chapter I alone, so each chapter and the
+    // failed send are checked here, on the way through.
+    test(`${width}: the same four short chapters, each with no axe violation`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.route(/\/api\/contact\/?$/, (route) => route.abort('connectionreset'));
+      const form = await ready(page);
+      const label = form.locator('[data-bk-progress-label]');
+      const clean = async (where: string) => {
+        const { violations } = await new AxeBuilder({ page })
+          .include(FORM)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(violations.map((v) => `${where}: ${v.id} ${v.nodes[0].target}`)).toEqual([]);
+      };
+      await expect(visibleChapters(page)).toHaveCount(1);
+      await clean('chapter I');
 
-    await form.locator('[data-bk-send]').click();
-    for (const id of ['kind', 'name', 'email']) {
-      await expect(form.locator(`#bk-${id}-error`)).toBeVisible();
-    }
-    // The story is optional until "Something else" is chosen.
-    await expect(form.locator('#bk-story-error')).toBeHidden();
-    await expect(form.locator('[name="kind"]').first()).toBeFocused();
-  });
+      // Choosing brings "Continue" up at once, with no glide to wait for.
+      await form.locator('.bk-card').first().click();
+      const next = form.locator('[data-bk-chapter="0"] [data-bk-next]');
+      expect(await next.evaluate((n) => n.getBoundingClientRect().bottom <= innerHeight + 1)).toBe(
+        true,
+      );
+      await next.click();
+
+      await expect(label).toHaveText('Chapter II of IV');
+      await expect(visibleChapters(page)).toHaveCount(1);
+      await expect(form.locator('[data-bk-chapter="1"] [data-bk-chapter-heading]')).toBeFocused();
+      await expect(branch(page, 'family')).toBeVisible();
+      await expect(branch(page, 'creative')).toBeHidden();
+      await clean('chapter II');
+      await form.locator('[data-bk-chapter="1"] [data-bk-next]').click();
+      await clean('chapter III');
+      await form.locator('[data-bk-chapter="2"] [data-bk-next]').click();
+
+      // Send with nothing filled in: each line under its own box, the first one focused.
+      await form.locator('[data-bk-send]').click();
+      await expect(form.locator('#bk-name-error')).toBeVisible();
+      await expect(form.locator('#bk-email-error')).toBeVisible();
+      await expect(form.locator('#bk-name')).toBeFocused();
+      await clean('chapter IV with two lines to fix');
+
+      await form.locator('#bk-name').fill('Probe Person');
+      await form.locator('#bk-email').fill('probe@example.com');
+      await form.locator('[data-bk-send]').click();
+      await expect(form.locator('[data-dns-said]')).toBeVisible();
+      await clean('a send that failed');
+    });
+  }
 });
 
 // 2027-01-02: somebody who pressed "Book a consultation" can begin at once, sees the photograph

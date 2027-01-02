@@ -6,11 +6,12 @@
 //   and hides and disables the others (a disabled control neither tabs nor posts), so only the
 //   chosen kind's answers are sent. "Something else" makes the story in chapter III required.
 //
-// - Motion allowed: one chapter at a time. Continue checks the chapter it is on, Back never
-//   checks, the thin progress line and "Chapter II of IV" follow along, and focus moves to
-//   each chapter's heading. Enter in a text box acts as Continue until the last chapter.
-// - Reduced motion: every chapter stays stacked; Send checks them all.
-// - Either way: errors are written under their own field (aria-invalid, aria-describedby),
+// - One chapter at a time. Continue checks the chapter it is on, Back never checks, the thin
+//   progress line and "Chapter II of IV" follow along, and focus moves to each chapter's
+//   heading. Enter in a text box acts as Continue until the last chapter. Reduced motion takes
+//   the glide and the fades away and changes nothing else (2027-01-02; it used to show all four
+//   chapters and every kind's questions at once, 4,400px of form).
+// - Errors are written under their own field (aria-invalid, aria-describedby),
 //   focus goes to the first one, and the answers go to /api/contact/ as one message through
 //   sendContactSubmission() (the contact form's own backend, honeypot and timing check). On
 //   success: generate_lead, the draft is cleared and the page turns to "Thank you, <name>".
@@ -68,8 +69,7 @@ function init(): void {
   const rendered = form.querySelector<HTMLInputElement>('[data-bk-rendered]');
   if (rendered) rendered.value = String(Date.now());
 
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const stepped = !reduce;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let sending = false;
 
@@ -109,10 +109,8 @@ function init(): void {
     if ((e.target as HTMLInputElement).name !== 'kind') return;
     applyBranch();
     // On a phone or a low window "Continue" is under the fold: bring it up, no further than that.
-    if (stepped) {
-      const nav = chapters[0].querySelector('[data-bk-nav]');
-      nav?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    const nav = chapters[0].querySelector('[data-bk-nav]');
+    nav?.scrollIntoView({ behavior: calm.matches ? 'instant' : 'smooth', block: 'nearest' });
   });
 
   // ---- Errors -------------------------------------------------------------------------
@@ -207,13 +205,11 @@ function init(): void {
     }
   }
 
-  if (stepped) {
-    root.classList.add('bk--stepped');
-    for (const el of form.querySelectorAll<HTMLElement>('[data-bk-nav], [data-bk-progress]')) {
-      el.hidden = false;
-    }
-    show(0, false);
+  root.classList.add('bk--stepped');
+  for (const el of form.querySelectorAll<HTMLElement>('[data-bk-nav], [data-bk-progress]')) {
+    el.hidden = false;
   }
+  show(0, false);
 
   form.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
@@ -278,10 +274,8 @@ function init(): void {
       match.checked = true;
       // Arrived from a session tier ("/contact/?topic=family", 2026-12-06): who it is for is
       // already answered, so open on chapter II. Back still reaches chapter I.
-      if (stepped) {
-        applyBranch();
-        show(1, false);
-      }
+      applyBranch();
+      show(1, false);
     }
   }
   const about = params.get('about')?.trim().slice(0, 120);
@@ -309,7 +303,7 @@ function init(): void {
       .filter(([name]) => CHAPTER_FIELDS.some((fields) => fields.includes(name)));
     if (!named.length) return false;
     const index = CHAPTER_FIELDS.findIndex((fields) => fields.includes(named[0][0]));
-    if (stepped && index !== current) show(index, true);
+    if (index !== current) show(index, true);
     for (const [name, text] of named) setError(name, text);
     inputsOf(named[0][0])[0]?.focus();
     return true;
@@ -329,15 +323,15 @@ function init(): void {
     if (sending) return;
 
     // Enter in a text box on an earlier chapter means Continue.
-    if (stepped && current < chapters.length - 1) {
+    if (current < chapters.length - 1) {
       if (check(current)) show(current + 1, true);
       return;
     }
 
-    // Every chapter, first problem first; the stepped form goes back to that chapter.
+    // Every chapter, first problem first: back to the chapter it is in.
     for (let i = 0; i < chapters.length; i++) {
       if (!problems(i).length) continue;
-      if (stepped && i !== current) show(i, true);
+      if (i !== current) show(i, true);
       check(i, true);
       for (let j = i + 1; j < chapters.length; j++) check(j, false);
       return;
