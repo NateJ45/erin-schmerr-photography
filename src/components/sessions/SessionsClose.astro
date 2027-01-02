@@ -8,6 +8,10 @@
 // note. Rose only when the link is a booking link (src/lib/booking-href.ts); otherwise ink.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
 import { BOOK_LABEL, BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
+import Gap from '@/components/Gap.astro';
+import { replyPromise } from '@/lib/answers';
+import { publicText, wordsFor } from '@/lib/public-words';
+import { getAnswers } from '@/lib/queries';
 import type { ProjectedSessionsCloseSection } from '@/lib/pageBuilder.types';
 import { ctaHref } from '@/lib/cta-href';
 import { isBookingHref } from '@/lib/booking-href';
@@ -31,6 +35,9 @@ const {
 const pen = (word ?? '').trim();
 const href = ctaHref(cta, '/contact/');
 const label = cta?.label || BOOK_LABEL;
+const say = wordsFor(Astro.url);
+// How soon she replies: typed here, else her one answer on the Booking page, else no line.
+const reply = publicText(replyNote) ?? replyPromise(await getAnswers());
 ---
 
 <section class="e-close sx-close" aria-labelledby={headingId} data-final-cta>
@@ -45,10 +52,10 @@ const label = cta?.label || BOOK_LABEL;
         </>
       )}
     </h2>
-    {body && <p>{body}</p>}
+    {say(body) && <p>{body}</p>}
     <a class:list={['fam-pill', !isBookingHref(href) && 'fam-pill--ink']} href={href}>
       {label}
     </a>
-    {replyNote && <p class="e-close__note">{replyNote}</p>}
+    {reply ? <p class="e-close__note">{reply}</p> : <Gap id="reply-time" />}
   </div>
 </section>

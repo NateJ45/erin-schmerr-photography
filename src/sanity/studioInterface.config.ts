@@ -31,6 +31,7 @@ import { largeArtFrom } from '../lib/studio-large-art';
 import { FramesArt } from './lightTable/Empty';
 import { MiniDates, Stories, Waiting } from './lightTable/HomeCards';
 import { Lockup } from './lightTable/Lockup';
+import { StillNeeded } from './lightTable/StillNeeded';
 import { SESSIONS_SLUG } from './components/SessionsPageBuilderInput'; // scaffold: sessions
 import { SITE_BLOCK_TYPES } from './schemaTypes/sections';
 import { SESSION_SECTION_TYPES } from './schemaTypes/sessionSections'; // scaffold: sessions
@@ -217,7 +218,7 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
     thumbnail: false,
     cards: [
       [Stories, 'needs', 'recent'],
-      [Waiting, MiniDates, 'website', 'checklist', 'visitors', 'newsletter'],
+      [Waiting, StillNeeded, MiniDates, 'website', 'visitors', 'newsletter'],
     ],
     actions: [
       { title: 'New story', target: { create: 'story' }, icon: PrintsIcon, main: true },
@@ -231,35 +232,6 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
       { title: 'Add kind words', target: { create: 'testimonial' }, icon: QuoteIcon },
       { title: 'Quick update', target: { tool: 'quick-update' } },
     ],
-    // Only what Erin can supply. Each step ticks itself from what is published.
-    checklist: {
-      title: 'Finishing the website',
-      intro: 'The last things only you can supply.',
-      done: 'Everything you needed to supply is in.',
-      steps: [
-        {
-          id: 'prices',
-          title: 'Type your session prices',
-          why: 'The home page still says [price] where a number goes.',
-          check: `count(*[_id == "homePage"]) > 0 && count(*[_id == "homePage"][0].pageBuilder[].sessions[price match "price"]) == 0`,
-          target: { doc: 'homePage', field: 'pageBuilder' },
-        },
-        {
-          id: 'minis',
-          title: 'Type your mini dates',
-          why: 'The three tiles still say [date] and [place].',
-          check: `count(*[_id == "homePage"]) > 0 && count(*[_id == "homePage"][0].pageBuilder[].tiles[when match "date"]) == 0`,
-          target: MINIS,
-        },
-        {
-          id: 'kind-words',
-          title: 'Confirm your first kind words',
-          why: 'Until a quote is ticked Confirmed, the website marks it as a placeholder.',
-          check: `count(*[_type == "testimonial" && confirmed == true])`,
-          target: { pane: KIND_WORDS.pane },
-        },
-      ],
-    },
   },
 
   content: {

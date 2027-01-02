@@ -7,10 +7,18 @@
 // as a hairline accordion (native <details>, so it works with JavaScript off; a thin plus turns
 // to a minus). The worries, when there are any, come first as numbered lines: the worry in
 // Marcellus, her reply under it. The page's rose ask is the close, so the link here is quiet.
+//
+// A question shows once it has a real answer (2027-01-01). Three more write themselves from the
+// answers Erin types on the Booking page (src/lib/answers.ts): how long a session runs, hair and
+// makeup, and how soon people see their photographs. One she has written here herself wins.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
 import { BOOK_LABEL } from '@/data/booking-label';
+import Gap from '@/components/Gap.astro';
 import PortableText from '@/components/PortableText';
+import { answerText } from '@/lib/answers';
 import type { ProjectedSessionQuestionsSection } from '@/lib/pageBuilder.types';
+import { answered, inPreview, publicText } from '@/lib/public-words';
+import { getAnswers } from '@/lib/queries';
 import type { PortableTextBlock } from '@portabletext/types';
 import { ctaHref } from '@/lib/cta-href';
 import '@/styles/page-sessions.css';
@@ -30,14 +38,28 @@ const {
   cta,
   headingId = 'session-questions',
 } = Astro.props;
-const rows = (items ?? []).filter((q) => q?.question);
-const fears = (worries ?? []).filter((w) => w?.worry);
+const preview = inPreview(Astro.url);
+const own = preview ? (items ?? []).filter((q) => q?.question) : answered(items);
+const answers = await getAnswers();
+const fromAnswers = [
+  { q: 'How long does a session take?', key: 'answerSittingLength', id: 'sitting-length' },
+  { q: 'Is hair and makeup part of it?', key: 'answerHairMakeup', id: 'hair-makeup' },
+  { q: 'How soon will I see my photographs?', key: 'answerViewing', id: 'viewing-wait' },
+] as const;
+const typed = fromAnswers.flatMap(({ q, key }) => {
+  const a = answerText(answers, key);
+  return a ? [{ q, a }] : [];
+});
+const missing = fromAnswers.filter(({ key }) => !answerText(answers, key));
+const fears = (worries ?? []).filter((w) =>
+  preview ? w?.worry : publicText(w?.worry) && publicText(w?.reply),
+);
 const bookHref = ctaHref(cta, '/contact/');
 const bookLabel = cta?.label || BOOK_LABEL;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-{rows.length > 0 && (
+{own.length + typed.length > 0 && (
   <section class="sx-faq e-band" aria-labelledby={headingId}>
     {fears.length > 0 && (
       <div class="sx-worries split mx-auto max-w-content px-m">
@@ -72,7 +94,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </p>
       </div>
       <ul class="e-qa">
-        {rows.map((q) => (
+        {own.map((q) => (
           <li>
             <details>
               <summary>{q.question}</summary>
@@ -81,6 +103,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
               </div>
             </details>
           </li>
+        ))}
+        {typed.map(({ q, a }) => (
+          <li>
+            <details>
+              <summary>{q}</summary>
+              <div class="e-qa__answer">
+                <p>{a}</p>
+              </div>
+            </details>
+          </li>
+        ))}
+        {missing.map(({ id }) => (
+          <Gap id={id} as="li" />
         ))}
       </ul>
     </div>

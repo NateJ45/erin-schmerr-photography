@@ -10,8 +10,8 @@
 //   - pick quotes here to choose them and their order, or
 //   - leave the list empty and the block shows every testimonial, featured
 //     first, then newest (self-filling, pageBuilderConfig.ts).
-// A testimonial that is not ticked "Confirmed" shows "Placeholder: replace with
-// a real client's words" above it, so a stand-in can never pass for a client.
+// A testimonial that is not ticked "Confirmed" is left off the public page, so a
+// stand-in can never pass for a client; the Studio's preview still shows it.
 // No colour field (rule 9): it sits on the plain page ground (sectionCadence.ts).
 // =============================================================================
 import { defineArrayMember, defineField, defineType } from 'sanity';
@@ -67,7 +67,7 @@ export const kindWords = defineType({
 // kindQuote (direction E, 2026-12-02): ONE family's words, centred and large, with
 // their place in the handwriting face under it (KindQuote.astro). The same
 // Testimonial documents as kindWords: pick one, or leave it empty for the first
-// featured (then newest). An unconfirmed quote keeps the placeholder line.
+// featured (then newest). With none confirmed the block is left off the page.
 export const kindQuote = defineType({
   name: 'kindQuote',
   title: 'One kind quote',

@@ -11,15 +11,16 @@
 //   3. a pull line in her voice beside two photographs side by side, on the shared .split;
 //   4. the ask in the page's one sage panel: GuideCapture, and the no-JS answers from
 //      /api/guide/ (`:target`: #guide-sent, #guide-ready, #guide-failed).
-// The words are in src/data/sitting-guide.ts (drafts in her voice, placeholders labelled).
+// The words are in src/data/sitting-guide.ts (drafts in her voice; what only she knows comes
+// from her answers in the Studio, and a note without one is not counted here or shown there).
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideCapture from '@/components/funnel/GuideCapture.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { getSiteSettings } from '@/lib/queries';
+import { getAnswers, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
-import { GUIDE, splitTurn } from '@/data/sitting-guide';
+import { GUIDE, guideChapters, splitTurn } from '@/data/sitting-guide';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import { jewelClass } from '@/lib/jewel-cadence';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
@@ -42,7 +43,8 @@ const schemas = [
     { name: 'The sitting guide', url: `${site.url}/guide/` },
   ]),
 ];
-const taste = GUIDE.chapters[0].notes.filter((n) => !n.placeholder).slice(0, 3);
+const chapters = guideChapters(await getAnswers());
+const taste = chapters[0].notes.slice(0, 3);
 const email = siteSettings?.email as string | undefined;
 ---
 
@@ -58,7 +60,7 @@ const email = siteSettings?.email as string | undefined;
       sub={GUIDE.dek}
     >
       <ul class="fo-promises" aria-label="What it covers">
-        {GUIDE.chapters.map((c) => (
+        {chapters.map((c) => (
           <li>{c.title}</li>
         ))}
       </ul>
@@ -79,7 +81,7 @@ const email = siteSettings?.email as string | undefined;
           </span>
         </h2>
         <ol class="gd-rows">
-          {GUIDE.chapters.map((c) => {
+          {chapters.map((c) => {
             const [a, turn, b] = splitTurn(c.title, c.turn);
             return (
               <li class="gd-rows__item">

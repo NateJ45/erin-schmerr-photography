@@ -24,8 +24,8 @@ export interface KindWordsDoc {
 /** The most rows the block draws (the schema allows eight picks). */
 export const KIND_WORDS_MAX = 8;
 
-/** The marker shown over a quote that is not a client's confirmed words. */
-export const KIND_WORDS_PLACEHOLDER = "Placeholder: replace with a real client's words";
+/** The marker over a quote that is not a client's confirmed words: Studio preview only. */
+export const KIND_WORDS_PLACEHOLDER = 'Not confirmed yet, so visitors do not see this';
 
 /**
  * The quotes to show. With picks, those documents in the editor's order (a pick
@@ -64,3 +64,8 @@ export function isPlaceholderQuote(doc: Pick<KindWordsDoc, 'quote' | 'confirmed'
   if (doc.confirmed !== true) return true;
   return /^\s*(replace this|placeholder)/i.test(doc.quote ?? '');
 }
+
+/** What a visitor may read: quotes somebody has confirmed, and nothing else. */
+export const confirmedQuotes = <T extends Pick<KindWordsDoc, 'quote' | 'confirmed'>>(
+  docs: readonly T[],
+): T[] => docs.filter((d) => !isPlaceholderQuote(d));

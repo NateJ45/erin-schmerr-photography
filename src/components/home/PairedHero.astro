@@ -19,8 +19,10 @@
 // in the test runs every visitor sees the first pair at rest and the words in place.
 // SELF_CONTAINED: draws its own ground (sectionCadence.ts). No colour field (rule 9).
 import { BOOK_LABEL } from '@/data/booking-label';
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
+import { wordsFor } from '@/lib/public-words';
 import { STAND_IN_PAIRS } from '@/lib/family-placeholders';
 import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
@@ -35,10 +37,10 @@ interface Props {
 }
 
 const { words, line, cta, pairs, headingId = 'paired-hero' } = Astro.props;
-const tall = (words ?? [])
-  .map((w) => w?.trim())
-  .filter(Boolean)
-  .slice(0, 3);
+const say = wordsFor(Astro.url);
+// The page's h1 is never empty: with no finished line it says plainly what the site is.
+const said = say(line) ?? 'Family photographs around Cincinnati and West Chester, Ohio.';
+const tall = (words ?? []).filter((w) => say(w)).slice(0, 3);
 const set = pairs?.length
   ? pairs.slice(0, 5).map((p, i) => ({
       left: p.left,
@@ -46,6 +48,7 @@ const set = pairs?.length
       standIns: STAND_IN_PAIRS[i % STAND_IN_PAIRS.length],
     }))
   : STAND_IN_PAIRS.map((standIns) => ({ left: null, right: null, standIns }));
+const stock = set.some((p) => !p.left?.asset || !p.right?.asset);
 const two = (n: number) => String(n).padStart(2, '0');
 const label = cta?.label || BOOK_LABEL;
 ---
@@ -81,8 +84,9 @@ const label = cta?.label || BOOK_LABEL;
     </p>
   )}
   <div class="ph__foot">
+    {stock && <Gap id="opening-photos" />}
     <h1 id={headingId} class="ph__line">
-      {line}
+      {said}
     </h1>
     <a class="fam-pill fam-pill--light" href={ctaHref(cta, '/contact/')}>
       {label}

@@ -4,9 +4,9 @@
 // Consult-first, the way the heirloom studios work: the page sells the conversation, not a
 // session. Rebuilt in direction E on 2026-12-02 (PR C of the inner-page rebuild). In order:
 //   1. The opener and the request on the shared .split (SplitOpener.astro): the headline, the
-//      line and the three promises (complimentary, no obligation, the reply time, which stays
-//      tagged "Placeholder" until she confirms it), then the request itself in the same wide
-//      track, all beside ONE tall photograph that sticks under the header from 64rem.
+//      line and the promises (complimentary, no obligation and, once she has typed it, how soon
+//      she replies), then the request itself in the same wide track, all beside ONE tall
+//      photograph that sticks under the header from 64rem.
 //   2. The request: ONE real <form> in four <fieldset> chapters (inputs on cream with
 //      hairlines, the Continue and Back pills, the rose "Book my consultation" pill):
 //        I.   Who it is for      four photo cards: family, portrait, model or creative, other
@@ -16,7 +16,9 @@
 //        IV.  How to reach you   name, email, optional phone
 //   3. What happens next: three short steps in the page's one sage panel (her own from the
 //      Studio's "Post-inquiry roadmap" when she writes them, else src/data/funnel.ts).
-//   4. Before you ask: the questions as a ruled list in the reading column.
+//   4. Before you ask: the questions as a ruled list in the reading column. What only Erin knows
+//      (the reply time, how a consultation is held) comes from her answers in the Studio
+//      (src/lib/answers.ts); while one is empty its line is left out.
 //   After sending, the opener, the form and the questions hide and "Thank you, <first name>.",
 //   her note, "Signed," and the sitting guide take their place, above the sage steps.
 //
@@ -30,6 +32,7 @@
 // The answers go in the email body through the contact route (/api/contact/, PORTS.md card
 // 45: honeypot, timing check, store first then notify) and never into Sanity.
 import { BOOK_HEADLINE, BOOK_SUBMIT } from '@/data/booking-label';
+import Gap from '@/components/Gap.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideInvite from '@/components/funnel/GuideInvite.astro';
@@ -37,6 +40,7 @@ import { realText } from '@/lib/page-meta';
 import type { ContactFormSettings, SanityImageObject } from '@/lib/pageBuilder.types';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import { BOOKING_CHOICES, BOOKING_KINDS, KIND_ORDER } from '@/lib/booking-message';
+import { answerText, replyPromise } from '@/lib/answers';
 import { KIND_LINES, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
 import '@/styles/page-booking.css';
 import { jewelClass } from '@/lib/jewel-cadence';
@@ -104,9 +108,18 @@ const availability = realText(settings?.availabilityNote);
 const intro = realText(settings?.formIntroNote);
 const thanksNote =
   realText(settings?.bookingThanksNote) ??
-  'Placeholder: a short thank-you in her own words, set in the Studio (Contact page, Thank-you note).';
-const thanksIsPlaceholder = !realText(settings?.bookingThanksNote);
+  'Thank you for telling me about it. I read every message myself.';
 const signature = realText(settings?.bookingSignature) ?? 'Erin';
+
+// ---- What only she knows: each line is there once she has typed the answer. --------------
+const reply = replyPromise(settings);
+const consultation = answerText(settings, 'answerConsultation');
+const promises = [...PROMISES, ...(reply ? [reply.replace(/\.$/, '')] : [])];
+const questions = QUESTIONS.flatMap((item) => {
+  if (!item.answer) return [item];
+  const a = answerText(settings, item.answer);
+  return a ? [{ ...item, a }] : [];
+});
 const headingId = 'booking-heading';
 ---
 
@@ -124,13 +137,13 @@ const headingId = 'booking-heading';
       id={headingId}
     >
       <ul class="fo-promises" aria-label="The consultation">
-        {PROMISES.map((p) => (
+        {promises.map((p) => (
           <li>
-            <span>{p.text}</span>
-            {!p.confirmed && <span class="ph-tag">Placeholder</span>}
+            <span>{p}</span>
           </li>
         ))}
       </ul>
+      {!reply && <Gap id="reply-time" />}
       <div slot="body" class="bk__main">
         <header class="bk__head">
           <p class="portfolio-label">Your request</p>
@@ -248,9 +261,7 @@ const headingId = 'booking-heading';
                           class="bk-card__img"
                         />
                       ) : (
-                        <span class="bk-card__ph" aria-hidden="true">
-                          Placeholder
-                        </span>
+                        <span class="bk-card__ph" aria-hidden="true" />
                       )}
                       <span
                         class="bk-card__num font-display"
@@ -328,7 +339,7 @@ const headingId = 'booking-heading';
                   </div>
                 </fieldset>
                 <fieldset class="bk__group">
-                  <legend class="bk__label">Studio or location</legend>
+                  <legend class="bk__label">Where you picture it</legend>
                   <div class="bk__chips">
                     {BOOKING_CHOICES.setting.map((c) => (
                       <label class="bk-chip">
@@ -623,10 +634,9 @@ const headingId = 'booking-heading';
       <H class="bk-sent__title font-display" data-bk-sent-heading>
         Thank you.
       </H>
-      <p class:list={['bk-sent__note', thanksIsPlaceholder && 'bk-sent__note--ph']}>{thanksNote}</p>
+      <p class="bk-sent__note">{thanksNote}</p>
       <p class="bk-sent__promise">
-        {PROMISES[2].text}, to arrange our conversation.
-        {!PROMISES[2].confirmed && <span class="ph-tag">Placeholder</span>}
+        I’ll write back to arrange our conversation.{reply && ` ${reply}`}
       </p>
       <p class="bk-sent__sign">
         <span class="portfolio-label">Signed,</span>
@@ -677,14 +687,15 @@ const headingId = 'booking-heading';
         Before you <em>ask</em>
       </Hc>
       <div class="bk-faq">
-        {QUESTIONS.map((item) => (
+        {!consultation && <Gap id="consultation" />}
+        {questions.map((item) => (
           <details class="bk-faq__item">
             <summary class="bk-faq__q">
               <span>{item.q}</span>
               <span class="bk-faq__icon" aria-hidden="true" />
             </summary>
             <div class="bk-faq__a">
-              <p class:list={[item.placeholder && 'bk-faq__ph']}>{item.a}</p>
+              <p>{item.a}</p>
               {item.link && (
                 <a class="bk-faq__link" href={item.link.href}>
                   {item.link.label}

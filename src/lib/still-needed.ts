@@ -1,0 +1,354 @@
+// Safe to edit by hand
+// =============================================================================
+// still-needed - everything the website is waiting for from Erin (2027-01-01)
+// =============================================================================
+// ONE list, read in three places, so they can never disagree:
+//   - Studio Home, "Still needed from you" (src/sanity/lightTable/StillNeeded.tsx): each row
+//     opens the exact field
+//   - the Checkup and "Before you publish" (stillNeededRule, in src/sanity/kit.config.ts)
+//   - the Live preview, where the gap is drawn in its place (src/components/Gap.astro)
+// The public page leaves the line or block out until it is in (src/lib/public-words.ts).
+//
+// Worked out from what is PUBLISHED; nothing is stored and nobody ticks anything. A need whose
+// block is not on the page at all does not apply, so deleting a section clears its rows.
+// Pure: no Sanity client, no React. Unit tests in still-needed.test.ts.
+// =============================================================================
+import { publicText, isHeld } from './public-words.ts';
+import type { CheckupRule } from './studio-checkup.ts';
+
+type Obj = Record<string, unknown>;
+export interface NeedDoc extends Obj {
+  _id: string;
+  _type: string;
+}
+
+/** Opens one field of one document in the Studio. */
+export interface NeedTarget {
+  doc: string;
+  type?: string;
+  field?: string;
+}
+
+interface Part extends NeedTarget {
+  done: boolean;
+}
+
+export type NeedPage = 'Home page' | 'Sessions page' | 'Booking and the guide' | 'Kind words';
+
+interface NeedSpec {
+  page: NeedPage;
+  /** What to send or type, in plain words. Also the label on the gap in the preview. */
+  title: string;
+  /** What visitors see until then. */
+  why: string;
+  parts: (docs: NeedDocs) => Part[];
+}
+
+export interface Need {
+  id: NeedId;
+  page: NeedPage;
+  title: string;
+  why: string;
+  have: number;
+  of: number;
+  done: boolean;
+  target: NeedTarget;
+}
+
+/** The published documents the list reads, by id. */
+export type NeedDocs = ReadonlyMap<string, NeedDoc>;
+
+/** What the Studio fetches for the list: three pages, the quotes, and the people credited. */
+export const NEEDS_QUERY =
+  '*[_id in ["homePage", "page-sessions", "contactPage"] || _type in ["testimonial", "collaborator"]]';
+
+export const publishedOnly = (docs: readonly NeedDoc[]): NeedDocs =>
+  new Map(docs.filter((d) => !/^(drafts|versions)\./.test(d._id)).map((d) => [d._id, d]));
+
+// ---- Reading the page builder ----------------------------------------------------------------
+
+const HOME = { doc: 'homePage' } as const;
+const SESSIONS = { doc: 'page-sessions', type: 'page' } as const;
+const CONTACT = { doc: 'contactPage' } as const;
+
+const list = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]).filter(Boolean) : []);
+const hasPhoto = (v: unknown): boolean => !!(v as { asset?: unknown } | null | undefined)?.asset;
+const filled = (v: unknown): boolean => !!publicText(v);
+const at = (key: unknown): string => `[_key=="${String(key)}"]`;
+
+/** The first block of a type on a page, unless it is hidden, with the path to it. */
+function block(docs: NeedDocs, id: string, type: string): { b: Obj; path: string } | null {
+  const b = list(docs.get(id)?.pageBuilder).find((s) => s._type === type && s.hidden !== true);
+  return b ? { b, path: `pageBuilder${at(b._key)}` } : null;
+}
+
+/** One answer typed on the Booking page's "Your answers" tab. */
+const answer = (field: string) => (docs: NeedDocs) => {
+  const contact = docs.get('contactPage');
+  return contact ? [{ ...CONTACT, field, done: filled(contact[field]) }] : [];
+};
+
+/** Frames that make "one whole session" read as one. */
+const SESSION_FRAMES = 5;
+
+// ---- The list, in the order it helps a parent most -------------------------------------------
+
+const SPECS = {
+  prices: {
+    page: 'Sessions page',
+    title: 'What each session starts at',
+    why: 'Until then the site names no price. Type it once: the home page shows it too.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionOffers');
+      if (!s) return [];
+      return list(s.b.offers)
+        .filter((o) => !isHeld(o))
+        .map((o) => ({
+          ...SESSIONS,
+          field: `${s.path}.offers${at(o._key)}.from`,
+          done: filled(o.from),
+        }));
+    },
+  },
+  'opening-photos': {
+    page: 'Home page',
+    title: 'Two family photographs for the opening',
+    why: 'They fill the first screen, side by side. Until then it shows stock pictures.',
+    parts: (docs) => {
+      const s = block(docs, 'homePage', 'pairedHero');
+      if (!s) return [];
+      const pairs = list(s.b.pairs);
+      if (!pairs.length) {
+        const empty = { ...HOME, field: `${s.path}.pairs`, done: false };
+        return [empty, empty];
+      }
+      return pairs.flatMap((p) =>
+        ['left', 'right'].map((side) => ({
+          ...HOME,
+          field: `${s.path}.pairs${at(p._key)}.${side}`,
+          done: hasPhoto(p[side]),
+        })),
+      );
+    },
+  },
+  'meet-photo': {
+    page: 'Home page',
+    title: 'A photograph of you',
+    why: 'Until then "Meet Erin" shows a stock picture of someone else.',
+    parts: (docs) => {
+      const s = block(docs, 'homePage', 'meetBand');
+      return s ? [{ ...HOME, field: `${s.path}.portrait`, done: hasPhoto(s.b.portrait) }] : [];
+    },
+  },
+  'session-photos': {
+    page: 'Home page',
+    title: 'One whole family session, five photographs or more',
+    why: 'In the order you took them. Until then the page shows stock pictures.',
+    parts: (docs) => {
+      const s = block(docs, 'homePage', 'sessionScroll');
+      if (!s) return [];
+      const frames = list(s.b.frames);
+      const count = Math.max(SESSION_FRAMES, frames.length);
+      return Array.from({ length: count }, (_, i) => ({
+        ...HOME,
+        field: frames[i] ? `${s.path}.frames${at(frames[i]._key)}.image` : `${s.path}.frames`,
+        done: hasPhoto(frames[i]?.image),
+      }));
+    },
+  },
+  'mini-dates': {
+    page: 'Home page',
+    title: 'Your next mini dates, each with a place and a photograph',
+    why: 'Until then the home page says minis run a few dates a year, and shows no dates.',
+    parts: (docs) => {
+      const s = block(docs, 'homePage', 'miniSessions');
+      if (!s) return [];
+      const tiles = list(s.b.tiles);
+      if (!tiles.length) return [{ ...HOME, field: `${s.path}.tiles`, done: false }];
+      return tiles.map((t) => ({
+        ...HOME,
+        field: `${s.path}.tiles${at(t._key)}.${filled(t.when) ? 'image' : 'when'}`,
+        done: filled(t.when) && hasPhoto(t.image),
+      }));
+    },
+  },
+  'wall-photo': {
+    page: 'Home page',
+    title: 'One wide photograph for prints and albums',
+    why: 'Ideally your work on a wall. Until then the band shows a stock picture.',
+    parts: (docs) => {
+      const s = block(docs, 'homePage', 'wallFeature');
+      return s ? [{ ...HOME, field: `${s.path}.image`, done: hasPhoto(s.b.image) }] : [];
+    },
+  },
+  'kind-words': {
+    page: 'Kind words',
+    title: 'Kind words from a family, with their yes',
+    why: 'Until one is ticked Confirmed, the home and About pages show no quote.',
+    parts: (docs) => {
+      const quotes = [...docs.values()].filter((d) => d._type === 'testimonial');
+      const ready = quotes.find((q) => q.confirmed === true && filled(q.quote));
+      const next = ready ?? quotes.find((q) => q.confirmed !== true);
+      return next ? [{ doc: next._id, type: 'testimonial', field: 'quote', done: !!ready }] : [];
+    },
+  },
+  'reply-time': {
+    page: 'Booking and the guide',
+    title: 'How soon you reply to a request',
+    why: 'Until then the site makes no promise about it.',
+    parts: answer('answerReply'),
+  },
+  consultation: {
+    page: 'Booking and the guide',
+    title: 'How long a consultation is, and how you hold it',
+    why: 'A call, a video call, in person? Until then the booking page leaves the question out.',
+    parts: answer('answerConsultation'),
+  },
+  'sitting-length': {
+    page: 'Booking and the guide',
+    title: 'How long a session usually runs',
+    why: 'Until then the guide and the Sessions page leave the question out.',
+    parts: answer('answerSittingLength'),
+  },
+  'hair-makeup': {
+    page: 'Booking and the guide',
+    title: 'Whether hair and makeup is part of a session',
+    why: 'Until then the site does not mention it.',
+    parts: answer('answerHairMakeup'),
+  },
+  'viewing-wait': {
+    page: 'Booking and the guide',
+    title: 'How soon people see their photographs',
+    why: 'Until then the site says you look at them together, and gives no time.',
+    parts: answer('answerViewing'),
+  },
+  'print-details': {
+    page: 'Sessions page',
+    title: 'Your papers, frames, album details and sizes',
+    why: 'The sizes typed there are our suggestion. Visitors see none of it until you confirm.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'heirloomsSpec');
+      if (!s) return [];
+      const specs = list(s.b.pieces).flatMap((p) =>
+        list(p.specs).map((spec) => ({
+          ...SESSIONS,
+          field: `${s.path}.pieces${at(p._key)}.specs${at(spec._key)}.value`,
+          done: filled(spec.value),
+        })),
+      );
+      const sizes = list(s.b.sizes).length
+        ? [
+            {
+              ...SESSIONS,
+              field: `${s.path}.sizesConfirmed`,
+              done: !isHeld(s.b, 'sizesConfirmed'),
+            },
+          ]
+        : [];
+      return [...specs, ...sizes];
+    },
+  },
+  'creative-details': {
+    page: 'Sessions page',
+    title: 'What each creative session includes',
+    why: 'The looks, hours, images and turnaround typed there are our suggestion, kept off the site.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionOffers');
+      if (!s) return [];
+      return list(s.b.offers)
+        .filter((o) => !isHeld(o) && list(o.tiers).length > 0)
+        .map((o) => ({
+          ...SESSIONS,
+          field: `${s.path}.offers${at(o._key)}.tiersConfirmed`,
+          done: !isHeld(o, 'tiersConfirmed'),
+        }));
+    },
+  },
+  'held-sessions': {
+    page: 'Sessions page',
+    title: 'Whether you offer digitals for new models',
+    why: 'We suggested it. Visitors do not see it until you confirm, or delete it if not.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionOffers');
+      if (!s) return [];
+      return list(s.b.offers)
+        .filter((o) => isHeld(o))
+        .map((o) => ({
+          ...SESSIONS,
+          field: `${s.path}.offers${at(o._key)}.confirmed`,
+          done: false,
+        }));
+    },
+  },
+  team: {
+    page: 'Sessions page',
+    title: 'Who does hair, makeup and styling with you',
+    why: 'Until a real name is in, the site leaves the team out. No team? Delete the section.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionTeam');
+      if (!s) return [];
+      return list(s.b.members).map((m) => {
+        const ref = (m.collaborator as { _ref?: string } | undefined)?._ref ?? '';
+        return {
+          ...SESSIONS,
+          field: `${s.path}.members${at(m._key)}`,
+          done: filled(docs.get(ref)?.name),
+        };
+      });
+    },
+  },
+} satisfies Record<string, NeedSpec>;
+
+export type NeedId = keyof typeof SPECS;
+export const NEED_IDS = Object.keys(SPECS) as NeedId[];
+
+/** The words for a gap in the preview. */
+export const needTitle = (id: NeedId): string => SPECS[id].title;
+
+/** Every need that applies to the site as it is published, done or not, in list order. */
+export function allNeeds(docs: NeedDocs): Need[] {
+  return NEED_IDS.flatMap((id) => {
+    const spec: NeedSpec = SPECS[id];
+    const parts = spec.parts(docs);
+    if (!parts.length) return [];
+    const have = parts.filter((p) => p.done).length;
+    const { doc, type, field } = parts.find((p) => !p.done) ?? parts[0];
+    return [
+      {
+        id,
+        page: spec.page,
+        title: spec.title,
+        why: spec.why,
+        have,
+        of: parts.length,
+        done: have === parts.length,
+        target: { doc, ...(type ? { type } : {}), ...(field ? { field } : {}) },
+      },
+    ];
+  });
+}
+
+/** Only what is still missing. */
+export const stillNeeded = (docs: NeedDocs): Need[] => allNeeds(docs).filter((n) => !n.done);
+
+/** The same list, in the Checkup and on "Before you publish". */
+export function stillNeededRule(): CheckupRule {
+  return {
+    id: 'still-needed',
+    run: ({ published }) => {
+      const needs = stillNeeded(publishedOnly(published as NeedDoc[]));
+      if (!needs.length) return null;
+      const n = needs.length;
+      return {
+        severity: 'Needs doing',
+        label: `${n} ${n === 1 ? 'thing' : 'things'} only you can supply`,
+        detail:
+          'Stock pictures, prices, dates and details. Visitors never see the unfinished words, but the pages are thinner until these are in.',
+        target: needs[0].target,
+        targetLabel: n === 1 ? 'Open it' : 'Open the first one',
+        items: needs.map((need) => ({ name: need.title, target: need.target })),
+        itemLabel: 'Still needed from you',
+      };
+    },
+  };
+}

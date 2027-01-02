@@ -7,9 +7,14 @@
 // Shoulders, the intro and a white "Ask about prints" pill bottom-left over a scrim. Under it,
 // on the cream ground, the pieces as numbered lines between hairlines (with their specs) and
 // the wall sizes as plain lines, so nothing typed in the Studio is lost.
+//
+// A detail with no real value yet is left out, and the sizes wait for "These are the sizes I
+// sell" (2027-01-01, src/lib/public-words.ts). The Studio's preview still shows both.
 // SELF_CONTAINED: the photo is its ground, then cream. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import type { ProjectedHeirloomsSpecSection } from '@/lib/pageBuilder.types';
+import { inPreview, publicText, wordsFor } from '@/lib/public-words';
 import '@/styles/home-families.css';
 import '@/styles/page-sessions.css';
 
@@ -21,16 +26,22 @@ const {
   intro,
   pieces,
   sizesHeading = 'Wall art, by size',
+  sizesConfirmed,
   sizes,
   walls,
   headingId = 'heirlooms',
 } = Astro.props;
-const items = (pieces ?? []).filter((p) => p?.name);
+const say = wordsFor(Astro.url);
+const items = (pieces ?? []).filter((p) => say(p?.name));
 const lead =
   items.flatMap((p) => p.photos ?? []).find((p) => p?.asset) ??
   (walls ?? []).find((w) => w?.asset) ??
   null;
-const sizeRows = (sizes ?? []).filter((s) => s?.name);
+const sizesHeld = sizesConfirmed === false;
+const sizeRows =
+  sizesHeld && !inPreview(Astro.url) ? [] : (sizes ?? []).filter((s) => say(s?.name));
+const unfinished =
+  sizesHeld || items.some((p) => (p.specs ?? []).some((s) => !publicText(s?.value)));
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -41,16 +52,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="wall__words">
         {eyebrow && <p class="sx-heir__eyebrow">{eyebrow}</p>}
         <h2 id={headingId}>{heading}</h2>
-        {intro && <p>{intro}</p>}
+        {say(intro) && <p>{intro}</p>}
         <a class="fam-pill fam-pill--light" href="/contact/">
           Ask about prints
         </a>
       </div>
     </div>
-    <div class="sx-heir__detail mx-auto max-w-content px-m">
+    <div
+      class:list={[
+        'sx-heir__detail mx-auto max-w-content px-m',
+        sizeRows.length === 0 && 'sx-heir__detail--pieces',
+      ]}
+    >
+      {unfinished && <Gap id="print-details" />}
       <ol class="e-lines e-lines--cream">
         {items.map((piece, i) => {
-          const specs = (piece.specs ?? []).filter((s) => s?.label);
+          const specs = (piece.specs ?? []).filter((s) => s?.label && say(s?.value));
           return (
             <li>
               <span class="e-lines__n" aria-hidden="true">
@@ -59,13 +76,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
               <div>
                 <b>{piece.name}</b>
                 {piece.kind && <small>{piece.kind}</small>}
-                {piece.body && <p>{piece.body}</p>}
+                {say(piece.body) && <p>{piece.body}</p>}
                 {specs.length > 0 && (
                   <dl class="sx-specs">
                     {specs.map((s) => (
                       <div>
                         <dt>{s.label}</dt>
-                        <dd>{s.value || ''}</dd>
+                        <dd>{s.value}</dd>
                       </div>
                     ))}
                   </dl>

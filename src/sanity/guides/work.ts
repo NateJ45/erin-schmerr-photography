@@ -468,7 +468,7 @@ export const pressGuides: Guide[] = [
       { kind: 'h', text: 'When to tick Confirmed' },
       {
         kind: 'p',
-        text: 'Tick it when the words are really theirs and they are happy to be quoted. Until then the website marks the quote as a placeholder.',
+        text: 'Tick it when the words are really theirs and they are happy to be quoted. Until then the website does not show the quote.',
       },
       {
         kind: 'p',

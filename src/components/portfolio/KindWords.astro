@@ -9,10 +9,10 @@
 // hairlines between rows.
 //
 // The words come from Testimonial documents (the block's picks, in order, or
-// every testimonial; src/lib/kind-words.ts). A quote not ticked Confirmed in
-// the Studio carries "Placeholder: replace with a real client's words" above
-// it, and a missing portrait draws FocusImage's labelled placeholder, so a
-// stand-in never passes for a client.
+// every testimonial; src/lib/kind-words.ts). Visitors see confirmed quotes only,
+// so with none the block is not there at all (2027-01-01); the Studio's preview
+// shows the rest with a line saying they are not confirmed. A quote with no
+// portrait is words alone, on the full width.
 //
 // "One at a time" (crossfade): with motion allowed and two or more quotes, the
 // rows stack in one place and cross-fade slowly (1.6s, every 8s), pausing on
@@ -22,11 +22,14 @@
 // plain list, which is also how it prints.
 //
 // SELF_CONTAINED: plain page ground (sectionCadence.ts). No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { sanityFetch } from '@/lib/sanity';
-import { PHOTO_PROJECTION, placeholderPhoto } from '@/lib/portfolio';
+import { PHOTO_PROJECTION } from '@/lib/portfolio';
 import { emphasisRuns } from '@/lib/about-page';
+import { inPreview } from '@/lib/public-words';
 import {
+  confirmedQuotes,
   isPlaceholderQuote,
   kindWordsEntries,
   KIND_WORDS_PLACEHOLDER,
@@ -51,7 +54,9 @@ const docs = await sanityFetch<KindWordsDoc>(
   {},
   [],
 );
-const entries = kindWordsEntries(docs, quotes);
+const picked = kindWordsEntries(docs, quotes);
+const entries = inPreview(Astro.url) ? picked : confirmedQuotes(picked);
+const waiting = confirmedQuotes(picked).length === 0;
 const fade = crossfade && entries.length > 1;
 const titleRuns = emphasisRuns(heading?.trim() || 'Kind _words_');
 const two = (n: number) => String(n).padStart(2, '0');
@@ -60,6 +65,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 {entries.length > 0 && (
   <section class="kw bg-background" aria-labelledby={headingId} data-kind-words>
     <div class="mx-auto max-w-content px-m py-section-lg">
+      {waiting && <Gap id="kind-words" />}
       <header class="kw__head">
         <h2 id={headingId} class="kw__title font-display">
           {titleRuns.map((r) => (r.italic ? <em>{r.text}</em> : r.text))}
@@ -78,21 +84,27 @@ const two = (n: number) => String(n).padStart(2, '0');
       <ol class="kw__rows list-none" data-kw-rows data-kw-fade={fade ? 'on' : undefined}>
         {entries.map((d, i) => {
           const placeholder = isPlaceholderQuote(d);
-          const name = d.attribution?.trim() || 'Client name';
+          const name = d.attribution?.trim();
           return (
-            <li class="kw__row" data-kw-row data-active={i === 0 ? '' : undefined}>
+            <li
+              class:list={['kw__row', !d.photo?.asset && 'kw__row--words']}
+              data-kw-row
+              data-active={i === 0 ? '' : undefined}
+            >
               <span class="kw__num portfolio-label" aria-hidden="true">
                 No. {two(i + 1)}
               </span>
-              <div class="kw__portrait">
-                <FocusImage
-                  photo={d.photo?.asset ? d.photo : placeholderPhoto(i, 'Portrait to come')}
-                  width={480}
-                  crop={1}
-                  sizes="(min-width: 64rem) 15rem, 40vw"
-                  alt={d.photo?.asset ? (d.photo.alt ?? `Portrait of ${name}`) : ''}
-                />
-              </div>
+              {d.photo?.asset && (
+                <div class="kw__portrait">
+                  <FocusImage
+                    photo={d.photo}
+                    width={480}
+                    crop={1}
+                    sizes="(min-width: 64rem) 15rem, 40vw"
+                    alt={d.photo.alt ?? (name ? `Portrait of ${name}` : '')}
+                  />
+                </div>
+              )}
               <figure class="kw__words">
                 {placeholder && <p class="kw__flag portfolio-label">{KIND_WORDS_PLACEHOLDER}</p>}
                 <blockquote class="kw__quote font-display">
@@ -104,7 +116,7 @@ const two = (n: number) => String(n).padStart(2, '0');
                   </p>
                 </blockquote>
                 <figcaption class="kw__credit">
-                  <span class="kw__name">{name}</span>
+                  {name && <span class="kw__name">{name}</span>}
                   {d.sessionType?.trim() && <span class="kw__session">{d.sessionType.trim()}</span>}
                 </figcaption>
               </figure>

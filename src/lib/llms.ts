@@ -19,6 +19,7 @@
 // =============================================================================
 
 import { plainText, realFaqs, realText } from './page-meta.ts';
+import { isHeld } from './public-words.ts';
 
 export interface LlmsStory {
   _id?: string | null;
@@ -193,7 +194,17 @@ export function buildLlmsTxt(d: LlmsData): string {
 /** /llms-full.txt: the same, with the words inlined. */
 export function buildLlmsFull(d: LlmsData): string {
   const about = (d.aboutSections ?? []).flatMap(sectionText);
-  const sessions = (d.sessionsSections ?? []) as Array<Record<string, unknown>>;
+  // What a visitor sees and no more: no hidden block, no step waiting for Erin, and no team
+  // until it has a real name in it (src/lib/public-words.ts).
+  const sessions = ((d.sessionsSections ?? []) as Array<Record<string, unknown>>).filter(
+    (s) =>
+      s &&
+      s.hidden !== true &&
+      (s._type !== 'sessionTeam' ||
+        ((s.members as Array<{ person?: { name?: string } | null }>) ?? []).some((m) =>
+          realText(m?.person?.name),
+        )),
+  );
   // The fold-out questions, and the steps, of either the builder kit's blocks or the Sessions
   // page's own (sessionSections.ts); a type missing from the dataset matches nothing.
   const QA_TYPES = new Set(['accordionSection', 'sessionQuestions']);
@@ -208,8 +219,8 @@ export function buildLlmsFull(d: LlmsData): string {
   const steps = sessions
     .filter((s) => STEP_TYPES.has(String(s?._type)))
     .flatMap((s) => (s.steps as Array<{ title?: string; body?: unknown }>) ?? [])
-    .filter((st) => realText(st?.title))
-    .map((st) => `- ${st.title}: ${plainText(st.body)}`);
+    .filter((st) => !isHeld(st) && realText(st?.title))
+    .map((st) => [`- ${st.title}`, realText(plainText(st.body))].filter(Boolean).join(': '));
   const faqs = realFaqs(
     sessions
       .filter((s) => QA_TYPES.has(String(s?._type)))

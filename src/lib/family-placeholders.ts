@@ -55,15 +55,16 @@ export const STAND_IN_PAIRS: [string, string][] = [
   ['p11', 'p06'],
 ];
 
-/** One session in order, for sessionScroll: [id, caption, width]. */
-export const STAND_IN_SESSION: [string, string, 'full' | 'half'][] = [
-  ['p03', '5:40pm, the walk out', 'full'],
-  ['p09', 'New boots', 'half'],
-  ['p13', 'The twirl', 'half'],
-  ['p17', 'Top of the hill', 'full'],
-  ['p07', 'Wishes', 'half'],
-  ['p18', 'Back home, the baby', 'half'],
-  ['p02', '7:10pm, last light', 'full'],
+/** One session in order, for sessionScroll: [id, width]. No captions: a made-up time or place
+ *  under a stock picture would read as hers. */
+export const STAND_IN_SESSION: [string, 'full' | 'half'][] = [
+  ['p03', 'full'],
+  ['p09', 'half'],
+  ['p13', 'half'],
+  ['p17', 'full'],
+  ['p07', 'half'],
+  ['p18', 'half'],
+  ['p02', 'full'],
 ];
 
 /** The mini-session tiles' stand-ins, in order. */

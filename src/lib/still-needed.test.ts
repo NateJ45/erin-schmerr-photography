@@ -1,0 +1,121 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  allNeeds,
+  NEED_IDS,
+  needTitle,
+  publishedOnly,
+  stillNeeded,
+  stillNeededRule,
+  type NeedDoc,
+} from './still-needed.ts';
+import type { CheckupContext } from './studio-checkup.ts';
+
+const photo = { asset: { _ref: 'image-x' } };
+const home = (...blocks: object[]): NeedDoc => ({
+  _id: 'homePage',
+  _type: 'homePage',
+  pageBuilder: blocks,
+});
+const need = (docs: NeedDoc[], id: string) =>
+  allNeeds(publishedOnly(docs)).find((n) => n.id === id);
+
+describe('still-needed', () => {
+  it('opens the first field that is empty, by its key', () => {
+    const page: NeedDoc = {
+      _id: 'page-sessions',
+      _type: 'page',
+      pageBuilder: [
+        {
+          _type: 'sessionOffers',
+          _key: 'offers',
+          offers: [
+            { _key: 'a', name: 'Families', from: 'the price' },
+            { _key: 'b', name: 'Creative', from: '$[price]' },
+            { _key: 'c', name: 'Digitals', confirmed: false },
+          ],
+        },
+      ],
+    };
+    const prices = need([page], 'prices')!;
+    // The offer she has not confirmed is not asked for a price; it has a row of its own.
+    assert.deepEqual([prices.have, prices.of, prices.done], [1, 2, false]);
+    assert.deepEqual(prices.target, {
+      doc: 'page-sessions',
+      type: 'page',
+      field: 'pageBuilder[_key=="offers"].offers[_key=="b"].from',
+    });
+    assert.equal(need([page], 'held-sessions')!.done, false);
+  });
+
+  it('counts every stock picture on the home page as unfinished', () => {
+    const doc = home(
+      { _type: 'pairedHero', _key: 'hero' },
+      { _type: 'meetBand', _key: 'meet' },
+      { _type: 'sessionScroll', _key: 'scroll' },
+      { _type: 'wallFeature', _key: 'wall' },
+    );
+    const ids = stillNeeded(publishedOnly([doc])).map((n) => n.id);
+    assert.deepEqual(ids, ['opening-photos', 'meet-photo', 'session-photos', 'wall-photo']);
+    const half = home({
+      _type: 'pairedHero',
+      _key: 'hero',
+      pairs: [{ _key: 'p', left: photo, right: null }],
+    });
+    const hero = need([half], 'opening-photos')!;
+    assert.deepEqual([hero.have, hero.of], [1, 2]);
+    assert.equal(hero.target.field, 'pageBuilder[_key=="hero"].pairs[_key=="p"].right');
+  });
+
+  it('asks nothing about a block that is hidden or gone', () => {
+    assert.equal(need([home()], 'mini-dates'), undefined);
+    const hidden = home({ _type: 'miniSessions', _key: 'm', hidden: true });
+    assert.equal(need([hidden], 'mini-dates'), undefined);
+  });
+
+  it('a mini date needs a real date and a photograph', () => {
+    const tile = (when: string, image?: object) =>
+      home({ _type: 'miniSessions', _key: 'm', tiles: [{ _key: 't', when, image }] });
+    assert.match(need([tile('[date], [place]')], 'mini-dates')!.target.field!, /\.when$/);
+    assert.match(need([tile('Saturday, Sharon Woods')], 'mini-dates')!.target.field!, /\.image$/);
+    assert.equal(need([tile('Saturday, Sharon Woods', photo)], 'mini-dates')!.done, true);
+  });
+
+  it('one confirmed quote is enough, and drafts do not count', () => {
+    const quote = (over: object): NeedDoc => ({
+      _id: 't1',
+      _type: 'testimonial',
+      quote: 'They still talk about that afternoon.',
+      ...over,
+    });
+    assert.equal(need([quote({ confirmed: false })], 'kind-words')!.done, false);
+    assert.equal(need([quote({ confirmed: true })], 'kind-words')!.done, true);
+    const draft = quote({ _id: 'drafts.t1', confirmed: true });
+    assert.equal(need([quote({ confirmed: false }), draft], 'kind-words')!.done, false);
+  });
+
+  it('the Checkup says the same, and goes quiet when nothing is left', () => {
+    const rule = stillNeededRule();
+    const run = (docs: NeedDoc[]) => rule.run({ published: docs } as unknown as CheckupContext);
+    const found = run([home({ _type: 'wallFeature', _key: 'wall' })])!;
+    assert.equal(found.label, '1 thing only you can supply');
+    assert.equal(found.items!.length, 1);
+    assert.equal(run([home({ _type: 'wallFeature', _key: 'wall', image: photo })]), null);
+  });
+
+  it('every gap drawn in the preview is on the list, and every row has words', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) =>
+      f.endsWith('.astro'),
+    );
+    const used = new Set(
+      files.flatMap((f) =>
+        [...readFileSync(join('src', f), 'utf8').matchAll(/<Gap\s+id="([^"]+)"/g)].map((m) => m[1]),
+      ),
+    );
+    for (const id of used) assert.ok((NEED_IDS as string[]).includes(id), `${id} is not a need`);
+    for (const id of NEED_IDS)
+      assert.ok(needTitle(id).length > 10 && needTitle(id).length < 70, id);
+  });
+});

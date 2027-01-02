@@ -10,6 +10,7 @@
 import PortableText from '@/components/PortableText';
 import type { ProjectedInvestmentNoteSection } from '@/lib/pageBuilder.types';
 import type { PortableTextBlock } from '@portabletext/types';
+import { publicText } from '@/lib/public-words';
 import { figure } from '@/lib/sessions';
 import '@/styles/page-sessions.css';
 
@@ -29,9 +30,11 @@ const {
   headingId = 'investment-note',
 } = Astro.props;
 const hasBody = Array.isArray(body) && body.length > 0;
-const rangeText = figure(range);
-const feeText = figure(fee);
-const hasLedger = !!(rangeText || feeText || feeNote || financingNote);
+const rangeText = publicText(range) && figure(range);
+const feeText = publicText(fee) && figure(fee);
+const feeLine = publicText(feeNote);
+const plans = publicText(financingNote);
+const hasLedger = !!(rangeText || feeText || feeLine || plans);
 ---
 
 {hasBody && (
@@ -56,19 +59,19 @@ const hasLedger = !!(rangeText || feeText || feeNote || financingNote);
                 <dd>{rangeText}</dd>
               </div>
             )}
-            {(feeText || feeNote) && (
+            {(feeText || feeLine) && (
               <div>
                 <dt>{feeLabel}</dt>
                 <dd>
                   {feeText && <b>{feeText}</b>}
-                  {feeNote && <span>{feeNote}</span>}
+                  {feeLine && <span>{feeLine}</span>}
                 </dd>
               </div>
             )}
-            {financingNote && (
+            {plans && (
               <div>
                 <dt class="sr-only">Payment plans</dt>
-                <dd>{financingNote}</dd>
+                <dd>{plans}</dd>
               </div>
             )}
           </dl>

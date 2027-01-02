@@ -457,6 +457,14 @@ export const heirloomsSpec = defineType({
       validation: (Rule) => Rule.max(60),
     }),
     defineField({
+      name: 'sizesConfirmed',
+      title: 'These are the sizes I sell',
+      type: 'boolean',
+      initialValue: true,
+      description: 'Switched off, visitors do not see the sizes. The preview still does.',
+      hidden: ({ parent }) => !parent?.sizes?.length,
+    }),
+    defineField({
       name: 'sizes',
       title: 'Wall-art sizes (optional)',
       type: 'array',
@@ -739,6 +747,13 @@ export const sessionOffers = defineType({
           title: 'Offer',
           fields: [
             defineField({
+              name: 'confirmed',
+              title: 'I offer this',
+              type: 'boolean',
+              initialValue: true,
+              description: 'Switched off, visitors do not see it. The preview still does.',
+            }),
+            defineField({
               name: 'kicker',
               title: 'Who it is for (small line above the name)',
               type: 'string',
@@ -778,6 +793,15 @@ export const sessionOffers = defineType({
               type: 'string',
               description: 'Typed exactly as it should read. Empty hides the line.',
               validation: (Rule) => Rule.max(40),
+            }),
+            defineField({
+              name: 'tiersConfirmed',
+              title: 'The tiers below are right',
+              type: 'boolean',
+              initialValue: true,
+              description:
+                'Switched off, visitors do not see the tiers or what each includes. The preview still does.',
+              hidden: ({ parent }) => !parent?.tiers?.length,
             }),
             defineField({
               name: 'tiers',
@@ -861,7 +885,14 @@ export const sessionOffers = defineType({
               ],
             }),
           ],
-          preview: { select: { title: 'name', subtitle: 'kicker', media: 'photo' } },
+          preview: {
+            select: { title: 'name', kicker: 'kicker', media: 'photo', confirmed: 'confirmed' },
+            prepare: ({ title, kicker, media, confirmed }) => ({
+              title,
+              subtitle: confirmed === false ? 'Not on the website yet' : kicker,
+              media,
+            }),
+          },
         }),
       ],
     }),

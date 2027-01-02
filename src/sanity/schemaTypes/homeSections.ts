@@ -76,7 +76,7 @@ export const pairedHero = defineType({
       title: 'Photo pairs',
       type: 'array',
       description:
-        'Each pair shows together, left and right. Choose pairs that look good beside each other. Up to five; empty shows stand-ins.',
+        'Each pair shows together, left and right. Choose pairs that look good beside each other. Up to five. Until you add one, the website shows stock pictures.',
       validation: (Rule) => Rule.max(5),
       of: [
         defineArrayMember({
@@ -206,7 +206,8 @@ export const sessionScroll = defineType({
               name: 'price',
               title: 'Starting price',
               type: 'string',
-              description: 'As it should read, for example "from $650". Leave empty to hide.',
+              description:
+                'Leave empty: the website uses the price on the Sessions page for the session of the same name. Type here only to say something different.',
               validation: (Rule) => Rule.max(24),
             }),
           ],
@@ -312,7 +313,8 @@ export const miniSessions = defineType({
               name: 'when',
               title: 'When and where',
               type: 'string',
-              description: 'For example "Sat 14 June, Voice of America Park".',
+              description:
+                'For example "Sat 14 June, Voice of America Park". A date shows on the website once this is filled.',
               validation: (Rule) => Rule.max(60),
             }),
             defineField({

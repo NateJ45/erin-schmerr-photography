@@ -12,6 +12,7 @@
 // field (rule 1). Either missing shows a labelled stand-in. With no line the band is hidden.
 // SELF_CONTAINED: plain cream ground. No motion.
 import PhotoPairOpener from '@/components/shared/PhotoPairOpener.astro';
+import { wordsFor } from '@/lib/public-words';
 import { splitTurn } from '@/lib/sessions';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/page-sessions.css';
@@ -28,6 +29,7 @@ interface Props {
 }
 
 const { line, turn, intro, photo, partner, headingId = 'sessions-opening' } = Astro.props;
+const say = wordsFor(Astro.url);
 const parts = splitTurn(line, turn);
 // A turn at the very start would leave no heading words: the line then reads whole.
 const heading = parts && parts[0].trim() ? parts[0].trim() : (line ?? '');
@@ -42,7 +44,7 @@ const pen = parts && parts[0].trim() ? `${parts[1]}${parts[2]}`.trim() : undefin
     standIns={['p03', 'p17']}
     heading={heading}
     pen={pen}
-    line={intro}
+    line={say(intro)}
     headingId={headingId}
   />
 )}

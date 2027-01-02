@@ -13,6 +13,7 @@ export const contactPage = defineType({
   // Marketing copy is locked and structural — edit fields directly in Studio, not Canvas.
   options: { canvasApp: { exclude: true } },
   groups: [
+    { name: 'answers', title: 'Your answers' },
     { name: 'seo', title: 'SEO' },
     { name: 'hero', title: 'Hero' },
     { name: 'form', title: 'Form intro + expectations' },
@@ -20,6 +21,54 @@ export const contactPage = defineType({
     { name: 'pageBuilder', title: 'Page layout' },
   ],
   fields: [
+    // Five facts only she knows, each typed once and read wherever it belongs: this page, the
+    // sitting guide and the Sessions page (src/lib/answers.ts). Empty, the site leaves the line
+    // out; the Studio Home lists what is still missing (src/lib/still-needed.ts).
+    defineField({
+      name: 'answerReply',
+      title: 'How soon do you reply?',
+      type: 'string',
+      group: 'answers',
+      description:
+        'A full sentence, as visitors will read it: "I reply within two days." Shown on this page and at the foot of Sessions.',
+      validation: (Rule) => Rule.max(80),
+    }),
+    defineField({
+      name: 'answerConsultation',
+      title: 'How long is a consultation, and how do you hold it?',
+      type: 'text',
+      rows: 2,
+      group: 'answers',
+      description: 'For example "About twenty minutes, by phone or video." Shown on this page.',
+      validation: (Rule) => Rule.max(240),
+    }),
+    defineField({
+      name: 'answerSittingLength',
+      title: 'How long does a session usually run?',
+      type: 'text',
+      rows: 2,
+      group: 'answers',
+      description: 'Shown in the sitting guide and on the Sessions page.',
+      validation: (Rule) => Rule.max(240),
+    }),
+    defineField({
+      name: 'answerHairMakeup',
+      title: 'Is hair and makeup part of a session?',
+      type: 'text',
+      rows: 2,
+      group: 'answers',
+      description: 'And who does it, if so. Shown in the sitting guide and on the Sessions page.',
+      validation: (Rule) => Rule.max(240),
+    }),
+    defineField({
+      name: 'answerViewing',
+      title: 'How soon do people see their photographs?',
+      type: 'text',
+      rows: 2,
+      group: 'answers',
+      description: 'Shown in the sitting guide and on the Sessions page.',
+      validation: (Rule) => Rule.max(240),
+    }),
     defineField({
       name: 'seoTitle',
       title: 'SEO title',

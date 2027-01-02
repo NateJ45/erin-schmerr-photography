@@ -17,8 +17,12 @@
 // by side. Below 860px the panel sits on top and the photos follow. Each photo rises in as it
 // arrives through the site's own [data-reveal] (scoped to html.motion, so at rest without it).
 // SELF_CONTAINED: draws its own ground. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
+import { publicText, wordsFor } from '@/lib/public-words';
+import { getSessionPrices } from '@/lib/queries';
+import { fromPrice, priceFor } from '@/lib/sessions';
 import { isBookingHref } from '@/lib/booking-href';
 import { sessionBookingHref } from '@/lib/booking-link';
 import { STAND_IN_SESSION } from '@/lib/family-placeholders';
@@ -43,19 +47,33 @@ interface Props {
 }
 
 const { heading, penWords, intro, sessions, cta, frames, headingId = 'work' } = Astro.props;
+const say = wordsFor(Astro.url);
+
+// A row's price is its own when one is typed here, else the one on the Sessions page for the
+// session of the same name, so a price is typed once. None yet: the row simply has no price.
+const offers = await getSessionPrices();
+const priced = (sessions ?? [])
+  .filter((s) => say(s.name))
+  .map((s) => ({
+    ...s,
+    note: say(s.note),
+    price: publicText(s.price) ?? fromPrice(priceFor(offers, s.name)),
+  }));
+const unpriced = priced.length > 0 && priced.every((s) => !s.price);
+const stock = !frames?.length || frames.some((f) => !f.image?.asset);
 
 type Shown = { key: string; caption?: string; image?: SanityImageObject | null; standIn: string };
 const list: (Shown & { half: boolean })[] = frames?.length
   ? frames.map((f, i) => ({
       key: f._key,
-      caption: f.caption,
+      // A caption belongs to her photograph: a stand-in never carries one.
+      caption: f.image?.asset ? say(f.caption) : undefined,
       image: f.image,
       standIn: STAND_IN_SESSION[i % STAND_IN_SESSION.length][0],
       half: f.frameWidth === 'half',
     }))
-  : STAND_IN_SESSION.map(([standIn, caption, width], i) => ({
+  : STAND_IN_SESSION.map(([standIn, width], i) => ({
       key: `stand-in-${i}`,
-      caption,
       standIn,
       half: width === 'half',
     }));
@@ -83,10 +101,10 @@ for (let i = 0; i < list.length; i++) {
         {heading}
         {penWords && <em class="work__pen">{penWords}</em>}
       </h2>
-      {intro && <p class="work__intro">{intro}</p>}
-      {sessions && sessions.length > 0 && (
+      {say(intro) && <p class="work__intro">{intro}</p>}
+      {priced.length > 0 && (
         <ul class="work__sessions">
-          {sessions.map((s) => (
+          {priced.map((s) => (
             <li>
               <a class="work__session" href={sessionHref(s.name)}>
                 <span class="work__session-words">
@@ -104,6 +122,8 @@ for (let i = 0; i < list.length; i++) {
           ))}
         </ul>
       )}
+      {unpriced && <Gap id="prices" />}
+      {stock && <Gap id="session-photos" />}
     </div>
     {cta?.label && (
       <a

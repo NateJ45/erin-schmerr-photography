@@ -4,8 +4,10 @@
 // full-bleed photograph. A tall Big Shoulders heading, one line and a white button sit
 // bottom-left over a scrim that darkens from the left, so the words read on any photo.
 // SELF_CONTAINED: the photo is its ground. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
+import { wordsFor } from '@/lib/public-words';
 import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
 
@@ -18,13 +20,15 @@ interface Props {
 }
 
 const { image, heading, body, cta, headingId = 'wall' } = Astro.props;
+const say = wordsFor(Astro.url);
 ---
 
 <section class="wall" id="wall" aria-labelledby={headingId}>
   <FamilyPhoto image={image} standIn="p05" width={1600} sizes="100vw" />
   <div class="wall__words">
+    {!image?.asset && <Gap id="wall-photo" />}
     <h2 id={headingId}>{heading}</h2>
-    {body && <p>{body}</p>}
+    {say(body) && <p>{body}</p>}
     {cta?.label && (
       <a class="fam-pill fam-pill--light" href={ctaHref(cta)}>
         {cta.label}

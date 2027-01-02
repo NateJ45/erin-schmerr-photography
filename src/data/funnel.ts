@@ -4,23 +4,15 @@
 // for her to approve or rewrite (docs/PENDING.md, "The consultation page"). Nothing is copied
 // from another photographer, and nothing here names a price.
 //
-// `confirmed: false` marks a fact only she can confirm; the page prints it with a small
-// "Placeholder" tag until it is flipped to true. Her own steps, typed in the Studio (Contact
-// page, "Post-inquiry roadmap"), replace STEPS automatically.
+// A fact only she knows is never written here: it is an answer she types in the Studio
+// (src/lib/answers.ts), and its line is left out until she has (2027-01-01). Her own steps,
+// typed in the Studio (Contact page, "Post-inquiry roadmap"), replace STEPS automatically.
 
+import type { AnswerKey } from '@/lib/answers';
 import type { BookingKind } from '@/lib/booking-message';
 
-export interface FunnelPromise {
-  text: string;
-  confirmed: boolean;
-}
-
-/** The three lines beside the headline and the form. */
-export const PROMISES: FunnelPromise[] = [
-  { text: 'Complimentary', confirmed: true },
-  { text: 'No obligation', confirmed: true },
-  { text: 'I reply within one business day', confirmed: false },
-];
+/** Beside the headline. Her reply time joins them once she has typed it. */
+export const PROMISES = ['Complimentary', 'No obligation'];
 
 /** "What happens next" (2026-12-02, PR C): three short steps in the sage panel, used until
  *  she writes her own (the first three of hers are shown). */
@@ -35,7 +27,7 @@ export const STEPS = [
   },
   {
     title: 'The sitting',
-    body: 'Unhurried and guided. Afterwards we choose the portraits you love, together.',
+    body: 'Outdoors or in your own home, unhurried and guided. Afterwards we choose the portraits you love, together.',
   },
 ];
 
@@ -49,8 +41,10 @@ export const KIND_LINES: Record<BookingKind, string> = {
 
 export interface Question {
   q: string;
+  /** The answer, or empty when it is one of hers (`answer`). */
   a: string;
-  placeholder?: boolean;
+  /** Hers to type in the Studio; the question is left out until she has. */
+  answer?: AnswerKey;
   /** A link at the end of the answer. */
   link?: { label: string; href: string };
 }
@@ -63,12 +57,12 @@ export const QUESTIONS: Question[] = [
   },
   {
     q: 'How long is it, and where?',
-    a: 'Placeholder: how long a consultation usually runs, and whether it is a call, a video call or a coffee.',
-    placeholder: true,
+    a: '',
+    answer: 'answerConsultation',
   },
   {
     q: 'Where do sittings happen?',
-    a: 'Around Cincinnati and West Chester, Ohio. We choose the place together, from a field at dusk to your own living room.',
+    a: 'Outdoors or in your own home, around Cincinnati and West Chester, Ohio. We choose the place together, from a field at dusk to your own living room.',
   },
   {
     q: 'What if I do not know what I want yet?',
