@@ -7,7 +7,7 @@
 - **Menu:** "Home page and minis" under The website replaces the Mini sessions row, and opens the home page at its sections (the kit has no count for dates marked open; Home's Mini dates card shows them). Business info has its own row. Looking after it folds shut and also holds All content, How the website works and Trash.
 - **Stories has a second list, "Arrange the order".** Covers and List draw the website's order but cannot be dragged; the old drag list is one tab along (pane `portfolio;story-order`). `portfolio;story` still opens Stories.
 - **Home:** the greeting is a band above the pair, and its weekday is plain words; the pen sits beside "On the table" instead. The pair and contact sheet take two thirds, with Needs you (the design's "Worth doing") and Recent edits under them. Waiting for you says how many and who has waited longest; the people themselves are rows in Needs you, so nobody is listed twice.
-- **Setup list:** three steps that can be worked out from the data: session prices, mini dates, first kind words confirmed.
+- **Setup list:** replaced by "Still needed from you" (2027-01-01, `src/sanity/lightTable/StillNeeded.tsx`), the first card on Home. It lists every fact and photo only she can supply, grouped by page, one page open at a time, and each row opens the exact field. The list is `src/lib/still-needed.ts`: it reads what is published, so a row goes by itself. The Checkup's rule and the gaps in Live preview (`src/components/Gap.astro`) read the same list. To add a row, add it there and put `<Gap id="...">` where the words would be.
 - **Tables show one extra column:** Photos, Story it ran, Usual role, Kind of sitting. The covers grid is two, three, four or five across (700, 1200, 1500px). Ticks and bulk actions are in List.
 - **Post a photo stays off for stories.** The kit saves a plain `image`; a story's list holds `photo` items, so the result would be invalid.
 - **"Add a section" offers this site's own blocks,** and on Sessions only the Sessions blocks. The limit is `sections.allow` in `src/sanity/studioInterface.config.ts`; the form, a paste and the outline beside Live preview all follow it. `src/sanity/siteSectionLists.tsx` narrows the form's own list as well and keeps blocks already on a page, so their rows are drawn. Both use `src/lib/section-choices.ts` (tested).
@@ -119,7 +119,7 @@ Wide (1440 and up): the pair spans the full width of row one; the contact sheet 
 
 **Top bar New menu:** Story, Magazine, Person to credit, Kind words, Notice, Page (with its templates).
 
-**Setup list** (inside The website, while it is not finished): what only Erin can supply, each worked out from the data and ticking itself. Home photographs in place (hero pairs, portrait, session, wall), session prices typed, mini dates typed, first kind words confirmed, magazine names typed, SEO words replaced. Off if the shared Home has no slot for a site's own list.
+**Setup list:** see "Still needed from you" above; it took this list's place on 2027-01-01.
 
 Switched off: This Sunday, Rota, Contacts, Church accounts, Requests as a separate tool, Calendar. "Requests" on this site is only the name of the existing Messages tool.
 
