@@ -16,13 +16,13 @@ describe('composeBooking', () => {
       story: 'A portrait for my mother.',
       name: 'Probe Person',
     });
-    assert.equal(out.subject, 'Consultation request: Family and children (Probe Person)');
+    assert.equal(out.subject, 'Consultation request: Families (Probe Person)');
     assert.equal(
       out.message,
       [
-        'For: Family and children',
-        'Children’s ages: 2 and 5',
+        'For: Families',
         'Who is included: Parents, Children',
+        'Children’s ages: 2 and 5',
         'Outdoors or at home: Outdoors',
         'Where the portraits will hang: Above the fireplace',
         'Rough timing or dates: October',
@@ -38,11 +38,12 @@ describe('composeBooking', () => {
       kind: 'creative',
       childrenAges: 'typed before switching',
       agency: 'New face',
+      idea: 'The 1960s',
       moodboard: 'https://example.net/board',
     });
     assert.equal(
       out.message,
-      'For: Model or creative\nAgency status: New face\nMood board: https://example.net/board',
+      'For: Creative\nWhat it starts from: The 1960s\nMood board: https://example.net/board\nModeling: New face',
     );
   });
 

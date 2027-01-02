@@ -175,7 +175,7 @@ const SPECS = {
           );
           // The booking page's family card shows this one too, and never borrows another.
           if (kindForSession(name) === 'family')
-            part.stock!.push(['The booking page, "Family and children"', STAND_IN_BOOKING]);
+            part.stock!.push(['The booking page, "Families"', STAND_IN_BOOKING]);
           return part;
         });
     },

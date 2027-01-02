@@ -106,7 +106,13 @@ function init(): void {
     root!.dataset.bkKind = kind || '';
   }
   form.addEventListener('change', (e) => {
-    if ((e.target as HTMLInputElement).name === 'kind') applyBranch();
+    if ((e.target as HTMLInputElement).name !== 'kind') return;
+    applyBranch();
+    // On a phone or a low window "Continue" is under the fold: bring it up, no further than that.
+    if (stepped) {
+      const nav = chapters[0].querySelector('[data-bk-nav]');
+      nav?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   });
 
   // ---- Errors -------------------------------------------------------------------------

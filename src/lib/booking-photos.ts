@@ -2,13 +2,15 @@
 // =============================================================================
 // booking-photos.ts - the picture on each card of the booking form (2027-01-01)
 // =============================================================================
-// "Who it is for" offers four cards. They used to borrow her story covers in whatever order the
-// stories came, so "Family and children" showed a lone woman in black lace. Each card now shows
+// "Who is it for?" offers four cards. They used to borrow her story covers in whatever order the
+// stories came, so the families' card showed a lone woman in black lace. Each card now shows
 // the picture of the session it leads to, chosen once on the Sessions page: whoever pressed
-// "Portraits" there meets the same picture here. "Something else" takes the page's closing one.
+// "Portraits" there meets the same picture here, and the tall photograph beside the form turns
+// to it once the card is chosen. "Something else" takes the page's closing one.
 //
-// "Family and children" never borrows: with no family photograph it gets null, and the form
-// draws a labelled stand-in. The other three fall back to her own story covers.
+// "Families" never borrows: with no family photograph it gets null, the card draws a labelled
+// stand-in and the tall photograph stays her own portrait. The other three fall back to her own
+// story covers.
 // =============================================================================
 import { kindForSession } from './booking-link.ts';
 import { isHeld } from './public-words.ts';

@@ -1,6 +1,6 @@
 // Safe to edit by hand
-// The booking funnel's own words (2026-11-20, phase 2): the consultation page's promises, its
-// three steps, the cards of chapter I and the questions beside the form. DRAFTS in Erin's voice
+// The booking funnel's own words (2026-11-20, phase 2): the consultation page's three steps, the
+// cards of chapter I and the questions under the form. DRAFTS in Erin's voice
 // for her to approve or rewrite (docs/PENDING.md, "The consultation page"). Nothing is copied
 // from another photographer, and nothing here names a price.
 //
@@ -10,9 +10,6 @@
 
 import type { AnswerKey } from '@/lib/answers';
 import type { BookingKind } from '@/lib/booking-message';
-
-/** Beside the headline. Her reply time joins them once she has typed it. */
-export const PROMISES = ['Complimentary', 'No obligation'];
 
 /** "What happens next" (2026-12-02, PR C): three short steps in the sage panel, used until
  *  she writes her own (the first three of hers are shown). */
@@ -31,10 +28,10 @@ export const STEPS = [
   },
 ];
 
-/** Chapter I: one line under each kind. */
+/** Chapter I: one line under each kind, in the words the Sessions page uses for it. */
 export const KIND_LINES: Record<BookingKind, string> = {
-  family: 'Children, parents, grandparents, the whole table.',
-  portrait: 'A portrait of you, for a milestone or for no reason at all.',
+  family: 'For families, couples and the people you love.',
+  portrait: 'For one person: a senior year, a birthday, or no reason at all.',
   creative: 'For models, artists and anyone with an idea.',
   other: 'Tell me the idea and we will find its shape together.',
 };

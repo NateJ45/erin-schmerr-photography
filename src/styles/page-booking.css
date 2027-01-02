@@ -99,38 +99,17 @@
 .bk__layout {
   scroll-margin-top: 5rem;
 }
-.bk__main {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding-top: clamp(2rem, 4vw, 3rem);
-  border-top: 1px solid var(--bk-rule);
-}
+/* Her own notes, only when she has typed one. */
 .bk__head {
+  display: grid;
+  gap: 0.75rem;
   max-width: 40rem;
-}
-.bk__title {
-  margin-top: 0.5rem;
-  font-weight: 400;
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1.05;
-  letter-spacing: -0.005em;
-  color: var(--bk-ink);
-  text-wrap: balance;
-}
-.bk__title em {
-  font-style: normal;
-  color: var(--color-link);
-}
-.bk__sub {
-  margin-top: 1.25rem;
-  font-size: var(--text-lg);
-  color: var(--bk-muted);
-  max-width: 34rem;
+  margin-bottom: 1.75rem;
 }
 .bk__availability {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1.5rem;
   font-family: var(--font-display);
   font-style: normal;
   font-size: var(--text-lg);
@@ -143,20 +122,49 @@
   background: var(--bk-ink);
 }
 .bk__intro {
-  margin-top: 1rem;
   color: var(--bk-muted);
 }
 
-/* ---- The form and its chapters ------------------------------------------------------ */
-.bk__stage {
-  margin-top: var(--space-pause);
+/* ---- The tall photograph follows the choice (2027-01-02) ------------------------------
+   One layer a kind over her portrait, shown by the checked card, so it needs no script. The one
+   that leaves stays under the one that arrives until the fade is over. */
+.bk-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background: var(--bk-soft) var(--bk-lqip, none) center / cover;
 }
+.bk:has([name='kind'][value='family']:checked) .bk-scene[data-bk-scene='family'],
+.bk:has([name='kind'][value='portrait']:checked) .bk-scene[data-bk-scene='portrait'],
+.bk:has([name='kind'][value='creative']:checked) .bk-scene[data-bk-scene='creative'],
+.bk:has([name='kind'][value='other']:checked) .bk-scene[data-bk-scene='other'] {
+  z-index: 1;
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bk-scene {
+    transition:
+      opacity 700ms var(--bk-ease),
+      display 700ms allow-discrete;
+  }
+  @starting-style {
+    .bk:has([name='kind'][value='family']:checked) .bk-scene[data-bk-scene='family'],
+    .bk:has([name='kind'][value='portrait']:checked) .bk-scene[data-bk-scene='portrait'],
+    .bk:has([name='kind'][value='creative']:checked) .bk-scene[data-bk-scene='creative'],
+    .bk:has([name='kind'][value='other']:checked) .bk-scene[data-bk-scene='other'] {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---- The form and its chapters ------------------------------------------------------ */
 .bk__form {
   display: grid;
   gap: var(--space-pause);
 }
 .bk--stepped .bk__form {
-  gap: 2rem;
+  gap: 1.5rem;
 }
 .bk__chapter {
   min-width: 0;
@@ -170,13 +178,16 @@
 }
 .bk--stepped .bk__chapter {
   border-top: 0;
-  padding-top: 0.5rem;
+  padding-top: 0;
 }
 .bk__legend {
   float: left; /* lets the legend sit inside the ruled box like any heading */
   width: 100%;
   padding: 0;
   margin-bottom: 1.75rem;
+}
+.bk--stepped .bk__legend {
+  margin-bottom: 1.1rem;
 }
 .bk__legend + * {
   clear: both;
@@ -200,6 +211,14 @@
   line-height: 1.05;
   color: var(--bk-ink);
 }
+/* One chapter at a time, the rail above carries the numeral. */
+.bk--stepped .bk__numeral {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 /* ---- Progress line (stepped only) --------------------------------------------------- */
 .bk__progress {
@@ -210,7 +229,8 @@
   display: none;
 }
 /* The rail (2026-12-06): four steps on hairlines. The current step's rule and name go ink,
-   a finished step swaps its numeral for a tick. On a phone only the current name shows. */
+   a finished step swaps its numeral for a tick. On a phone it is the four hairlines alone, under
+   "Chapter I of IV"; from 40rem the names say it, and that line is for screen readers. */
 .bk__steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -220,12 +240,14 @@
   list-style: none;
 }
 .bk__step {
-  display: grid;
-  /* No wider than its quarter of the rail, so the last name below can hang to the left of it. */
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  align-items: baseline;
   gap: 0.4rem;
+  min-width: 0;
   padding-top: 0.6rem;
   border-top: 1px solid var(--bk-rule);
+  font-size: 0.875rem;
+  line-height: 1.25;
   color: var(--bk-muted, var(--color-muted-foreground));
   transition:
     border-color 400ms var(--bk-ease),
@@ -237,42 +259,31 @@
   padding-top: calc(0.6rem - 1px);
   color: var(--bk-ink);
 }
-.bk__step-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  line-height: 1;
-}
-.bk__step.is-done .bk__step-mark {
-  background: var(--bk-ink);
-  border-color: var(--bk-ink);
-  color: var(--background);
-}
 .bk__step-tick,
 .bk__step.is-done .bk__step-num {
   display: none;
 }
 .bk__step.is-done .bk__step-tick {
+  flex: none;
   display: block;
 }
-.bk__step-name {
-  font-size: 0.8125rem;
-  line-height: 1.25;
-}
 @media (width < 40rem) {
-  .bk__step:not(.is-current) .bk__step-name {
-    visibility: hidden;
+  .bk__step,
+  .bk__step.is-current,
+  .bk__step.is-done {
+    padding-top: 0;
   }
-  .bk__step.is-current .bk__step-name {
-    white-space: nowrap;
+  .bk__step > * {
+    display: none !important;
   }
-  /* The last name hangs leftwards so it never runs off the screen. */
-  .bk__step:last-child .bk__step-name {
-    justify-self: end;
+}
+@media (width >= 40rem) {
+  .bk__progress-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -292,7 +303,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.75rem;
   cursor: pointer;
   min-width: 0;
 }
@@ -311,7 +322,7 @@
 .bk-card__frame {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   overflow: hidden;
   background-color: var(--bk-soft);
   background-image: var(--bk-lqip, none);
@@ -321,54 +332,41 @@
   outline-offset: 5px;
   transition: outline-color 300ms var(--bk-ease);
 }
+/* Her photograph as she made it: no veil, no numeral over it (2027-01-02). */
 .bk-card__img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(0.35);
-  transition:
-    transform 900ms var(--bk-ease),
-    filter 900ms var(--bk-ease);
-}
-/* The number set large in paper over the photo's foot, on its own dark foot. */
-.bk-card__frame::after {
-  content: '';
-  position: absolute;
-  inset: 55% 0 0;
-  background: linear-gradient(0deg, rgb(18 14 12 / 0.55), rgb(18 14 12 / 0));
-  pointer-events: none;
-}
-.bk-card__num {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.2rem;
-  z-index: 1;
-  font-style: normal;
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  line-height: 1;
-  color: var(--color-background);
+  transition: transform 900ms var(--bk-ease);
 }
 .bk-card__meta {
   display: grid;
   gap: 0.3rem;
 }
 .bk-card__title {
-  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-size: 1.2rem;
   line-height: 1.1;
   color: var(--bk-ink);
+}
+@media (min-width: 64rem) {
+  .bk-card__title {
+    font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+  }
 }
 .bk-card__line {
   font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--bk-muted);
+  text-wrap: balance;
 }
+/* At the foot of the picture, clear of the faces. */
 .bk-card__mark {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
   z-index: 1;
-  padding: 0.3rem 0.55rem;
+  padding: 0.25rem 0.55rem;
   font-size: 0.85rem;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -379,13 +377,9 @@
 }
 .bk-card:hover .bk-card__img {
   transform: scale(1.04);
-  filter: grayscale(0);
 }
 .bk-card:has(.bk-card__input:checked) .bk-card__frame {
   outline-color: var(--bk-ink);
-}
-.bk-card:has(.bk-card__input:checked) .bk-card__img {
-  filter: grayscale(0);
 }
 .bk-card:has(.bk-card__input:checked) .bk-card__mark {
   opacity: 1;
@@ -399,6 +393,9 @@
 }
 
 /* ---- Chapter II: the branches -------------------------------------------------------- */
+.bk__hint {
+  text-wrap: balance;
+}
 .bk__hint--lead {
   margin-bottom: 1.75rem;
 }
@@ -522,7 +519,7 @@
   margin-bottom: 1.75rem;
 }
 .bk__label {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   letter-spacing: 0.01em;
   text-transform: none;
   color: var(--bk-ink);
@@ -581,6 +578,11 @@
 .bk__error[hidden] {
   display: none;
 }
+/* By the send pill, where the worry is. */
+.bk__calm {
+  margin: 0;
+  color: var(--bk-muted);
+}
 /* "That did not send." opens under the button (DidNotSend.astro). */
 .bk__trouble {
   margin-top: 1.5rem;
@@ -605,7 +607,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 2rem;
+  margin-top: 1.25rem;
+  scroll-margin-bottom: 1.25rem;
 }
 .bk__nav[hidden],
 .bk__back[hidden] {
@@ -709,13 +712,14 @@
   display: block;
 }
 
-/* ---- Before you ask: a ruled list in the reading column (2026-12-02, PR C) ------------- */
+/* ---- Before you ask: two ruled lists on the split (2027-01-02), one list on a phone ------ */
 .bk-faq-band {
   padding-top: var(--spacing-section-md);
   padding-bottom: var(--spacing-section-lg);
 }
-.bk-faq-band__col {
-  max-width: 44rem;
+.bk-faq-band__lists {
+  row-gap: 0;
+  align-items: start;
 }
 .bk-faq-band__title {
   margin: 0 0 1.25rem;
@@ -730,6 +734,11 @@
 }
 .bk-faq {
   border-top: 1px solid var(--bk-rule);
+}
+@media (width < 64rem) {
+  .bk-faq + .bk-faq {
+    border-top: 0;
+  }
 }
 .bk-faq__item {
   border-bottom: 1px solid var(--bk-rule);

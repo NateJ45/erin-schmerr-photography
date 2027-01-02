@@ -296,7 +296,7 @@ export const contactPage = defineType({
       type: 'image',
       group: 'form',
       description:
-        'A portrait of you, held in view beside the booking form on a wide screen. Upright works best. The small pictures people pick from are the ones on your Sessions page.',
+        'A portrait of you beside the booking form. Upright works best. Once somebody picks who it is for, the picture of that session takes its place; those come from your Sessions page.',
       options: { hotspot: true },
       fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
     }),

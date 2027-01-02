@@ -108,11 +108,7 @@ describe('still-needed', () => {
       ],
     });
     const places = (doc: NeedDoc) => stockPictures(publishedOnly([doc])).map((s) => s.place);
-    assert.deepEqual(places(sessions()), [
-      'Families',
-      'The booking page, "Family and children"',
-      'Creative',
-    ]);
+    assert.deepEqual(places(sessions()), ['Families', 'The booking page, "Families"', 'Creative']);
     assert.deepEqual(places(sessions(photo)), ['Creative']);
   });
 

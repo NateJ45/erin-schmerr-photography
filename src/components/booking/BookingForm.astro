@@ -3,21 +3,25 @@
 // "Reserve a complimentary consultation" (2026-11-20, phase 2, DESIGN.md "Booking funnel").
 // Consult-first, the way the heirloom studios work: the page sells the conversation, not a
 // session. Rebuilt in direction E on 2026-12-02 (PR C of the inner-page rebuild). In order:
-//   1. The opener and the request on the shared .split (SplitOpener.astro): the headline, the
-//      line and the promises (complimentary, no obligation and, once she has typed it, how soon
-//      she replies), then the request itself in the same wide track, all beside ONE tall
-//      photograph that sticks under the header from 64rem.
+//   1. The opener and the request on the shared .split (SplitOpener.astro): the headline and one
+//      line, then the request itself straight under them in the same wide track, so somebody who
+//      pressed "Book a consultation" meets the first question without scrolling (2027-01-02: a
+//      list of promises and a second heading used to stand between, saying the line again). All
+//      of it runs beside ONE tall photograph that sticks under the header from 64rem: her own
+//      portrait, then the picture of the session somebody chose (CSS only, `.bk-scene`).
 //   2. The request: ONE real <form> in four <fieldset> chapters (inputs on cream with
 //      hairlines, the Continue and Back pills, the rose "Book my consultation" pill):
-//        I.   Who it is for      four photo cards: family, portrait, model or creative, other,
-//                                each with its session's picture from the Sessions page
+//        I.   Who is it for?     four photo cards under the names Home and Sessions use, plus
+//                                "Something else", each with its session's picture from Sessions
 //        II.  A little more      the questions for THAT kind (src/lib/booking-message.ts),
 //                                then one shared "rough timing or dates"
 //        III. In your words      one optional textarea (required for "Something else")
-//        IV.  How to reach you   name, email, optional phone
+//        IV.  How to reach you   name, email, optional phone; "Nothing is booked until we have
+//                                talked" stands by the send pill, where the worry is, with how
+//                                soon she replies once she has typed it
 //   3. What happens next: three short steps in the page's one sage panel (her own from the
 //      Studio's "Post-inquiry roadmap" when she writes them, else src/data/funnel.ts).
-//   4. Before you ask: the questions as a ruled list in the reading column. What only Erin knows
+//   4. Before you ask: the questions as two ruled lists on the same split. What only Erin knows
 //      (the reply time, how a consultation is held) comes from her answers in the Studio
 //      (src/lib/answers.ts); while one is empty its line is left out.
 //   After sending, the opener, the form and the questions hide and "Thank you, <first name>.",
@@ -47,7 +51,7 @@ import { answerText, replyPromise } from '@/lib/answers';
 import { bookingPhotos, type SessionPhotos } from '@/lib/booking-photos';
 import { STAND_IN_BOOKING } from '@/lib/family-placeholders';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { KIND_LINES, NOT_SENT, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
+import { KIND_LINES, NOT_SENT, QUESTIONS, STEPS } from '@/data/funnel';
 import type { SocialLink } from '@/lib/social-links';
 import '@/styles/page-booking.css';
 import { jewelClass } from '@/lib/jewel-cadence';
@@ -88,6 +92,9 @@ const Hc = headingLevel === 'h1' ? 'h2' : 'h3';
 const Hq = headingLevel === 'h1' ? 'h3' : 'h4';
 
 const ROMAN = ['I', 'II', 'III', 'IV'];
+const CHAPTERS = ['Who is it for?', 'A little more', 'In your words', 'How to reach you'];
+/** The same four on the rail: short, so the chapter's own heading is not said twice. */
+const MARKS = ['Who', 'The session', 'Your words', 'Your details'];
 const pad = (n: number) => String(n).padStart(2, '0');
 const img = (p: SanityImageObject | PortfolioPhoto | null | undefined) =>
   p && (p as { asset?: unknown }).asset ? (p as SanityImageObject) : null;
@@ -110,6 +117,15 @@ const kinds = KIND_ORDER.map((k) => ({
   image: photos[k],
 }));
 
+// The tall photograph follows the choice. Her own portrait stays for a family until Sessions has a
+// family photograph of hers: a stand-in never fills that frame.
+const scenes = portrait
+  ? KIND_ORDER.flatMap((k) => {
+      const image = img(photos[k]) ?? (k === 'family' ? coverImage : null);
+      return image ? [{ kind: k, image }] : [];
+    })
+  : [];
+
 // ---- The steps: hers when written, else the consult-first drafts. ---------------------
 const ownSteps = (settings?.postInquiryRoadmap ?? [])
   .filter((s) => realText(s?.title))
@@ -130,12 +146,14 @@ const guideCover = img((await getGuidePhotos()).cover);
 // ---- What only she knows: each line is there once she has typed the answer. --------------
 const reply = replyPromise(settings);
 const consultation = answerText(settings, 'answerConsultation');
-const promises = [...PROMISES, ...(reply ? [reply.replace(/\.$/, '')] : [])];
 const questions = QUESTIONS.flatMap((item) => {
   if (!item.answer) return [item];
   const a = answerText(settings, item.answer);
   return a ? [{ ...item, a }] : [];
 });
+// Two lists side by side on a wide screen, read one after the other on a phone.
+const half = Math.ceil(questions.length / 2);
+const questionLists = [questions.slice(0, half), questions.slice(half)].filter((l) => l.length);
 const headingId = 'booking-heading';
 ---
 
@@ -152,31 +170,34 @@ const headingId = 'booking-heading';
       level={H}
       id={headingId}
     >
-      <ul class="fo-promises" aria-label="The consultation">
-        {promises.map((p) => (
-          <li>
-            <span>{p}</span>
-          </li>
-        ))}
-      </ul>
-      {!reply && <Gap id="reply-time" />}
+      {scenes.map((s) => (
+        <div
+          slot="scenes"
+          class="bk-scene"
+          data-bk-scene={s.kind}
+          style={lqip(s.image) ? `--bk-lqip: url("${lqip(s.image)}")` : undefined}
+        >
+          <SanityImage
+            source={s.image}
+            width={720}
+            sizes="(min-width: 110rem) 48rem, (min-width: 64rem) 43vw, 100vw"
+            quality={70}
+            class="fam-photo"
+          />
+        </div>
+      ))}
       <div slot="body" class="bk__main">
-        <header class="bk__head">
-          <p class="portfolio-label">Your request</p>
-          <Hc class="bk__title font-display">
-            Tell me who it is <em>for</em>.
-          </Hc>
-          <p class="bk__sub">
-            Four short chapters, a few minutes at most. Nothing is booked until we have talked.
-          </p>
-          {availability && (
-            <p class="bk__availability" data-bk-availability>
-              <span class="bk__availability-rule" aria-hidden="true" />
-              {availability}
-            </p>
-          )}
-          {intro && <p class="bk__intro">{intro}</p>}
-        </header>
+        {(availability || intro) && (
+          <div class="bk__head">
+            {availability && (
+              <p class="bk__availability" data-bk-availability>
+                <span class="bk__availability-rule" aria-hidden="true" />
+                {availability}
+              </p>
+            )}
+            {intro && <p class="bk__intro">{intro}</p>}
+          </div>
+        )}
 
         <div class="bk__stage">
           {/* No-JS answer from /api/booking/ when it could not send (`:target`). */}
@@ -192,33 +213,33 @@ const headingId = 'booking-heading';
             data-bk-form
           >
             <div class="bk__progress" data-bk-progress hidden>
-              <p class="portfolio-label" aria-live="polite" data-bk-progress-label>
+              <p
+                class="bk__progress-label portfolio-label"
+                aria-live="polite"
+                data-bk-progress-label
+              >
                 Chapter I of IV
               </p>
               {/* The four chapters as a rail (2026-12-06, after HoneyBook's stepper): each one
                   ticks when it is done, so the end is always in sight. Decorative; the line
-                  above says the same thing to a screen reader. */}
+                  above says the same thing to a screen reader, and is what a phone shows. */}
               <ol class="bk__steps" aria-hidden="true">
-                {['Who it is for', 'A little more', 'In your words', 'How to reach you'].map(
-                  (name, i) => (
-                    <li class="bk__step" data-bk-step={i}>
-                      <span class="bk__step-mark">
-                        <span class="bk__step-num">{['I', 'II', 'III', 'IV'][i]}</span>
-                        <svg class="bk__step-tick" viewBox="0 0 16 16" width="12" height="12">
-                          <path
-                            d="M3 8.5l3.2 3L13 4.5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.75"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                        </svg>
-                      </span>
-                      <span class="bk__step-name">{name}</span>
-                    </li>
-                  ),
-                )}
+                {MARKS.map((name, i) => (
+                  <li class="bk__step" data-bk-step={i}>
+                    <span class="bk__step-num">{ROMAN[i]}</span>
+                    <svg class="bk__step-tick" viewBox="0 0 16 16" width="12" height="12">
+                      <path
+                        d="M3 8.5l3.2 3L13 4.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span class="bk__step-name">{name}</span>
+                  </li>
+                ))}
               </ol>
             </div>
 
@@ -229,7 +250,7 @@ const headingId = 'booking-heading';
             </div>
             <input type="hidden" name="renderedAt" value="" data-bk-rendered />
 
-            {/* ---- I. Who it is for ---- */}
+            {/* ---- I. Who is it for? ---- */}
             <fieldset class="bk__chapter" data-bk-chapter="0" aria-describedby="bk-kind-error">
               <legend class="bk__legend">
                 <Hc class="bk__chapter-title" tabindex="-1" data-bk-chapter-heading>
@@ -238,11 +259,11 @@ const headingId = 'booking-heading';
                     {ROMAN[0]}
                     <span class="sr-only">, </span>
                   </span>
-                  <span class="bk__chapter-name font-display">Who it is for</span>
+                  <span class="bk__chapter-name font-display">{CHAPTERS[0]}</span>
                 </Hc>
               </legend>
               <div class="bk__kinds">
-                {kinds.map((k, i) => (
+                {kinds.map((k) => (
                   <label class="bk-card">
                     <input
                       class="bk-card__input"
@@ -275,16 +296,11 @@ const headingId = 'booking-heading';
                           class="bk-card__img"
                         />
                       )}
-                      <span class="bk-card__num font-display" data-contrast-decorative>
-                        {pad(i + 1)}
-                      </span>
+                      <span class="bk-card__mark">Chosen</span>
                     </span>
                     <span class="bk-card__meta">
                       <span class="bk-card__title font-display">{k.title}</span>
                       <span class="bk-card__line">{k.line}</span>
-                    </span>
-                    <span class="bk-card__mark" aria-hidden="true">
-                      Chosen
                     </span>
                   </label>
                 ))}
@@ -306,22 +322,32 @@ const headingId = 'booking-heading';
                     {ROMAN[1]}
                     <span class="sr-only">, </span>
                   </span>
-                  <span class="bk__chapter-name font-display">A little more</span>
+                  <span class="bk__chapter-name font-display">{CHAPTERS[1]}</span>
                 </Hc>
               </legend>
               <p class="bk__hint bk__hint--lead">
-                Everything here is optional. Answer what you know; we will cover the rest when we
-                talk.
+                All of this is optional. We will cover the rest when we talk.
               </p>
 
-              {/* Family and children */}
+              {/* Families, couples and the people you love */}
               <fieldset class="bk__branch" data-bk-branch="family">
                 <legend class="bk__branch-name">
-                  <Hq class="bk__branch-title">For your family</Hq>
+                  <Hq class="bk__branch-title">{BOOKING_KINDS.family}</Hq>
                 </legend>
+                <fieldset class="bk__group">
+                  <legend class="bk__label">Who is included (tick any that apply)</legend>
+                  <div class="bk__chips">
+                    {BOOKING_CHOICES.included.map((c) => (
+                      <label class="bk-chip">
+                        <input class="bk-chip__input" type="checkbox" name="included" value={c} />
+                        <span class="bk-chip__face">{c}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 <div class="bk__field">
                   <label class="bk__label" for="bk-ages">
-                    Children’s ages
+                    Children’s ages, if there are any
                   </label>
                   <input
                     id="bk-ages"
@@ -335,17 +361,6 @@ const headingId = 'booking-heading';
                     For example: a newborn, 4 and 7.
                   </p>
                 </div>
-                <fieldset class="bk__group">
-                  <legend class="bk__label">Who is included</legend>
-                  <div class="bk__chips">
-                    {BOOKING_CHOICES.included.map((c) => (
-                      <label class="bk-chip">
-                        <input class="bk-chip__input" type="checkbox" name="included" value={c} />
-                        <span class="bk-chip__face">{c}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
                 <fieldset class="bk__group">
                   <legend class="bk__label">Where you picture it</legend>
                   <div class="bk__chips">
@@ -375,10 +390,10 @@ const headingId = 'booking-heading';
                 </div>
               </fieldset>
 
-              {/* Portrait (just me) */}
+              {/* Portraits: one person */}
               <fieldset class="bk__branch" data-bk-branch="portrait">
                 <legend class="bk__branch-name">
-                  <Hq class="bk__branch-title">For a portrait of you</Hq>
+                  <Hq class="bk__branch-title">{BOOKING_KINDS.portrait}</Hq>
                 </legend>
                 <div class="bk__field">
                   <label class="bk__label" for="bk-occasion">
@@ -409,7 +424,7 @@ const headingId = 'booking-heading';
                 </fieldset>
                 <div class="bk__field">
                   <label class="bk__label" for="bk-wallnote">
-                    Tell me a little about it <span class="bk__optional">(optional)</span>
+                    Tell me a little about it
                   </label>
                   <input
                     id="bk-wallnote"
@@ -425,24 +440,30 @@ const headingId = 'booking-heading';
                 </div>
               </fieldset>
 
-              {/* Model or creative */}
+              {/* Creative: the idea first. Somebody who wants a 1960s portrait used to be asked for
+                  her agency before anything else (2027-01-02). */}
               <fieldset class="bk__branch" data-bk-branch="creative">
                 <legend class="bk__branch-name">
-                  <Hq class="bk__branch-title">For a model or creative</Hq>
+                  <Hq class="bk__branch-title">{BOOKING_KINDS.creative}</Hq>
                 </legend>
+                <div class="bk__field">
+                  <label class="bk__label" for="bk-idea">
+                    What it starts from
+                  </label>
+                  <input
+                    id="bk-idea"
+                    name="idea"
+                    type="text"
+                    class="bk__input"
+                    maxlength="300"
+                    aria-describedby="bk-idea-hint"
+                  />
+                  <p class="bk__hint" id="bk-idea-hint">
+                    The 1960s, a fairy tale, a film you keep coming back to.
+                  </p>
+                </div>
                 <fieldset class="bk__group">
-                  <legend class="bk__label">Agency status</legend>
-                  <div class="bk__chips">
-                    {BOOKING_CHOICES.agency.map((c) => (
-                      <label class="bk-chip">
-                        <input class="bk-chip__input" type="radio" name="agency" value={c} />
-                        <span class="bk-chip__face">{c}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <fieldset class="bk__group">
-                  <legend class="bk__label">The goal (tick any that apply)</legend>
+                  <legend class="bk__label">What it is for (tick any that apply)</legend>
                   <div class="bk__chips">
                     {BOOKING_CHOICES.goal.map((c) => (
                       <label class="bk-chip">
@@ -454,7 +475,7 @@ const headingId = 'booking-heading';
                 </fieldset>
                 <div class="bk__field">
                   <label class="bk__label" for="bk-moodboard">
-                    Mood board link <span class="bk__optional">(optional)</span>
+                    Mood board link
                   </label>
                   <input
                     id="bk-moodboard"
@@ -476,6 +497,17 @@ const headingId = 'booking-heading';
                     hidden
                   ></p>
                 </div>
+                <fieldset class="bk__group">
+                  <legend class="bk__label">If you model</legend>
+                  <div class="bk__chips">
+                    {BOOKING_CHOICES.agency.map((c) => (
+                      <label class="bk-chip">
+                        <input class="bk-chip__input" type="radio" name="agency" value={c} />
+                        <span class="bk-chip__face">{c}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </fieldset>
 
               {/* Something else */}
@@ -522,7 +554,7 @@ const headingId = 'booking-heading';
                     {ROMAN[2]}
                     <span class="sr-only">, </span>
                   </span>
-                  <span class="bk__chapter-name font-display">In your words</span>
+                  <span class="bk__chapter-name font-display">{CHAPTERS[2]}</span>
                 </Hc>
               </legend>
               <div class="bk__field">
@@ -566,7 +598,7 @@ const headingId = 'booking-heading';
                     {ROMAN[3]}
                     <span class="sr-only">, </span>
                   </span>
-                  <span class="bk__chapter-name font-display">How to reach you</span>
+                  <span class="bk__chapter-name font-display">{CHAPTERS[3]}</span>
                 </Hc>
               </legend>
               <div class="bk__field">
@@ -614,6 +646,8 @@ const headingId = 'booking-heading';
                   maxlength="40"
                 />
               </div>
+              <p class="bk__calm">Nothing is booked until we have talked.{reply && ` ${reply}`}</p>
+              {!reply && <Gap id="reply-time" />}
               <div class="bk__nav bk__nav--send">
                 <button type="button" class="bk__back" data-bk-back data-bk-nav hidden>
                   Back
@@ -688,34 +722,36 @@ const headingId = 'booking-heading';
     </section>
   </div>
 
-  {/* ---- Before you ask: a ruled list in the reading column (hidden once sent) ---- */}
+  {/* ---- Before you ask: two ruled lists on the split (hidden once sent) ---- */}
   <section
     class="bk-faq-band bk__layout mx-auto max-w-content px-m"
     aria-labelledby="bk-faq-heading"
   >
-    <div class="bk-faq-band__col">
-      <Hc class="bk-faq-band__title font-display" id="bk-faq-heading">
-        Before you <em>ask</em>
-      </Hc>
-      <div class="bk-faq">
-        {!consultation && <Gap id="consultation" />}
-        {questions.map((item) => (
-          <details class="bk-faq__item">
-            <summary class="bk-faq__q">
-              <span>{item.q}</span>
-              <span class="bk-faq__icon" aria-hidden="true" />
-            </summary>
-            <div class="bk-faq__a">
-              <p>{item.a}</p>
-              {item.link && (
-                <a class="bk-faq__link" href={item.link.href}>
-                  {item.link.label}
-                </a>
-              )}
-            </div>
-          </details>
-        ))}
-      </div>
+    <Hc class="bk-faq-band__title font-display" id="bk-faq-heading">
+      Before you <em>ask</em>
+    </Hc>
+    {!consultation && <Gap id="consultation" />}
+    <div class="bk-faq-band__lists split">
+      {questionLists.map((list) => (
+        <div class="bk-faq">
+          {list.map((item) => (
+            <details class="bk-faq__item">
+              <summary class="bk-faq__q">
+                <span>{item.q}</span>
+                <span class="bk-faq__icon" aria-hidden="true" />
+              </summary>
+              <div class="bk-faq__a">
+                <p>{item.a}</p>
+                {item.link && (
+                  <a class="bk-faq__link" href={item.link.href}>
+                    {item.link.label}
+                  </a>
+                )}
+              </div>
+            </details>
+          ))}
+        </div>
+      ))}
     </div>
   </section>
 </section>
