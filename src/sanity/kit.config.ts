@@ -133,7 +133,15 @@ export const kitConfig: KitConfig = {
     rules: [
       ...genericRules({
         seoTypes: SEO_TYPES,
-        altExemptFields: ['logo', 'favicon', 'icon', 'logoImage', 'seoImage'],
+        altExemptFields: [
+          'logo',
+          'favicon',
+          'icon',
+          'logoImage',
+          'seoImage',
+          'shareLeft', // the pair on the share card, one picture with the page's title beside it
+          'shareRight',
+        ],
       }),
       // Everything only Erin can supply: prices, dates, her own photographs in place of the
       // stock ones, and each "is this right?" box still switched off. The same list as Home's

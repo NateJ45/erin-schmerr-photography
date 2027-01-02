@@ -130,8 +130,6 @@ const schemas = [
   ]),
   storySchema(story),
 ];
-// The share picture: the story's own SEO image, else its cover (a real file only).
-const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefined);
 ---
 
 <BaseLayout
@@ -139,10 +137,10 @@ const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefin
   {description}
   {schemas}
   {siteSettings}
-  seoImage={shareImage}
+  seoImage={story.seoImage}
   noindex={story.hideFromSearch === true}
   ogType="article"
-  ogCard={{ kicker: 'Stories' }}
+  ogCard={{ kicker: 'Stories', title: story.title }}
 >
   <article class="ed-story" aria-labelledby="story-title">
     <header class="ed-open">

@@ -21,6 +21,7 @@ These are the files where a project maintainer can make changes without risk of 
 - Copy strings and `href` values in static page components
 - Tailwind utility classes on existing components when content needs different visual weight
 - Tagline and wordmark inputs in `scripts/generate-og-default.mjs`, and the share-image colors and font in `scripts/og-theme.mjs` (normally written by `npm run apply-brand`; re-run `npm run og` after editing)
+- `scripts/lib/og-card-art.mjs`, `og-card-photos.mjs` and `og-card.mjs` -- the picture a shared link shows: how it is drawn, which photographs it takes, and which words (`docs/agent/seo.md`). Re-run `npm run og` after changing the drawing.
 - `src/sanity/kit.config.ts` -- the Studio kit's settings for this site: staff ids, Home's weekly jobs, Checkup rules, trash types, tour words, feature switches (PORTS.md card 106, `docs/agent/studio-kit.md`), and `pageRules`, the page-builder warnings for this site (card 109).
 - `src/sanity/page-addresses.ts` -- every address this site answers, for the Checkup's link checks; `src/lib/page-addresses.test.ts` names a page you forgot (PORTS.md card 248)
 - `src/sanity/pageTemplates.ts` -- the starting points offered when a Custom page is made (card 109, `docs/agent/sanity.md`), in groups (card 173). Each site writes its own; keep every example line wrapped in `example()`. `src/sanity/templateBlocks.ts` (the builders templates are written in) and `src/sanity/sectionPatterns.ts` (the saved-section patterns `npm run seed:patterns` seeds) are the site's own too.

@@ -8,28 +8,36 @@
 //   renderHtml(html, { home?, type, quality })  -> { buffer } (the drawn image)
 //   closeCards()                                 -> close the shared browser, once
 //
-// This version is the starter's generic card: the shared renderer
-// (scripts/lib/render-og.mjs, PORTABLE) in the site's colours and display face
-// (scripts/og-theme.mjs, written by apply-brand), the site's name as the
-// wordmark and the page title under it. A site with its own card design
-// replaces this file and keeps the three exports (first-baptist-auburn draws
-// its own here).
+// This site's card is its own (2027-01-02): the name beside two of Erin's photographs, side by
+// side. og-card-art.mjs draws it, og-card-photos.mjs fetches the photographs from Sanity, and
+// this file joins the two and picks the words. The photographs are read once, when the build
+// script loads this file, so `cardHtml` itself is instant and always gives the same answer.
 //
-//   title   the page title (Home: the Site settings tagline)
-//   kicker  optional small line at the top (the section, a date); Home has none
-//   mark    optional data: URI of the square icon from Site settings (card 168)
+//   title   the page's title. Home sends the Site settings tagline; the card takes its first
+//           part ("Fine-art portraits") and sets the town under it in the pen face.
+//   kicker  "Stories" marks a story, whose card shows the story's own photographs. Not drawn.
+//   mark    the square icon from Site settings. Not used: the name is the mark here.
 // =============================================================================
 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { closeRenderer, ogCardHtml, renderOgHtml } from './render-og.mjs';
+import { buildSanityClient } from './build-sanity-client.mjs';
+import { drawCard } from './og-card-art.mjs';
+import { loadCards } from './og-card-photos.mjs';
+import { closeRenderer, renderOgHtml } from './render-og.mjs';
 import { OG_THEME } from '../og-theme.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** The wordmark: brand.config.json's name (apply-brand keeps it in step with src/data/site.ts). */
+const cards = await loadCards({
+  client: buildSanityClient(root),
+  dir: resolve(root, 'node_modules/.cache/og-cards/photos'),
+});
+
+/** The name the header shows: Site settings', else brand.config.json's. */
 function siteName() {
+  if (cards.site.name) return cards.site.name;
   try {
     return JSON.parse(readFileSync(resolve(root, 'brand/brand.config.json'), 'utf8')).name || '';
   } catch {
@@ -38,15 +46,19 @@ function siteName() {
 }
 const NAME = siteName();
 
-/** The card's HTML. Pure: the same request always gives the same HTML (and so the same hash). */
-export function cardHtml({ title, kicker, home = false, mark }) {
-  return ogCardHtml({
-    wordmark: NAME || title,
-    tagline: NAME ? title : '',
-    kicker: home ? undefined : kicker,
-    mark,
-    theme: OG_THEME,
-  });
+/** The card's HTML. The same request always gives the same HTML (and so the same hash). */
+export function cardHtml(request) {
+  const { title, home = false } = request;
+  // scaffold: stories
+  const story = request.kicker === 'Stories' ? cards.stories.get(title.trim()) : null;
+  if (story) return drawCard({ name: NAME, title, ...story, story: true });
+  // scaffold:end
+  const { place, photos } = cards.site;
+  // A page's title says the main thing first: "The sitting guide: what to wear, how to prepare".
+  // So does the tagline, and the pen line gives its town; without photographs it stands whole.
+  const first = title.split(home ? /[,.]/ : ':')[0].trim();
+  const words = home && photos.length === 0 ? title : first;
+  return drawCard({ name: NAME, title: words, pen: place, photos });
 }
 
 /** Draw the HTML from cardHtml to an image buffer. */
