@@ -80,8 +80,15 @@ test('half a pair, or a picture that is gone, leaves the photographs out', async
   assert.deepEqual((await load(gone, server(['b']).get)).site.photos, []);
 });
 
+test('About shows the two its own page opens with, or none', async () => {
+  const load = (photos) =>
+    loadCards({ client: client({ about: { photos } }), dir: folder(), get: server().get });
+  assert.deepEqual((await load([photo('e'), photo('f')])).about.map(read), ['e', 'f']);
+  assert.deepEqual((await load([photo('e'), null])).about, []);
+});
+
 test('no project and no answer are not errors', async () => {
-  const empty = { site: { name: '', place: '', photos: [] }, stories: new Map() };
+  const empty = { site: { name: '', place: '', photos: [] }, about: [], stories: new Map() };
   assert.deepEqual(await loadCards({ client: null, dir: folder() }), empty);
   assert.deepEqual(await loadCards({ client: client(new Error('offline')), dir: folder() }), empty);
 });

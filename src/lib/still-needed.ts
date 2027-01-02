@@ -329,29 +329,31 @@ const SPECS = {
             'The opening, left',
             'p19',
           ),
+          // An older page borrows the Approach block's spare for its right half.
+          slot(
+            { ...ABOUT, field: `${opening.path}.imageRight` },
+            hasPhoto(opening.b.imageRight) ? opening.b.imageRight : approach?.b.image,
+            'The opening, right',
+            'p03',
+          ),
         );
       if (story)
         parts.push(
           slot(
             { ...ABOUT, field: `${story.path}.portrait` },
             story.b.portrait,
-            'Your portrait',
+            'Beside your story',
             'p19',
           ),
         );
       if (approach) {
-        // The opening borrows this block's photograph for its right half.
-        const part = slot(
-          { ...ABOUT, field: `${approach.path}.image` },
-          approach.b.image,
-          'The opening, right',
-          'p03',
-        );
-        if (!list(scenes?.b.figures).some(hasPhoto))
-          STAND_IN_SESSION.slice(0, 3).forEach(([id], n) =>
-            part.stock!.push([`Behind the scenes, ${n + 1}`, id]),
-          );
-        parts.push(part);
+        // Beside the sage panel: her process photographs, else this block's spare, else stock.
+        parts.push({
+          ...ABOUT,
+          field: scenes ? `${scenes.path}.figures` : `${approach.path}.image`,
+          done: list(scenes?.b.figures).some(hasPhoto) || hasPhoto(approach.b.image),
+          stock: STAND_IN_SESSION.slice(0, 3).map(([id], n) => [`Behind the scenes, ${n + 1}`, id]),
+        });
       }
       return parts;
     },

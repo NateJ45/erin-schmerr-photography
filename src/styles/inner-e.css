@@ -87,6 +87,7 @@
   min-height: 0;
 }
 .e-open__words {
+  --e-open-title: clamp(2.2rem, 5.4vw, 4.5rem);
   padding-top: clamp(1.75rem, 3vw, 2.75rem);
   padding-bottom: var(--spacing-section-md);
 }
@@ -96,7 +97,7 @@
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(2.2rem, 5.4vw, 4.5rem);
+  font-size: var(--e-open-title);
   line-height: 1.06;
   text-wrap: balance;
   color: var(--foreground);
@@ -116,6 +117,32 @@
   .e-open__pair {
     height: 62vw;
     min-height: 220px;
+  }
+}
+
+/* A sentence of hers, signed (About). Her name stands under the left photograph and the line
+   under the right one, so two photographs, the sentence, who says it and what she does all fit
+   the first screen. Below 64rem they follow one another. */
+.e-open__words--signed .e-open__pen {
+  margin: 0.34em 0 0;
+  font-size: max(3.25rem, 1.05 * var(--e-open-title));
+}
+.e-open__words--signed .e-open__line {
+  text-wrap: balance;
+}
+@media (min-width: 64rem) {
+  .e-open__words--signed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6px; /* the seam between the photographs */
+  }
+  .e-open__words--signed .e-open__title {
+    grid-column: 1 / -1;
+  }
+  .e-open__words--signed .e-open__line {
+    grid-column: 2;
+    max-width: 68ch;
+    margin-top: 1.6rem;
   }
 }
 

@@ -3,8 +3,9 @@
 // og-card-photos.mjs - which photographs each share card shows (2027-01-02)
 // =============================================================================
 // Erin's photographs live in Sanity and never in this repo, so the cards fetch them while the
-// site builds. Two sources, both chosen in the Studio:
+// site builds. Every one is chosen in the Studio:
 //   - every page of the site: the two in Site settings, "The two photographs on a shared link"
+//   - About: the two its page opens with, so "Meet Erin" shows Erin and never a model
 //   - a story: its own first two, the cover and the next one, as its page opens
 // A stock stand-in can never turn up here: those are files in the repo, and Sanity holds only
 // her own work.
@@ -31,6 +32,11 @@ export const CARD_QUERY = `{
     "place": *[_id == "businessInfo"][0].serviceAreas[0],
     "photos": [sharePhotos.shareLeft, sharePhotos.shareRight]${PHOTO}
   },
+  // scaffold: about
+  "about": *[_id == "aboutPage"][0].pageBuilder[_type == "aboutOpening"][0]{
+    "photos": [image, imageRight]${PHOTO}
+  },
+  // scaffold:end
   // scaffold: stories
   "stories": *[_type == "story" && defined(slug.current)]{
     title, date,
@@ -95,10 +101,10 @@ export async function readPhoto(url, dir, get = fetch) {
  * Everything the cards need, fetched once.
  *
  * @param {{ client: import('@sanity/client').SanityClient | null, dir: string, get?: typeof fetch }} from
- * @returns {Promise<{ site: { name: string, place: string, photos: string[] }, stories: Map<string, { pen: string, photos: string[] } | null> }>}
+ * @returns {Promise<{ site: { name: string, place: string, photos: string[] }, about: string[], stories: Map<string, { pen: string, photos: string[] } | null> }>}
  */
 export async function loadCards({ client, dir, get }) {
-  const empty = { site: { name: '', place: '', photos: [] }, stories: new Map() };
+  const empty = { site: { name: '', place: '', photos: [] }, about: [], stories: new Map() };
   if (!client) return empty;
   const data = await client.fetch(CARD_QUERY).catch((err) => {
     console.warn(`Share cards: the photographs could not be read, ${err.message}`);
@@ -113,13 +119,15 @@ export async function loadCards({ client, dir, get }) {
     const read = await Promise.all(urls.map((url) => readPhoto(url, dir, get)));
     return read.every(Boolean) ? read : [];
   };
+  // One photograph alone waits for the other.
+  const pair = async (photos) => (firstTwo(photos).length === 2 ? pictures(photos) : []);
 
   const site = {
     name: data.site?.name?.trim() ?? '',
     place: data.site?.place?.trim() ?? '',
-    // The site's card is a pair: one photograph alone waits for the other.
-    photos: firstTwo(data.site?.photos).length === 2 ? await pictures(data.site.photos) : [],
+    photos: await pair(data.site?.photos),
   };
+  const about = await pair(data.about?.photos);
   const stories = new Map();
   // scaffold: stories
   for (const story of data.stories ?? []) {
@@ -131,5 +139,5 @@ export async function loadCards({ client, dir, get }) {
     else stories.set(title, { pen: yearOf(story.date), photos: await pictures(story.photos) });
   }
   // scaffold:end
-  return { site, stories };
+  return { site, about, stories };
 }

@@ -10,7 +10,7 @@
 // The photographs are the page's Process figures, handed in by SectionRenderer as `figures`
 // (the Process block then draws nothing of its own, so the photos show once). With no
 // figures the stream shows this block's own photo; with neither, labelled stand-ins. This
-// block's photo opens the page beside the opener's (AboutOpening's `partner`).
+// block's own photo is also the spare for the page's opening, while that has no second one.
 // SELF_CONTAINED: draws its own sage ground. No colour field (rule 9).
 import PanelStream, { type StreamFrame } from '@/components/shared/PanelStream.astro';
 import { figureLabel } from '@/lib/about-page';

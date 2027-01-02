@@ -596,7 +596,7 @@ const editKeyOf = (block: unknown) => {
             headline={s.headline}
             subhead={s.subhead}
             image={s.image}
-            partner={aboutApproachBlock?.image}
+            partner={s.imageRight?.asset ? s.imageRight : aboutApproachBlock?.image}
             headingId={headingId}
           />
         ) : // scaffold-branch: about

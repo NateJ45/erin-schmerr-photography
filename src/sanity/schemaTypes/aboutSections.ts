@@ -1,10 +1,10 @@
 // scaffold-file: about
 // Safe to edit by hand
-// The About page's own blocks (the boutique About, 2026-11-20; DESIGN.md "About page"):
-//   aboutOpening    a headline that rises line by line beside a slow photo
-//   aboutStory      a tall portrait beside the story, paragraphs lightening in
-//   aboutApproach   a short statement, then a line in her voice over a photo
-//   processFigures  behind the scenes: five figures, "Fig 01." to "Fig 05."
+// The About page's own blocks (2026-11-20, redrawn in direction E; DESIGN.md "About page"):
+//   aboutOpening    Erin beside one of her photographs, her own sentence, signed, and a line
+//   aboutStory      one tall photograph beside the story
+//   aboutApproach   the sage panel: a statement, numbered lines, something she has said
+//   processFigures  behind the scenes: five figures, "Fig 01." to "Fig 05.", beside that panel
 // The "As seen in" line is `pressContents` (pressSections.ts, the press
 // capability) and the close is `signedClose` (storyIndexSection.ts).
 //
@@ -43,29 +43,40 @@ export const aboutOpening = defineType({
   title: 'About: opening',
   type: 'object',
   icon: DocumentTextIcon,
-  description: 'A large headline that rises line by line, beside one photo.',
+  description:
+    'The top of the page: two photographs side by side, a sentence of yours with your name under it, and a line about what you do.',
   fields: [
-    defineField({
-      name: 'eyebrow',
-      title: 'Small line above the headline (optional)',
-      type: 'string',
-      validation: (Rule) => Rule.max(60),
-    }),
+    photoField(
+      'image',
+      'The photograph on the left',
+      'A picture of you works best. People open this page to meet you.',
+    ),
+    photoField(
+      'imageRight',
+      'The photograph on the right',
+      'One of your own photographs, so they see what you make as well.',
+    ),
     defineField({
       name: 'headline',
-      title: 'Headline',
+      title: 'A sentence of yours',
       type: 'string',
-      description:
-        'One sentence. Put a word between underscores to set it in italic: I was afraid of _forgetting_ it all.',
+      description: 'In your own words, set very large.',
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
-      name: 'subhead',
-      title: 'Line under the headline (optional)',
+      name: 'eyebrow',
+      title: 'Your name, in the pen script (optional)',
       type: 'string',
+      description: 'It signs the sentence above.',
+      validation: (Rule) => Rule.max(60),
+    }),
+    defineField({
+      name: 'subhead',
+      title: 'What you do, in one line (optional)',
+      type: 'string',
+      description: 'Who you photograph, and where.',
       validation: (Rule) => Rule.max(160),
     }),
-    photoField('image', 'Photo', 'One of your photographs. It drifts slowly as the page scrolls.'),
   ],
   preview: {
     select: { title: 'headline', media: 'image' },
@@ -79,14 +90,14 @@ export const aboutOpening = defineType({
 
 export const aboutStory = defineType({
   name: 'aboutStory',
-  title: 'About: portrait and story',
+  title: 'About: your story',
   type: 'object',
   icon: UserIcon,
-  description: 'A tall portrait of you beside your story.',
+  description: 'Your story beside one tall photograph.',
   fields: [
     defineField({
       name: 'eyebrow',
-      title: 'Small line above the heading (optional)',
+      title: 'A few words in the pen script, under the heading (optional)',
       type: 'string',
       validation: (Rule) => Rule.max(60),
     }),
@@ -100,7 +111,7 @@ export const aboutStory = defineType({
       name: 'body',
       title: 'Your story',
       type: 'array',
-      description: 'A few short paragraphs. Each one comes up to full ink as it scrolls in.',
+      description: 'A few short paragraphs.',
       of: [
         defineArrayMember({
           type: 'block',
@@ -109,13 +120,17 @@ export const aboutStory = defineType({
         }),
       ],
     }),
-    photoField('portrait', 'Portrait of you', 'A tall (portrait-shaped) photo of you works best.'),
+    photoField(
+      'portrait',
+      'The photograph beside your story',
+      'A tall one works best: a second picture of you, or one of your own photographs that suits the words.',
+    ),
   ],
   preview: {
     select: { title: 'heading', media: 'portrait' },
     prepare: ({ title, media }) => ({
-      title: title || 'About: portrait and story',
-      subtitle: 'Portrait and story',
+      title: title || 'About: your story',
+      subtitle: 'Your story',
       media,
     }),
   },
@@ -126,7 +141,8 @@ export const aboutApproach = defineType({
   title: 'About: approach',
   type: 'object',
   icon: BlockquoteIcon,
-  description: 'A short statement in large type, then a line in your voice over a photo.',
+  description:
+    'How you work, on the sage panel, with the photographs from behind the scenes beside it.',
   fields: [
     defineField({
       name: 'eyebrow',
@@ -138,13 +154,14 @@ export const aboutApproach = defineType({
       name: 'statement',
       title: 'Statement',
       type: 'string',
-      description: 'One sentence, set very large.',
+      description: 'One sentence, set large.',
       validation: (Rule) => Rule.required().max(120),
     }),
     defineField({
       name: 'body',
-      title: 'A paragraph or two (optional)',
+      title: 'How you work (optional)',
       type: 'array',
+      description: 'Each paragraph becomes one numbered line.',
       of: [
         defineArrayMember({
           type: 'block',
@@ -158,7 +175,7 @@ export const aboutApproach = defineType({
       title: 'A line in your voice',
       type: 'text',
       rows: 2,
-      description: 'Set in italic over the photo. Something you have said, in your words.',
+      description: 'Something you have said, in your words. It stands under the numbered lines.',
       validation: (Rule) => Rule.max(200),
     }),
     defineField({
@@ -167,7 +184,11 @@ export const aboutApproach = defineType({
       type: 'string',
       validation: (Rule) => Rule.max(80),
     }),
-    photoField('image', 'Photo', 'One of your soft-light photographs, wide or tall.'),
+    photoField(
+      'image',
+      'Photograph (a spare)',
+      'Shown beside the panel only while "About: behind the scenes" holds no photographs.',
+    ),
   ],
   preview: {
     select: { title: 'statement', media: 'image' },

@@ -5,7 +5,7 @@
    DESIGN.md "About page"). The shared pieces (the photo-pair opener, the panel and stream, the
    numbered lines, the pen tails) are in inner-e.css; this file holds only what is About's. */
 
-/* Erin's story: her portrait in the split's narrow track, 4:5, square-cornered. */
+/* Erin's story: a photograph in the split's narrow track, 4:5, square-cornered. */
 .about-story__portrait {
   margin: 0;
   aspect-ratio: 4 / 5;

@@ -1,12 +1,12 @@
 ---
 // scaffold-file: stories
 // Safe to edit by hand
-// Page-builder block `signedClose` (storyIndexSection.ts): the last word on
-// the home page, as a short signed note on the page's own paper (no dark
-// panel). A large heading on the left; on the right the note, the one filled
-// button and the signature, set in the display face's italic (DESIGN.md: no
-// script font), or her scanned signature when Signature image is set. Stacks on a
-// phone, on the one left edge.
+// Page-builder block `signedClose` (storyIndexSection.ts): the last word on a
+// page, as a short signed note on the page's own paper (no dark panel). A large
+// heading on the left; on the right the note, the one filled button and her
+// name in the pen script, or her scanned signature when Signature image is set.
+// "Signed," is said to a screen reader only: the pen says it to everybody else.
+// Stacks on a phone, on the one left edge.
 //
 // The button is the page's one booking ask: SectionRenderer gives this block
 // the accent even when the header's button goes to the same place
@@ -41,6 +41,12 @@ const {
   headingId = 'signed-close-heading',
   primaryVariant = 'primary',
 } = Astro.props;
+
+// A new line in the Studio is a new line here.
+const lines = (body ?? '')
+  .split('\n')
+  .map((t) => t.trim())
+  .filter(Boolean);
 ---
 
 <section class="bg-background" aria-labelledby={headingId}>
@@ -52,7 +58,9 @@ const {
       </h2>
     </div>
     <div class="signed-close__note">
-      {body && <p class="text-lg text-muted-foreground">{body}</p>}
+      {lines.map((t) => (
+        <p class="signed-close__line text-lg text-muted-foreground">{t}</p>
+      ))}
       <div class="mt-8">
         <CtaLink
           cta={cta}
@@ -63,7 +71,7 @@ const {
       </div>
       {signature && (
         <p class="signed-close__sign">
-          <span class="portfolio-label">Signed,</span>
+          <span class="sr-only">Signed, </span>
           {signatureImage?.asset ? (
             <>
               <SanityImage
@@ -76,7 +84,7 @@ const {
               <span class="sr-only">{signature}</span>
             </>
           ) : (
-            <span class="signed-close__name font-display">{signature}</span>
+            <span class="signed-close__name">{signature}</span>
           )}
         </p>
       )}

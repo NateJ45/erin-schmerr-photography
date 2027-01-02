@@ -25,7 +25,7 @@
 //      (the reply time, how a consultation is held) comes from her answers in the Studio
 //      (src/lib/answers.ts); while one is empty its line is left out.
 //   After sending, the opener, the form and the questions hide and "Thank you, <first name>.",
-//   her note, "Signed," and the sitting guide take their place, above the sage steps.
+//   her note, her name in the pen and the sitting guide take their place, above the sage steps.
 //
 // THE BRANCH, THREE WAYS:
 //   - JavaScript (src/scripts/booking-form.ts): only the chosen kind's questions are shown
@@ -138,7 +138,7 @@ const availability = realText(settings?.availabilityNote);
 const intro = realText(settings?.formIntroNote);
 const thanksNote =
   realText(settings?.bookingThanksNote) ??
-  'Thank you for telling me about it. I read every message myself.';
+  'Your answers help me picture it before we talk. I read every one myself.';
 const signature = realText(settings?.bookingSignature) ?? 'Erin';
 
 const guideCover = img((await getGuidePhotos()).cover);
@@ -684,8 +684,8 @@ const headingId = 'booking-heading';
         I’ll write back to arrange our conversation.{reply && ` ${reply}`}
       </p>
       <p class="bk-sent__sign">
-        <span class="portfolio-label">Signed,</span>
-        <span class="bk-sent__name font-display">{signature}</span>
+        <span class="sr-only">Signed, </span>
+        <span class="bk-sent__name">{signature}</span>
       </p>
     </div>
     <div class="bk-sent__guide">

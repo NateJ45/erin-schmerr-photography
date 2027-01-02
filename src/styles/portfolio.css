@@ -1072,11 +1072,11 @@ html:not(.motion) .proof-item {
   line-height: 1.2;
 }
 
-/* SIGNED CLOSE (home, SignedClose.astro): a big heading, then the note, the
-   one filled button and the signature in the display italic. No script font. */
+/* SIGNED CLOSE (SignedClose.astro): a big heading, then the note, the one filled
+   button and her name in the pen script, or a scan of her signature. */
 @media (min-width: 64rem) {
   .signed-close {
-    align-items: end;
+    align-items: center;
   }
 }
 .signed-close__title {
@@ -1086,15 +1086,27 @@ html:not(.motion) .proof-item {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
+/* One sentence to a line where she typed one, never a last word on its own. */
+.signed-close__line {
+  text-wrap: balance;
+}
 .signed-close__sign {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
   margin-top: 2.5rem;
 }
+/* A scan of her own signature stands where the pen script does, at about its size. */
+.signed-close__mark {
+  width: auto;
+  height: clamp(3.5rem, 6vw, 4.75rem);
+  max-width: 100%;
+  object-fit: contain;
+}
 .signed-close__name {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
-  font-style: normal;
+  font-family: var(--font-script);
+  font-size: clamp(3.25rem, 6vw, 4.5rem);
+  font-weight: 400;
   line-height: 1;
-  color: var(--color-foreground);
+  color: var(--secondary-accent);
 }

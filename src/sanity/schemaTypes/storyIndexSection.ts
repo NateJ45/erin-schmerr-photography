@@ -299,8 +299,8 @@ export const crewSection = defineType({
   },
 });
 
-// Home page block: the signed close. A heading, a sentence or two, one filled
-// button and a signature set in the display italic (no script font; DESIGN.md).
+// The signed close. A heading, a sentence or two, one filled button and her
+// name in the pen script, or a scan of her signature (DESIGN.md).
 // SignedClose.astro. It is the page's one booking ask, so its button keeps the
 // accent (SectionRenderer's budget). No colour field (rule 9); SELF_CONTAINED.
 export const signedClose = defineType({
@@ -327,6 +327,7 @@ export const signedClose = defineType({
       title: 'A sentence or two',
       type: 'text',
       rows: 3,
+      description: 'Press Enter to start a new line.',
       validation: (Rule) => Rule.max(320),
     }),
     defineField({ name: 'cta', title: 'Button', type: 'ctaBlock' }),
@@ -334,7 +335,7 @@ export const signedClose = defineType({
       name: 'signature',
       title: 'Signed',
       type: 'string',
-      description: 'Your first name, set in the italic of the heading font.',
+      description: 'Your first name, in the pen script.',
       validation: (Rule) => Rule.max(40),
     }),
     defineField({

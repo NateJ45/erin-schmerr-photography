@@ -15,7 +15,8 @@
 //
 //   title   the page's title. Home sends the Site settings tagline; the card takes its first
 //           part ("Fine-art portraits") and sets the town under it in the pen face.
-//   kicker  "Stories" marks a story, whose card shows the story's own photographs. Not drawn.
+//   kicker  "Stories" marks a story, whose card shows the story's own photographs; "About" shows
+//           the two that page opens with. Not drawn.
 //   mark    the square icon from Site settings. Not used: the name is the mark here.
 // =============================================================================
 
@@ -54,6 +55,11 @@ export function cardHtml(request) {
   if (story) return drawCard({ name: NAME, title, ...story, story: true });
   // scaffold:end
   const { place, photos } = cards.site;
+  // scaffold: about
+  // "Meet Erin": Erin, or the words on their own, so nobody takes a model for her.
+  if (request.kicker === 'About')
+    return drawCard({ name: NAME, title, pen: place, photos: cards.about });
+  // scaffold:end
   // A page's title says the main thing first: "The sitting guide: what to wear, how to prepare".
   // So does the tagline, and the pen line gives its town; without photographs it stands whole.
   const first = title.split(home ? /[,.]/ : ':')[0].trim();

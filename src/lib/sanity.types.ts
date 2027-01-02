@@ -1512,9 +1512,6 @@ export type AboutStory = {
 
 export type AboutOpening = {
   _type: 'aboutOpening';
-  eyebrow?: string;
-  headline?: string;
-  subhead?: string;
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -1523,6 +1520,17 @@ export type AboutOpening = {
     alt?: string;
     _type: 'image';
   };
+  imageRight?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: 'image';
+  };
+  headline?: string;
+  eyebrow?: string;
+  subhead?: string;
 };
 
 export type PressContents = {

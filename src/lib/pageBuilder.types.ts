@@ -570,7 +570,7 @@ export interface ProjectedSignedCloseSection {
 }
 // scaffold:end
 // scaffold: about
-/** aboutOpening: the About page's headline beside a slow photo (AboutOpening.astro). */
+/** aboutOpening: Erin, one of her photographs, and a sentence of hers, signed (AboutOpening.astro). */
 export interface ProjectedAboutOpeningSection {
   _type: 'aboutOpening';
   _key: string;
@@ -578,8 +578,9 @@ export interface ProjectedAboutOpeningSection {
   headline?: string;
   subhead?: string;
   image?: SanityImageObject | null;
+  imageRight?: SanityImageObject | null;
 }
-/** aboutStory: a tall portrait beside her story (AboutStory.astro). */
+/** aboutStory: a tall photograph beside her story (AboutStory.astro). */
 export interface ProjectedAboutStorySection {
   _type: 'aboutStory';
   _key: string;
@@ -588,7 +589,7 @@ export interface ProjectedAboutStorySection {
   body?: PortableTextBlock[] | null;
   portrait?: SanityImageObject | null;
 }
-/** aboutApproach: a statement, then a line in her voice over a photo (AboutApproach.astro). */
+/** aboutApproach: the sage panel, a statement and numbered lines (AboutApproach.astro). */
 export interface ProjectedAboutApproachSection {
   _type: 'aboutApproach';
   _key: string;
