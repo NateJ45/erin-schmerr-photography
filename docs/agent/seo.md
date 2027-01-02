@@ -230,6 +230,7 @@ See the [Image guidelines for editors](images.md#image-guidelines-for-editors) s
 ### Pre-launch SEO checklist
 
 - [ ] Every page has unique `seoTitle` and `seoDescription` in Sanity
+- [ ] The review address stays hidden and her own domain does not (`public/_headers`, by host; docs/agent/deployment.md, "The review address is hidden from search engines")
 - [ ] No page is left with "Keep this page out of Google" on by mistake (check Pages, then each custom page's Search & sharing tab)
 - [ ] `og-default.png` regenerated with the actual project brand inputs
 - [ ] `src/data/site.ts` `url` set to the production domain (robots.txt is generated from this automatically)
