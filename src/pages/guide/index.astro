@@ -3,14 +3,15 @@
 // /guide/ - "The sitting guide", the booking funnel's lead magnet (2026-11-20, phase 2;
 // DESIGN.md "Booking funnel"). A preview, not the guide itself. Rebuilt in direction E on
 // 2026-12-02 (PR C of the inner-page rebuild):
-//   1. the opener (SplitOpener, the same as /contact/): "The sitting guide", the dek, the four
-//      chapters between hairlines and the rose "Send me the guide" pill, beside one tall photo;
-//   2. the guide body in one reading column, each section headed in Marcellus with a few
-//      pen-script words after it (the section tails): the contents as ruled rows (no links:
-//      the guide is what the email is for), then a taste of the first chapter;
+//   1. the opener (SplitOpener, the same as /contact/): "The sitting guide", the dek and the
+//      capture itself, one field and the rose pill, beside one tall photo (2027-01-02: it was a
+//      list of the chapters, which the dek names already, and a pill that slid down the page);
+//   2. the contents as ruled rows (no links: the guide is what the email is for) beside a taste
+//      of the first chapter, on the shared .split, each headed in Marcellus with a few pen-script
+//      words after it;
 //   3. a pull line in her voice beside two photographs side by side, on the shared .split;
-//   4. the ask in the page's one sage panel: GuideCapture, and the no-JS answers from
-//      /api/guide/ (`:target`: #guide-sent, #guide-ready, #guide-failed).
+//   4. the ask again in the page's one sage panel: GuideCapture with a first name, and the no-JS
+//      answers to either form from /api/guide/ (`:target`: #guide-sent, #guide-ready, #guide-failed).
 // The words are in src/data/sitting-guide.ts (drafts in her voice; what only she knows comes
 // from her answers in the Studio, and a note without one is not counted here or shown there).
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -52,21 +53,14 @@ const email = siteSettings?.email as string | undefined;
       pen="for the week before"
       sub={GUIDE.dek}
     >
-      <ul class="fo-promises" aria-label="What it covers">
-        {chapters.map((c) => (
-          <li>{c.title}</li>
-        ))}
-      </ul>
-      <div class="fo__actions">
-        <a class="tate-cta tate-cta--book" href="#guide-ask">
-          Send me the guide
-        </a>
+      <div class="gd-now">
+        <GuideCapture id="guide-opener" location="guide_opener" variant="compact" />
       </div>
     </SplitOpener>
 
-    {/* ---- The guide body: one reading column ---- */}
-    <div class="gd-col mx-auto max-w-content px-m">
-      <section class="gd-part" aria-labelledby="gd-contents-title">
+    {/* ---- What is in it, beside a taste of the first chapter ---- */}
+    <div class="gd-in split mx-auto max-w-content px-m">
+      <section aria-labelledby="gd-contents-title">
         <h2 class="gd-part__title font-display" id="gd-contents-title">
           In this <em>guide</em>
           <span class="gd-part__pen" aria-hidden="true">
@@ -96,7 +90,7 @@ const email = siteSettings?.email as string | undefined;
         </ol>
       </section>
 
-      <section class="gd-part" aria-labelledby="gd-taste-title">
+      <section aria-labelledby="gd-taste-title">
         <h2 class="gd-part__title font-display" id="gd-taste-title">
           What to <em>wear</em>
           <span class="gd-part__pen" aria-hidden="true">

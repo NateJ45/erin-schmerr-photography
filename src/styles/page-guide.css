@@ -91,15 +91,17 @@
 }
 
 /* ---- /guide/: the preview, direction E (2026-12-02, PR C) -------------------------------
-   The opener is SplitOpener's (funnel-opener.css). Then one reading column on the content
-   column's left edge, each part headed in Marcellus with a few pen words after it; the pull on
-   the shared .split; the ask in the page's one sage panel. Light only, square photos. */
-.gd-col {
-  padding-bottom: var(--spacing-section-md);
+   The opener is SplitOpener's (funnel-opener.css), with the capture in it. Then, all on the
+   shared .split: the contents beside a taste of the first chapter, each headed in Marcellus with
+   a few pen words after it; the pull beside its photographs; the ask in the page's one sage
+   panel. Light only, square photos. */
+.gd-now {
+  max-width: 31rem;
+  margin-top: 1.75rem;
 }
-.gd-part {
-  max-width: 44rem;
-  padding-top: var(--spacing-section-md);
+.gd-in {
+  row-gap: var(--spacing-section-md);
+  padding-block: var(--spacing-section-md);
 }
 .gd-part__title,
 .gd-capture__title {
@@ -158,6 +160,7 @@
 .gd-rows__lede {
   color: var(--gd-muted);
   line-height: 1.55;
+  text-wrap: balance;
 }
 .gd-rows__count {
   grid-column: 2;
@@ -195,11 +198,12 @@
   max-width: 60ch;
   line-height: 1.65;
   color: var(--gd-muted);
+  text-wrap: pretty;
 }
 
 /* Her words beside two photographs side by side. */
 .gd-say {
-  padding-top: var(--spacing-section-md);
+  padding-top: clamp(1rem, 2vw, 2rem);
   padding-bottom: var(--spacing-section-lg);
 }
 .gd-say__quote {

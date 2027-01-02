@@ -25,6 +25,9 @@ export const routes: string[] = [
   '/stories/', // scaffold: stories
   '/archive/', // scaffold: stories
   '/press/', // scaffold: press
+  '/sessions/', // scaffold: sessions
+  '/guide/',
+  '/guide/read/',
   '/privacy/',
 ];
 

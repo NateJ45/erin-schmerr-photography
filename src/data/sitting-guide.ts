@@ -45,6 +45,20 @@ export const GUIDE = {
   /** The pull line on the preview, in her voice. */
   pull: 'You do not need to know how to pose. You only need to come as yourself, a little dressed up.',
   readPath: '/guide/read/',
+  /** The last thing in it: what to have ready, each line drawn from a note in the chapters. */
+  day: {
+    id: 'day',
+    title: 'On the day',
+    pen: 'a short list',
+    lede: 'A few small things. I look after the rest.',
+    items: [
+      'Everyone fed, and the little ones rested',
+      'Two or three outfits, on hangers',
+      'One small comfort for each child',
+      'The pictures you saved',
+      'Something warm, if we are outdoors',
+    ],
+  },
   chapters: [
     {
       id: 'wear',
