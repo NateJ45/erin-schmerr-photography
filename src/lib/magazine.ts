@@ -106,15 +106,35 @@ export interface DecadeDoor<T> {
   photo: T;
 }
 
+/** How many stories stand small after a large one on /stories/: one row on a computer. */
+const SMALL = 4;
+
+/**
+ * Which stories stand large on /stories/: one, then four small ones, and again. A row of four is
+ * never left with a hole: one, two or three stories over are all large, four are one more row.
+ */
+export function leadStories(count: number): boolean[] {
+  const whole = count - (count % (SMALL + 1));
+  const over = count - whole;
+  return Array.from({ length: count }, (_, i) =>
+    i < whole ? i % (SMALL + 1) === 0 : whole === 0 || over < SMALL,
+  );
+}
+
 /**
  * The archive's decades as doors. Undated photos have none, and one decade alone is no choice.
  * The picture is the cover of the decade's last story, because a cover still reads at this size.
- * The page's first two covers stand right under the doors, so those stories lend another photo.
+ * Right under the doors stand the first story's first two photographs and then four covers, so
+ * none of those is a door's picture while the decade has another.
  */
 export function decadeDoors<
   T extends { decade: number | null; storySlug: string; isCover?: boolean },
 >(photos: T[]): DecadeDoor<T>[] {
-  const first = new Set([...new Set(photos.map((photo) => photo.storySlug))].slice(0, 2));
+  const [first, ...rest] = new Set(photos.map((photo) => photo.storySlug));
+  const near = new Set<T>([
+    ...photos.filter((photo) => photo.storySlug === first).slice(0, 2),
+    ...photos.filter((photo) => photo.isCover && rest.slice(0, SMALL).includes(photo.storySlug)),
+  ]);
   const doors = byDecade(photos)
     .filter((group) => group.decade !== null)
     .map(({ decade, items }) => ({
@@ -122,8 +142,8 @@ export function decadeDoors<
       href: `/archive/#${decadeId(decade)}`,
       count: items.length,
       photo:
-        items.findLast((item) => item.isCover && !first.has(item.storySlug)) ??
-        items.find((item) => !item.isCover) ??
+        items.findLast((item) => item.isCover && !near.has(item)) ??
+        items.find((item) => !near.has(item)) ??
         items[0],
     }));
   return doors.length > 1 ? doors : [];
