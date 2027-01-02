@@ -163,7 +163,11 @@ const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefin
           />
         </div>
         {second && (
-          <div class="ed-open__pic">
+          <div
+            class="ed-open__pic"
+            transition:name={`story-second-${story.slug}`}
+            transition:animate="initial"
+          >
             <FocusImage
               photo={second}
               width={1200}

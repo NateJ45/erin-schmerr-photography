@@ -1,30 +1,30 @@
 ---
 // scaffold-file: stories
 // Safe to edit by hand
-// /stories/ in direction E's idiom (DESIGN.md "Stories", 2026-12-02, PR D of the inner-page
-// rebuild; replaced the 2026-11-20 contents page with its List / Grid toggle and floating
-// preview). After the home's paired hero: the covers two by two, side by side, square
-// cornered, each with its title in Marcellus and, under it, the year in the pen script
-// (storyPen(): the year it was made, else the decade its look comes from) and the magazine
-// it ran in, if any.
+// /stories/ in direction E's idiom (DESIGN.md "Stories"; covers in pairs since 2026-12-02, in
+// this rhythm since 2027-01-02). One story stands large, as two of its own photographs side by
+// side with its words beside them, then four stand small in a row, and again. The large ones
+// change sides, so the page reads like a magazine's contents and not like sixteen equal tiles.
 //
-//   ┌ sage panel: "Stories" (count), a line in her voice ─────────────────┐
-//   │ every photograph, by decade: four small doors into /archive/        │
-//   ├──────────────────────────────┬──────────────────────────────────────┤
-//   │ cover 4:5                    │ cover 4:5                            │
-//   │ Title (Marcellus)            │ Title                                │
-//   │ 2023  (pen)  · Magazine      │ the 1950s (pen)                      │
-//   └──────────────────────────────┴──────────────────────────────────────┘
+//   ┌ sage panel: "Stories" (count), a line in her voice ──┐
+//   │ every photograph, by decade: small doors into /archive/ │
+//   ├──────────────────┬──────────────────┬────────────┤
+//   │ cover 4:5        │ next photo 4:5   │ Title      │
+//   │                  │                  │ 2023 (pen) │
+//   │                  │                  │ her line   │
+//   ├────────────┬─────┴──────┬───────────┴┬───────────┤
+//   │ cover 4:5  │ cover      │ cover      │ cover     │
+//   │ Title      │ Title      │ Title      │ Title     │
+//   └────────────┴────────────┴────────────┴───────────┘
 //
-// Why grid only: the list view's only extra was the magazine before the colon, which now
-// sits under each cover; a family scrolling for the feel of the work is served by the
-// photographs, and one view keeps the page calm. Order is the Studio's drag order
-// (Portfolio > Stories). Two across from a phone up; at 320px each cover is about 150px.
-// Each cover carries transition:name `story-cover-<slug>`, which the story page's opener
-// cover shares, so the cover grows into the story (Astro's router).
+// On a phone a large story's pair runs to the screen's edge and the small ones stand two by two.
+// It is one list in the Studio's drag order (Portfolio > Stories); leadStories() says which are
+// large. The title is the link and covers its whole story. Each photograph carries a transition
+// name the story page's opener shares, so the pair grows into the story (Astro's router).
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import DecadeDoors from './DecadeDoors.astro';
-import { storyPen } from '@/lib/magazine';
+import { leadStories, storyPen } from '@/lib/magazine';
+import { storyFrames } from '@/lib/portfolio';
 import type { ArchivePhoto, Story } from '@/lib/storyQueries';
 import '@/styles/magazine.css';
 
@@ -38,12 +38,20 @@ interface Props {
 
 const { stories, photos = [], placeholder = false } = Astro.props;
 
-const items = stories.map((story, index) => ({
-  story,
-  index,
-  pen: storyPen(story),
-  magazine: story.publication?.magazine?.trim() ?? '',
-}));
+const leads = leadStories(stories.length);
+const items = stories.map((story, index) => {
+  const lead = leads[index] ?? false;
+  return {
+    story,
+    lead,
+    // Every other large story has its words on the left.
+    flip: lead && leads.slice(0, index).filter(Boolean).length % 2 === 1,
+    frames: storyFrames(story.cover, story.photos).slice(0, lead ? 2 : 1),
+    first: index === 0,
+    pen: storyPen(story),
+    magazine: story.publication?.magazine?.trim() ?? '',
+  };
+});
 ---
 
 <section class="ed-stories" aria-labelledby="stories-heading">
@@ -64,31 +72,43 @@ const items = stories.map((story, index) => ({
   <DecadeDoors {photos} />
 
   <ul class="ed-covers" role="list">
-    {items.map((item) => (
-      <li class="ed-cover">
-        <a class="ed-cover__link" href={`/stories/${item.story.slug}/`}>
-          <span
-            class="ed-cover__pic"
-            transition:name={`story-cover-${item.story.slug}`}
-            transition:animate="initial"
-          >
-            <FocusImage
-              photo={item.story.cover}
-              width={900}
-              crop={4 / 5}
-              sizes="(min-width: 82rem) 40rem, 50vw"
-              loading={item.index < 2 ? 'eager' : 'lazy'}
-              alt=""
-            />
-          </span>
-          <span class="ed-cover__title">{item.story.title}</span>
-        </a>
-        {(item.pen || item.magazine) && (
-          <p class="ed-cover__meta">
-            {item.pen && <span class="ed-pen">{item.pen}</span>}
-            {item.magazine && <span class="ed-cover__mag">{item.magazine}</span>}
-          </p>
-        )}
+    {items.map(({ story, lead, flip, frames, first, pen, magazine }) => (
+      <li
+        class:list={[
+          'ed-cover',
+          lead && 'ed-cover--lead',
+          flip && 'ed-cover--flip',
+          lead && frames.length < 2 && 'ed-cover--one',
+        ]}
+      >
+        <div class="ed-cover__pics">
+          {frames.map((photo, n) => (
+            <div
+              class="ed-cover__pic"
+              transition:name={`story-${n === 0 ? 'cover' : 'second'}-${story.slug}`}
+              transition:animate="initial"
+            >
+              <FocusImage
+                {photo}
+                width={lead ? 900 : 600}
+                crop={4 / 5}
+                sizes={lead ? '(min-width: 64rem) 36vw, 50vw' : '(min-width: 48rem) 24vw, 46vw'}
+                loading={first ? 'eager' : 'lazy'}
+                alt=""
+              />
+            </div>
+          ))}
+        </div>
+        <div class="ed-cover__words">
+          <h2 class="ed-cover__title">
+            <a class="ed-cover__link" href={`/stories/${story.slug}/`}>
+              {story.title}
+            </a>
+          </h2>
+          {pen && <p class="ed-pen ed-cover__pen">{pen}</p>}
+          {lead && story.dek && <p class="ed-cover__dek">{story.dek}</p>}
+          {magazine && <p class="ed-cover__mag">{magazine}</p>}
+        </div>
       </li>
     ))}
   </ul>

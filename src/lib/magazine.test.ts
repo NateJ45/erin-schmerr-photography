@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   byDecade,
   decadeDoors,
+  leadStories,
   pairUp,
   plateNo,
   storyCredits,
@@ -76,6 +77,26 @@ describe('byDecade', () => {
   });
 });
 
+describe('leadStories', () => {
+  const shape = (count: number) =>
+    leadStories(count)
+      .map((lead) => (lead ? 'L' : 's'))
+      .join('');
+  it('is one large story, then four small ones, and again', () => {
+    assert.equal(shape(16), 'LssssLssssLssssL');
+    assert.equal(shape(10), 'LssssLssss');
+  });
+  it('never leaves a row of four with a hole', () => {
+    assert.equal(shape(17), 'LssssLssssLssssLL');
+    assert.equal(shape(8), 'LssssLLL');
+    assert.equal(shape(9), 'Lssssssss');
+  });
+  it('shows the first few all large', () => {
+    assert.equal(shape(4), 'LLLL');
+    assert.equal(shape(0), '');
+  });
+});
+
 describe('decadeDoors', () => {
   const photo = (storySlug: string, decade: number | null, isCover = false) => ({
     storySlug,
@@ -83,25 +104,30 @@ describe('decadeDoors', () => {
     isCover,
   });
   it('is one door a decade: its count, and the cover of its last story', () => {
+    const third = photo('halloween', 1950);
+    const lookInside = photo('look', 1960);
     const doors = decadeDoors([
       photo('halloween', 1950, true),
       photo('halloween', 1950),
+      third,
       photo('sleepy-hollow', 2020, true),
       photo('undated', null, true),
       photo('pink', 1960, true),
       photo('look', 1960, true),
-      photo('look', 1960),
+      lookInside,
       photo('alley', 2020, true),
     ]);
     assert.deepEqual(
       doors.map((d) => [d.name, d.href, d.count, d.photo.storySlug, d.photo.isCover]),
       [
-        // The page's first two stories lend a photo that is not their cover.
-        ['1950s', '/archive/#archive-1950', 2, 'halloween', false],
-        ['1960s', '/archive/#archive-1960', 3, 'look', true],
+        ['1950s', '/archive/#archive-1950', 3, 'halloween', false],
+        ['1960s', '/archive/#archive-1960', 3, 'look', false],
         ['2020s', '/archive/#archive-2020', 2, 'alley', true],
       ],
     );
+    // The first story's first two photographs and the next four covers stand right below.
+    assert.equal(doors[0].photo, third);
+    assert.equal(doors[1].photo, lookInside);
   });
   it('is empty when there is nothing to choose between', () => {
     assert.deepEqual(decadeDoors([photo('a', 1960, true), photo('b', null, true)]), []);

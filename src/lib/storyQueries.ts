@@ -90,7 +90,7 @@ export interface Story {
 export interface ArchivePhoto extends PortfolioPhoto {
   storyTitle: string;
   storySlug: string;
-  /** The story's own cover, which /stories/ already shows large. */
+  /** The story's own cover, which /stories/ already shows. */
   isCover?: boolean;
   /** The story's decade (storyDecade(): the look's decade, else when it was made). */
   decade: number | null;
