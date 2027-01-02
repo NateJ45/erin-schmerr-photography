@@ -1,0 +1,52 @@
+---
+// scaffold-file: stories
+// Safe to edit by hand
+// The archive's decades at the top of /stories/ (2027-01-02): a small square photograph, the
+// decade and how many photographs it holds, each a door into that part of /archive/. Somebody who
+// came for a 1960s portrait loved the decades most, and had found them only in the footer.
+// Everything, the picture too, is worked out from the stories (decadeDoors(), rule 13). Fewer than
+// two decades: nothing here.
+import FocusImage from '@/components/portfolio/FocusImage.astro';
+import { decadeDoors } from '@/lib/magazine';
+import type { ArchivePhoto } from '@/lib/storyQueries';
+import '@/styles/magazine.css';
+
+interface Props {
+  photos: ArchivePhoto[];
+}
+
+const doors = decadeDoors(Astro.props.photos);
+---
+
+{doors.length > 0 && (
+  <nav class="ed-doors" aria-labelledby="decades-label">
+    <p class="ed-doors__lead" id="decades-label">
+      Every photograph, by decade
+    </p>
+    <ul class="ed-doors__list" role="list">
+      {doors.map((door) => (
+        <li>
+          <a class="ed-door" href={door.href}>
+            <span class="ed-door__pic">
+              <FocusImage
+                photo={door.photo}
+                width={240}
+                crop={1}
+                sizes="6.5rem"
+                loading="eager"
+                pull={false}
+                alt=""
+              />
+            </span>
+            <span class="ed-door__words">
+              <span class="ed-door__name">{door.name}</span>
+              <span class="ed-door__count">
+                {door.count === 1 ? '1 photo' : `${door.count} photos`}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

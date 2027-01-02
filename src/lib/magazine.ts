@@ -11,6 +11,7 @@
 //   streamRows()    a story's photos as one unbroken scroll: two portraits side by
 //                   side, anything wider (or a portrait with no partner) on its own.
 //   byDecade()      archive photos grouped by their story's decade, oldest first.
+//   decadeDoors()   the same decades as links into the archive, for the top of /stories/.
 //   plateNo()       a two-digit plate number ("03").
 import { storyDecade, photoRatio, yearOf, type PortfolioPhoto } from './portfolio.ts';
 
@@ -82,6 +83,43 @@ export function byDecade<T extends { decade: number | null }>(
   return [...groups.entries()]
     .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : a - b))
     .map(([decade, list]) => ({ decade, items: list }));
+}
+
+/** The id of a decade's heading on /archive/; every link to a decade is made from it. */
+export const decadeId = (decade: number | null) => `archive-${decade ?? 'undated'}`;
+
+/** One decade of the archive as a link into it. */
+export interface DecadeDoor<T> {
+  /** "1960s" */
+  name: string;
+  href: string;
+  /** How many photographs it holds. */
+  count: number;
+  /** Its picture, small: a cover wherever one is free (see decadeDoors). */
+  photo: T;
+}
+
+/**
+ * The archive's decades as doors. Undated photos have none, and one decade alone is no choice.
+ * The picture is the cover of the decade's last story, because a cover still reads at this size.
+ * The page's first two covers stand right under the doors, so those stories lend another photo.
+ */
+export function decadeDoors<
+  T extends { decade: number | null; storySlug: string; isCover?: boolean },
+>(photos: T[]): DecadeDoor<T>[] {
+  const first = new Set([...new Set(photos.map((photo) => photo.storySlug))].slice(0, 2));
+  const doors = byDecade(photos)
+    .filter((group) => group.decade !== null)
+    .map(({ decade, items }) => ({
+      name: `${decade}s`,
+      href: `/archive/#${decadeId(decade)}`,
+      count: items.length,
+      photo:
+        items.findLast((item) => item.isCover && !first.has(item.storySlug)) ??
+        items.find((item) => !item.isCover) ??
+        items[0],
+    }));
+  return doors.length > 1 ? doors : [];
 }
 
 /** A two-digit plate number: 3 -> "03". */
