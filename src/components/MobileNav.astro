@@ -20,9 +20,12 @@
 //     columns (contact, where, follow) on the right that fade in last.
 //
 // Order of the opening: an amber sheet, a magenta sheet, then the wine panel rise from the
-// bottom, 80ms apart; the page behind lifts 4rem; the names roll up; the info and the photo
+// bottom, 50ms apart; the page behind lifts 4rem; the names roll up; the info and the photo
 // arrive. Closing runs it the other way: the names leave upwards, the panel and sheets clip
 // away to the top, the page settles. Reduced motion: the panel fades, nothing rolls or turns.
+// The panel is up in 0.8s and gone in 0.7s (2027-01-02; it took 1.3s and 1.2s). A part of the
+// panel that has not risen yet cannot catch a tap, so a tap there follows the name that is
+// about to be in that place: the menu works from its first frame.
 //
 // The browser does the dialog work: showModal() gives the focus trap, Escape, the inert page
 // behind and focus back on the button. The "Close" button sits where "Menu" was. The page
@@ -428,6 +431,15 @@ let n = 0;
     if (d.open) d.close();
   }
 
+  // The link whose place in the open menu is under a tap, whether it has risen yet or not. Links
+  // only: a second tap on "Menu" lands where "Close" will be, and must not shut the menu again.
+  function linkAt(d: HTMLDialogElement, x: number, y: number) {
+    return Array.from(d.querySelectorAll<HTMLAnchorElement>('a[href]')).find((a) => {
+      const r = a.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    });
+  }
+
   // Closing plays the flood in reverse before the dialog really closes; reduced motion and a
   // navigation close at once.
   function close(now = false) {
@@ -452,7 +464,7 @@ let n = 0;
       settle(d);
     };
     last?.addEventListener('animationend', finish, { once: true });
-    window.setTimeout(finish, 1300);
+    window.setTimeout(finish, 900);
   }
 
   const w = window as typeof window & { __menuBound?: boolean };
@@ -474,6 +486,11 @@ let n = 0;
         }
         const d = menu();
         if (!d?.open || !d.contains(target)) return;
+        // The dialog itself, not the panel: this part of the panel is still on its way up.
+        if (target === d) {
+          if (!d.classList.contains('is-leaving')) linkAt(d, e.clientX, e.clientY)?.click();
+          return;
+        }
         if (target.closest('[data-menu-close]')) {
           close();
           return;

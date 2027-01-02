@@ -82,6 +82,20 @@ test('the offers: three sage panels, tiers on the same rows, one most chosen', a
   expect(await page.locator('main').innerText()).not.toMatch(/\$\s?\d/);
 });
 
+test('a creative session leads to the stories and to the decades', async ({ page }) => {
+  await open(page);
+  const creative = page.locator('#creative');
+  await expect(creative.getByRole('link', { name: 'See the stories' })).toHaveAttribute(
+    'href',
+    '/stories/',
+  );
+  await expect(creative.getByRole('link', { name: 'Browse by decade' })).toHaveAttribute(
+    'href',
+    '/archive/',
+  );
+  await expect(page.locator('#families .sx-offer__see')).toHaveCount(0);
+});
+
 test('a visitor never sees what is unfinished', async ({ page }) => {
   await open(page);
   const main = page.locator('main');

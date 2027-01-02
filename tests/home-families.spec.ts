@@ -61,6 +61,23 @@ test.describe('JavaScript off', () => {
   });
 });
 
+test('each session row opens its own part of the Sessions page', async ({ page }) => {
+  await page.goto('/');
+  const hrefs = await page
+    .locator('a.work__session')
+    .evaluateAll((rows) => rows.map((a) => a.getAttribute('href') ?? ''));
+  expect(hrefs.length).toBeGreaterThan(0);
+  await page.goto('/sessions/');
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/sessions\/#[a-z-]+$/);
+    const session = page.locator(href.slice('/sessions/'.length));
+    await expect(session).toHaveCount(1);
+    // What it is, and the way to book it, are both there.
+    await expect(session.getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(session.locator('a.fam-pill')).toHaveAttribute('href', /^\/contact\/\?topic=/);
+  }
+});
+
 test('the sage panel is sticky at 1280 and static at 375', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');

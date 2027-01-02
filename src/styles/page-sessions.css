@@ -265,6 +265,16 @@
   outline-offset: 3px;
 }
 
+/* A creative session's two ways into the work itself, under its booking pill. */
+.sx-offer__see {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.sx-offer__see .sx-textlink {
+  color: inherit; /* the panel's ink */
+}
+
 /* ── The sittings (sessionSittings, not on the page today) ───────────────────────────────── */
 
 .sx-sittings {

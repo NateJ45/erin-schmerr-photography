@@ -311,7 +311,9 @@ function init(): void {
   function showSent(): void {
     const name = value('name');
     const heading = root!.querySelector<HTMLElement>('[data-bk-sent-heading]');
-    if (heading && name) heading.textContent = `Thank you, ${name.split(/\s+/)[0]}.`;
+    // The first word of the name, without a comma that came with it ("Smith, Jane").
+    const first = name.split(/\s+/)[0].replace(/[^\p{L}\p{M}\p{N}]+$/u, '');
+    if (heading && first) heading.textContent = `Thank you, ${first}.`;
     root!.classList.add('is-sent');
     sent?.scrollIntoView({ behavior: 'instant', block: 'start' });
     sent?.focus({ preventScroll: true });
