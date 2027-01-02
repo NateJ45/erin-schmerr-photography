@@ -2152,6 +2152,7 @@ export type HeirloomsSpec = {
   eyebrow?: string;
   heading?: string;
   intro?: string;
+  wallNote?: string;
   pieces?: Array<{
     kind?: string;
     name?: string;

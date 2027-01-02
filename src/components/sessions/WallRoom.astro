@@ -1,0 +1,67 @@
+---
+// scaffold-file: sessions
+// Safe to edit by hand
+// The drawn wall of /sessions/#wall-art (2027-01-02, DESIGN.md "Sessions page"): her own
+// photographs, mounted and framed, over the back of a sofa, with a window's light across the wall.
+// The drawing is one scale (--in is an inch), so the frames sit where src/lib/wall-hang.ts puts
+// them and the sofa says how large they are. Flat shapes in the site's own colours; nothing moves
+// until somebody picks another way to hang them (HeirloomsSpec.astro holds the buttons).
+//
+// The picking is CSS (:has on the checked button), so it works without JavaScript. Only the frames
+// that hang are there for a screen reader, each with its photograph's own description.
+import SanityImage from '@/components/SanityImage.astro';
+import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import { ROOM, hangRules, wallTop, type Hanging } from '@/lib/wall-hang';
+
+interface Props {
+  /** The section's id, which the style rules start from. */
+  id: string;
+  photos: SanityImageObject[];
+  ways: Hanging[];
+  /** The way that hangs when the page opens. */
+  start: Hanging;
+}
+
+const { id, photos, ways, start } = Astro.props;
+---
+
+<div class="sx-room">
+  <div class="sx-room__wall" style={`--top: ${wallTop(ways)}; --cut: ${ROOM.cut}`}>
+    <svg class="sx-room__light" viewBox="0 0 60 64" aria-hidden="true">
+      <path d="M0 0h28v30H0zM31 0h28v30H31zM0 33h28v30H0zM31 33h28v30H31z" />
+    </svg>
+    {photos.map((photo) => (
+      <figure class="sx-frame">
+        <SanityImage
+          source={photo}
+          width={480}
+          sizes="(min-width: 64rem) 21vw, 42vw"
+          class="sx-frame__photo"
+        />
+      </figure>
+    ))}
+    <svg class="sx-room__sofa" viewBox="-46 0 92 22" aria-hidden="true">
+      <path class="sofa-back" d="M-38 23V7.6Q-38 4 -34.4 4H34.4Q38 4 38 7.6V23Z" />
+      <path class="sofa-seam" d="M-12.4 4.5V15M12.4 4.5V15" />
+      <path
+        class="sofa-pillow"
+        d="M-33.6 2.4Q-26 4 -18.6 2.2Q-20 9.6 -18.4 17.2Q-26 15.6 -33.8 17.4Q-32.2 9.8 -33.6 2.4Z"
+        transform="rotate(-7 -26 10)"
+      />
+      <path
+        class="sofa-pillow sofa-pillow--sage"
+        d="M19.4 4.2Q26 5.6 32.8 4Q31.4 10.6 33 17.4Q26 16 19.2 17.6Q20.6 10.8 19.4 4.2Z"
+        transform="rotate(8 26 11)"
+      />
+      <path
+        class="sofa-seat"
+        d="M-37 23V16.8Q-37 15 -35.2 15H-14.2Q-12.7 15 -12.7 16.5V23ZM-12.1 23V16.5Q-12.1 15 -10.6 15H10.6Q12.1 15 12.1 16.5V23ZM12.7 23V16.5Q12.7 15 14.2 15H35.2Q37 15 37 16.8V23Z"
+      />
+      <path
+        class="sofa-arm"
+        d="M-44 23V12.8Q-44 9 -40 9Q-36 9 -36 12.8V23ZM36 23V12.8Q36 9 40 9Q44 9 44 12.8V23Z"
+      />
+    </svg>
+  </div>
+</div>
+<style is:inline set:html={hangRules(id, ways, start, photos.length)}></style>

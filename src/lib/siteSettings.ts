@@ -137,7 +137,7 @@ export function fallbackNavItems(_visible: SectionVisibility): NavItem[] {
     // Direction E (2026-12-02): what parents look for, each with its pen sublabel.
     { kind: 'flat', label: 'Sessions', href: '/sessions/', sublabel: 'the work' }, // scaffold: sessions
     { kind: 'flat', label: 'Minis', href: '/#minis', sublabel: 'dates' },
-    { kind: 'flat', label: 'Wall art', href: '/#wall', sublabel: 'prints and albums' },
+    { kind: 'flat', label: 'Wall art', href: '/sessions/#wall-art', sublabel: 'prints and albums' }, // scaffold: sessions
     { kind: 'flat', label: 'About', href: '/about/', sublabel: 'meet Erin' }, // scaffold: about
     { kind: 'flat', label: 'Editorial', href: '/stories/', sublabel: 'published' }, // scaffold: stories
   ];

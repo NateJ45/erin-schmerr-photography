@@ -89,16 +89,212 @@
   }
 }
 
-/* ── Heirlooms (heirloomsSpec): WallFeature's photo, then the detail on cream ─────────────── */
+/* ── Heirlooms (heirloomsSpec): the drawn wall, then the detail on cream ──────────────────── */
+
+/* The wall is the ground of the whole band, words and all; the room is drawn in its right track
+   and the sofa may run off the screen's edge. */
+.sx-wall {
+  position: relative;
+  overflow: clip;
+  background: var(--jewel-amber);
+  color: var(--jewel-amber-ink);
+}
+.sx-wall__words {
+  position: relative;
+  z-index: 1;
+  padding-block: var(--spacing-section-md) 0;
+}
+.sx-wall h2 {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(2.6rem, 6vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+.sx-wall__intro {
+  max-width: 42ch;
+  margin: 1rem 0 0;
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.sx-wall__note {
+  max-width: 42ch;
+  margin: 1rem 0 0;
+  color: var(--jewel-amber-muted);
+  text-wrap: balance;
+}
+
+/* The buttons: native radios behind pills, so arrow keys work and nothing needs a script. */
+.sx-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.sx-pick + .sx-pick {
+  margin-top: 1rem;
+}
+.sx-pick__label {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.sx-pick__one {
+  position: relative;
+  cursor: pointer;
+}
+.sx-pick__one input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sx-pick__one span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border: 1px solid rgb(42 36 32 / 0.5);
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.sx-pick__one:hover span {
+  border-color: var(--foreground);
+}
+.sx-pick__one input:checked + span {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.sx-pick__one input:focus-visible + span {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+/* A browser that cannot move the frames does not offer to. */
+@supports not selector(:has(*)) {
+  .sx-pick {
+    display: none;
+  }
+}
+
+.sx-room {
+  container-type: inline-size;
+  margin-inline: calc(var(--spacing-m, 1.25rem) * -1);
+}
+.sx-room__wall {
+  --in: min(calc(100cqw / 78), 8px);
+  position: relative;
+  height: calc((var(--top) - var(--cut)) * var(--in));
+}
+.sx-room__light,
+.sx-room__sofa {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+}
+.sx-room__light {
+  bottom: calc(14 * var(--in));
+  width: calc(60 * var(--in));
+  transform: translateX(-84%) skewX(-16deg);
+  fill: #fff6e6;
+  opacity: 0.34;
+}
+.sx-room__sofa {
+  bottom: 0;
+  width: calc(92 * var(--in));
+  transform: translateX(-50%);
+}
+.sofa-back {
+  fill: #2f4a40;
+}
+.sofa-seam {
+  fill: none;
+  stroke: #243a32;
+  stroke-width: 0.35;
+}
+.sofa-seat {
+  fill: #3a594d;
+}
+.sofa-arm {
+  fill: #294138;
+}
+/* The line in the cushion's own colour rounds its corners. */
+.sofa-pillow {
+  fill: #f1e9dd;
+  stroke: #f1e9dd;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.sofa-pillow--sage {
+  fill: #c5d2c6;
+  stroke: #c5d2c6;
+}
+.sx-frame {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--in));
+  bottom: calc((var(--y) - var(--cut)) * var(--in));
+  width: calc(var(--w) * var(--in));
+  height: calc(var(--h) * var(--in));
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(2.2 * var(--in));
+  border: calc(0.8 * var(--in)) solid #3d2f26;
+  background: #fbf8f2;
+  box-shadow:
+    calc(-0.15 * var(--in)) calc(0.3 * var(--in)) calc(0.5 * var(--in)) rgb(58 42 30 / 0.28),
+    calc(-0.7 * var(--in)) calc(1.3 * var(--in)) calc(2.6 * var(--in)) rgb(58 42 30 / 0.24);
+  transform: translate(-50%, 50%);
+}
+.sx-frame__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(58 42 30 / 0.16);
+}
+html.motion .sx-frame {
+  transition:
+    left 0.7s var(--ease-focus, cubic-bezier(0.22, 1, 0.36, 1)),
+    bottom 0.7s var(--ease-focus, cubic-bezier(0.22, 1, 0.36, 1)),
+    width 0.7s var(--ease-focus, cubic-bezier(0.22, 1, 0.36, 1)),
+    height 0.7s var(--ease-focus, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+@media (width >= 64rem) {
+  .sx-wall__words {
+    align-self: center;
+    padding-block: var(--spacing-section-md);
+  }
+  .sx-room {
+    align-self: end;
+    margin-inline: 0;
+  }
+  .sx-room__wall {
+    --in: min(calc(100cqw / 72), 12px);
+  }
+  .sx-room__light {
+    bottom: calc(24 * var(--in));
+  }
+}
 
 .sx-heir__eyebrow {
   margin: 0 0 0.5rem;
   font-size: 0.92rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-.sx-heir__wall .wall__words p {
-  max-width: 46ch;
 }
 .sx-heir__detail {
   display: grid;
@@ -170,6 +366,31 @@
 @media (max-width: 54rem) {
   .sx-heir__detail {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Her photographs of framed work at people's homes, side by side, each in its own shape. */
+.sx-real {
+  padding-bottom: var(--spacing-section-lg);
+}
+.sx-real__list {
+  display: grid;
+  gap: clamp(1.5rem, 2.6vw, 2.5rem);
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-real figure {
+  margin: 0;
+}
+.sx-real figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+@media (width >= 48rem) {
+  .sx-real__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

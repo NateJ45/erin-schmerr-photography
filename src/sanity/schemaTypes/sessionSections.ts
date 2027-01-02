@@ -368,11 +368,18 @@ export const heirloomsSpec = defineType({
   title: 'Heirlooms',
   type: 'object',
   icon: ImagesIcon,
-  description: 'Prints, albums and wall pieces, each as photos beside a short spec sheet.',
+  description: 'Your photographs on a drawn wall, then prints, albums and wall pieces.',
   fields: [
     eyebrowField(),
     headingField('Heirlooms'),
     introField(),
+    defineField({
+      name: 'wallNote',
+      title: 'The line under the wall’s buttons',
+      type: 'string',
+      initialValue: 'We choose the size for your wall together at the viewing.',
+      validation: (Rule) => Rule.max(120),
+    }),
     defineField({
       name: 'pieces',
       title: 'Pieces',
@@ -442,6 +449,8 @@ export const heirloomsSpec = defineType({
               name: 'photos',
               title: 'Photos',
               type: 'array',
+              description:
+                'The first piece’s photos hang on the drawn wall: one large, a pair, a row of three. Three from one session look best together.',
               validation: (Rule) => Rule.max(4),
               of: [
                 defineArrayMember({
@@ -485,7 +494,7 @@ export const heirloomsSpec = defineType({
       title: 'Wall-art sizes (optional)',
       type: 'array',
       description:
-        'Smallest first. Each is drawn to scale on one wall, so the width and height in inches matter; leave them empty and the size shows as a name only.',
+        'Smallest first. Each becomes a button on the drawn wall, at its true size over the sofa, so the width and height in inches matter; leave them empty and the size is only listed by name.',
       validation: (Rule) => Rule.max(6),
       of: [
         defineArrayMember({

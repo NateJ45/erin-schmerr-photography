@@ -153,6 +153,25 @@ describe('still-needed', () => {
     assert.equal(need([hidden], 'mini-dates'), undefined);
   });
 
+  it('asks for the print sizes while there are none, then for the tick that they are hers', () => {
+    const wall = (rest: object): NeedDoc => ({
+      _id: 'page-sessions',
+      _type: 'page',
+      pageBuilder: [
+        { _type: 'heirloomsSpec', _key: 'h', pieces: [{ _key: 'p', photos: [photo] }], ...rest },
+      ],
+    });
+    const field = (rest: object) => need([wall(rest)], 'print-details')!.target.field;
+    assert.equal(field({ sizesConfirmed: false }), 'pageBuilder[_key=="h"].sizes');
+    const sizes = [{ _key: 's', name: 'Large' }];
+    assert.equal(field({ sizes, sizesConfirmed: false }), 'pageBuilder[_key=="h"].sizesConfirmed');
+    assert.equal(need([wall({ sizes, sizesConfirmed: true })], 'print-details')!.done, true);
+    // The drawn wall has no stock picture: without hers it is left out, and the list says so.
+    assert.equal(need([wall({})], 'sessions-photos')!.done, true);
+    const bare = need([wall({ pieces: [{ _key: 'p' }] })], 'sessions-photos')!;
+    assert.deepEqual([bare.done, bare.stock], [false, []]);
+  });
+
   it('a mini date needs a real date and a photograph', () => {
     const tile = (when: string, image?: object) =>
       home({ _type: 'miniSessions', _key: 'm', tiles: [{ _key: 't', when, image }] });

@@ -128,7 +128,7 @@ export const focusOf = ([x, y]) => ({
 // ---- The right picture for the words ---------------------------------------------------------
 
 /** One of her pictures, with its description, its crop and its focal point. */
-function picture(start, alt, extra = {}) {
+export function picture(start, alt, extra = {}) {
   const found = PICTURES.filter(([file]) => file.startsWith(start));
   if (found.length !== 1) throw new Error(`${start}: ${found.length} pictures start with that`);
   const [[file, crop, at]] = found;
@@ -143,7 +143,7 @@ function picture(start, alt, extra = {}) {
 }
 
 /** True while the place still holds the picture we put there. */
-const holds = (start) => (value) => !!value?.asset?._ref?.startsWith(`image-${start}`);
+export const holds = (start) => (value) => !!value?.asset?._ref?.startsWith(`image-${start}`);
 
 const sessions = (...path) => ['pageBuilder', ...path];
 const offer = (key) => sessions('sx-offers', 'offers', key, 'photo');

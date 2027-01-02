@@ -1,21 +1,25 @@
 ---
 // scaffold-file: sessions
 // Safe to edit by hand
-// Page-builder block `heirloomsSpec` (sessionSections.ts): what you keep, in direction E
-// (2026-12-02, PR B; DESIGN.md "Sessions page"), after the home's WallFeature. One photograph
-// full bleed (the first piece's photo, or the first wall photo) with the heading in tall Big
-// Shoulders, the intro and a white "Ask about prints" pill bottom-left over a scrim. Under it,
-// on the cream ground, the pieces as numbered lines between hairlines (with their specs) and
-// the wall sizes as plain lines, so nothing typed in the Studio is lost.
+// Page-builder block `heirloomsSpec` (sessionSections.ts): what you keep (DESIGN.md "Sessions
+// page"). It opens on a drawn wall (2027-01-02, WallRoom.astro): her photographs framed over a
+// sofa, the heading in tall Big Shoulders beside them, and buttons to hang them another way (one
+// large, a pair, a row). "Wall art" in the menu lands here (#wall-art); before this it led to a
+// family outdoors, with nothing on a wall. Under it, on the cream ground, the pieces as numbered
+// lines between hairlines (with their specs).
 //
-// A detail with no real value yet is left out, and the sizes wait for "These are the sizes I
-// sell" (2027-01-01, src/lib/public-words.ts). The Studio's preview still shows both.
-// SELF_CONTAINED: the photo is its ground, then cream. No colour field (rule 9).
+// The photographs are the first piece's own, so she changes the wall in the Studio like any other
+// picture. No sizes and no figures until she types hers and ticks "These are the sizes I sell":
+// then each size is one more button, drawn at its true scale, and is listed under the wall. A
+// detail with no real value yet is left out (src/lib/public-words.ts); the Studio's preview still
+// shows both. SELF_CONTAINED: the wall is its ground, then cream. No colour field (rule 9).
 import Gap from '@/components/Gap.astro';
-import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
+import WallRoom from '@/components/sessions/WallRoom.astro';
+import FocusImage from '@/components/portfolio/FocusImage.astro';
 import type { ProjectedHeirloomsSpecSection } from '@/lib/pageBuilder.types';
+import { photoRatio, type PortfolioPhoto } from '@/lib/portfolio';
 import { inPreview, publicText, wordsFor } from '@/lib/public-words';
-import '@/styles/home-families.css';
+import { sizesToHang, waysToHang } from '@/lib/wall-hang';
 import '@/styles/page-sessions.css';
 
 type Props = Omit<ProjectedHeirloomsSpecSection, '_type' | '_key'> & { headingId?: string };
@@ -25,37 +29,72 @@ const {
   heading = 'Heirlooms',
   intro,
   pieces,
+  wallNote = 'We choose the size for your wall together at the viewing.',
   sizesHeading = 'Wall art, by size',
   sizesConfirmed,
   sizes,
+  wallsHeading = 'Framed on real walls',
   walls,
   headingId = 'heirlooms',
 } = Astro.props;
 const say = wordsFor(Astro.url);
 const items = (pieces ?? []).filter((p) => say(p?.name));
-const lead =
-  items.flatMap((p) => p.photos ?? []).find((p) => p?.asset) ??
-  (walls ?? []).find((w) => w?.asset) ??
-  null;
 const sizesHeld = sizesConfirmed === false;
 const sizeRows =
   sizesHeld && !inPreview(Astro.url) ? [] : (sizes ?? []).filter((s) => say(s?.name));
 const unfinished =
   sizesHeld || items.some((p) => (p.specs ?? []).some((s) => !publicText(s?.value)));
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// The wall: up to three photographs of the first piece that has any.
+const hung = (items.find((p) => p.photos?.some((photo) => photo?.asset))?.photos ?? [])
+  .filter((photo) => photo?.asset)
+  .slice(0, 3);
+const ratios = hung.map((photo) => photoRatio(photo as PortfolioPhoto));
+const ways = waysToHang(ratios);
+const atTrueSize = sizesHeld ? [] : sizesToHang(sizeRows, ratios[0]);
+const start = ways.find((way) => way.key === 'pair') ?? ways[0];
+const wallId = 'wall-art';
+const groups = [
+  { label: 'Ways to hang them', ways },
+  { label: 'Or one, at its true size', ways: atTrueSize },
+].filter((group) => group.ways.length > 0);
+
+// Her photographs of framed work in people's homes, once there are any.
+const real = (walls ?? []).filter((wall) => wall?.asset);
 ---
 
 {items.length > 0 && (
-  <section class="sx-heir" aria-labelledby={headingId}>
-    <div class="wall sx-heir__wall">
-      <FamilyPhoto image={lead} standIn="p05" width={1600} sizes="100vw" />
-      <div class="wall__words">
-        {eyebrow && <p class="sx-heir__eyebrow">{eyebrow}</p>}
-        <h2 id={headingId}>{heading}</h2>
-        {say(intro) && <p>{intro}</p>}
-        <a class="fam-pill fam-pill--light" href="/contact/">
-          Ask about prints
-        </a>
+  <section class="sx-heir" id={wallId} aria-labelledby={headingId}>
+    <div class="sx-wall">
+      {/* The words take the narrow track, so the room has the wide one. */}
+      <div class="split split--media-first mx-auto max-w-content px-m">
+        <div class="sx-wall__words">
+          {eyebrow && <p class="sx-heir__eyebrow">{eyebrow}</p>}
+          <h2 id={headingId}>{heading}</h2>
+          {say(intro) && <p class="sx-wall__intro">{intro}</p>}
+          {ways.length + atTrueSize.length > 1 &&
+            groups.map((group, i) => (
+              <fieldset class="sx-pick">
+                <legend class={i === 0 ? 'sr-only' : 'sx-pick__label'}>{group.label}</legend>
+                {group.ways.map((way) => (
+                  <label class="sx-pick__one">
+                    <input
+                      type="radio"
+                      name={`${wallId}-way`}
+                      value={way.key}
+                      checked={way.key === start.key}
+                    />
+                    <span>{way.label}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          {ways.length > 0 && say(wallNote) && <p class="sx-wall__note">{wallNote}</p>}
+        </div>
+        {ways.length > 0 && (
+          <WallRoom id={wallId} photos={hung} ways={[...ways, ...atTrueSize]} start={start} />
+        )}
       </div>
     </div>
     <div
@@ -107,5 +146,24 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
       )}
     </div>
+    {real.length > 0 && (
+      <div class="sx-real mx-auto max-w-content px-m">
+        <h3 class="e-label">{wallsHeading}</h3>
+        <ul class="sx-real__list" role="list">
+          {real.map((wall) => (
+            <li>
+              <figure>
+                <FocusImage
+                  photo={wall as PortfolioPhoto}
+                  width={900}
+                  sizes="(min-width: 48rem) 45vw, 100vw"
+                />
+                {say(wall.caption) && <figcaption>{wall.caption}</figcaption>}
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 )}
