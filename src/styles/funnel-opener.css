@@ -108,7 +108,7 @@
   font-style: normal;
   font-size: clamp(1.9rem, 3vw, 2.6rem);
   line-height: 0.9;
-  color: #2f4a40;
+  color: var(--secondary-accent);
 }
 .fo__sub {
   max-width: 40ch;

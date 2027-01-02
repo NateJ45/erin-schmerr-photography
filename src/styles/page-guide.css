@@ -124,7 +124,7 @@
   font-style: normal;
   font-size: 0.8em;
   line-height: 0.9;
-  color: #2f4a40;
+  color: var(--secondary-accent);
 }
 
 /* The contents: ruled rows, numeral, title and lede, the count at the end. */
@@ -222,7 +222,7 @@
   font-family: var(--font-script);
   font-size: 1.9rem;
   line-height: 1;
-  color: #2f4a40;
+  color: var(--secondary-accent);
 }
 .gd-say__photos {
   display: grid;
@@ -258,7 +258,8 @@
     align-items: end;
   }
 }
-.gd-capture__title em {
+.gd-capture__title em,
+.gd-capture .gd-part__pen {
   color: #2f4a40;
 }
 .gd-capture__line {
