@@ -728,6 +728,8 @@ export interface ProjectedHeirloomsSpecSection {
         photos?: (SanityImageObject & { _key?: string })[] | null;
       }[]
     | null;
+  /** The line under the buttons of the drawn wall. */
+  wallNote?: string;
   sizesHeading?: string;
   /** false: waiting for Erin, so left off the public page (public-words.ts). */
   sizesConfirmed?: boolean;

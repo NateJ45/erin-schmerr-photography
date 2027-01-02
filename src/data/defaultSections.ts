@@ -78,7 +78,7 @@ export const DEFAULT_HOME_SECTIONS: PageBuilderBlock[] = [
     _key: 'default-home-wall',
     heading: 'Made for your walls',
     body: 'At your viewing we look through everything together, and you choose what goes on the wall and what goes in the album.',
-    cta: { _type: 'ctaBlock', label: 'Prints and albums', href: '/contact/' },
+    cta: { _type: 'ctaBlock', label: 'Prints and albums', href: '/sessions/#wall-art' }, // scaffold: sessions
   },
   // scaffold: testimonials
   { _type: 'kindQuote', _key: 'default-home-quote' },

@@ -189,7 +189,11 @@ export const SESSIONS_FIXTURE = [
           { _key: 's', _type: 'heirloomSpec', label: 'Frame', value: 'A sample frame' },
           { _key: 'f', _type: 'heirloomSpec', label: 'Finish', value: 'A sample finish' },
         ],
-        photos: [{ _key: 'a', ...photo(PORTRAIT[5], ph) }],
+        photos: [
+          { _key: 'a', ...photo(PORTRAIT[5], ph) },
+          { _key: 'b', ...photo(PORTRAIT[2], ph) },
+          { _key: 'c', ...photo(PORTRAIT[4], ph) },
+        ],
       },
       {
         _key: 'album',

@@ -113,10 +113,11 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   z-index: 3;
   left: var(--page-edge); /* under the logo, at every width */
   bottom: clamp(20px, 3vw, 44px);
-  max-width: min(26rem, calc(100% - 32px));
+  max-width: min(30rem, calc(100% - 32px));
 }
 .ph__line {
   margin: 0 0 0.9rem;
+  text-wrap: balance;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(1.05rem, 1.6vw, 1.4rem);

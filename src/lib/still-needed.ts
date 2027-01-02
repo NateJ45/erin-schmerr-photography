@@ -273,7 +273,7 @@ const SPECS = {
   'sessions-photos': {
     page: 'Sessions page',
     title: 'The other photographs on the Sessions page',
-    why: 'One has been taken out, so a free stock picture fills its place.',
+    why: 'One has been taken out. A free stock picture fills its place, or the drawn wall is left out.',
     parts: (docs) => {
       const opening = block(docs, 'page-sessions', 'sessionsOpening');
       const day = block(docs, 'page-sessions', 'sessionExperience');
@@ -301,18 +301,12 @@ const SPECS = {
         parts.push(part);
       }
       if (pieces) {
-        const hers = [
-          ...list(pieces.b.pieces).flatMap((p) => list(p.photos)),
-          ...list(pieces.b.walls),
-        ];
-        parts.push(
-          slot(
-            { ...SESSIONS, field: `${pieces.path}.pieces` },
-            hers.find(hasPhoto),
-            'Prints and albums',
-            'p05',
-          ),
-        );
+        // No stock picture hangs on the drawn wall: without hers it is left out.
+        parts.push({
+          ...SESSIONS,
+          field: `${pieces.path}.pieces`,
+          done: list(pieces.b.pieces).some((p) => list(p.photos).some(hasPhoto)),
+        });
       }
       return parts;
     },
@@ -429,7 +423,7 @@ const SPECS = {
   'print-details': {
     page: 'Sessions page',
     title: 'Your papers, frames, album details and sizes',
-    why: 'The sizes typed there are our suggestion. Visitors see none of it until you confirm.',
+    why: 'Visitors see none of it until you type it. Your sizes become buttons on the drawn wall.',
     parts: (docs) => {
       const s = block(docs, 'page-sessions', 'heirloomsSpec');
       if (!s) return [];
@@ -440,16 +434,11 @@ const SPECS = {
           done: filled(spec.value),
         })),
       );
+      // The empty list first, then her tick that these are the sizes she sells.
       const sizes = list(s.b.sizes).length
-        ? [
-            {
-              ...SESSIONS,
-              field: `${s.path}.sizesConfirmed`,
-              done: !isHeld(s.b, 'sizesConfirmed'),
-            },
-          ]
-        : [];
-      return [...specs, ...sizes];
+        ? { field: `${s.path}.sizesConfirmed`, done: !isHeld(s.b, 'sizesConfirmed') }
+        : { field: `${s.path}.sizes`, done: false };
+      return [...specs, { ...SESSIONS, ...sizes }];
     },
   },
   'creative-details': {

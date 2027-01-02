@@ -11,6 +11,8 @@
 //   - what is unfinished is not there (src/lib/public-words.ts): a price with no figure, a step
 //     and an offer switched off, a paper, a teammate and an answer still to come;
 //   - the panel holds still beside its photo at 1280 and stacks above it at 375;
+//   - her photographs hang on a drawn wall: a pair first, then one large, a row, or one at a
+//     confirmed size's true scale, picked with plain radio buttons (no JavaScript needed);
 //   - the questions are a hairline accordion of native <details> that open without JS;
 //   - the close is one rose pill, the page's [data-final-cta];
 //   - nothing scrolls sideways at 320px.
@@ -112,6 +114,41 @@ test('a visitor never sees what is unfinished', async ({ page }) => {
   await expect(page.locator('.gap')).toHaveCount(0);
 });
 
+test.describe('the drawn wall', () => {
+  const wall = (page: Page) => page.locator('#wall-art');
+  const frames = (page: Page) => wall(page).locator('.sx-frame:visible');
+  const width = (page: Page) =>
+    frames(page)
+      .first()
+      .evaluate((frame) => Math.round(frame.getBoundingClientRect().width));
+
+  test('a pair hangs first, and the buttons hang one or three', async ({ page }) => {
+    await open(page);
+    await expect(wall(page).getByRole('radio', { name: 'A pair' })).toBeChecked();
+    await expect(frames(page)).toHaveCount(2);
+    await wall(page).getByRole('radio', { name: 'One large' }).click();
+    await expect(frames(page)).toHaveCount(1);
+    // The arrow keys walk through them, as in any group of radio buttons.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(wall(page).getByRole('radio', { name: 'A row' })).toBeChecked();
+    await expect(frames(page)).toHaveCount(3);
+  });
+
+  test('a size she sells hangs at its true scale', async ({ page }) => {
+    await open(page);
+    await wall(page).getByRole('radio', { name: 'Mini' }).click();
+    await expect(frames(page)).toHaveCount(1);
+    await expect.poll(() => width(page)).toBeGreaterThan(40);
+    await page.waitForTimeout(900); // the frames take 0.7s to settle
+    const mini = await width(page);
+    await wall(page).getByRole('radio', { name: 'Statement' }).click();
+    await page.waitForTimeout(900);
+    // 8 and 40 inches of photograph, each with 3 inches of mat and frame on both sides.
+    expect((await width(page)) / mini).toBeCloseTo(46 / 14, 1);
+  });
+});
+
 test('the close is the one rose ask', async ({ page }) => {
   await open(page);
   const close = page.locator('[data-final-cta]');
@@ -174,6 +211,14 @@ test.describe('JavaScript off', () => {
     await expect(first).toHaveAttribute('open', '');
     await expect(first.locator('.e-qa__answer')).toBeVisible();
   });
+
+  test('the photographs still hang, and still move', async ({ page }) => {
+    await page.goto(PATH, { waitUntil: 'load' });
+    const wall = page.locator('#wall-art');
+    await expect(wall.locator('.sx-frame:visible')).toHaveCount(2);
+    await wall.getByRole('radio', { name: 'A row' }).click();
+    await expect(wall.locator('.sx-frame:visible')).toHaveCount(3);
+  });
 });
 
 test.describe('narrow screens', () => {
@@ -186,6 +231,18 @@ test.describe('narrow screens', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test('a row of three hangs inside the screen', async ({ page }) => {
+    await open(page);
+    const wall = page.locator('#wall-art');
+    await wall.getByRole('radio', { name: 'A row' }).click();
+    await page.waitForTimeout(900);
+    for (const frame of await wall.locator('.sx-frame:visible').all()) {
+      const box = (await frame.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.width).toBeLessThanOrEqual(312);
+    }
+  });
 });
 
 test('the live Sessions page has the same shape, with no starter bands', async ({ page }) => {
@@ -196,4 +253,7 @@ test('the live Sessions page has the same shape, with no starter bands', async (
   // The starter's hero, steps rail and closing band are gone (and their bg-primary rules).
   await expect(page.locator('main .bg-primary')).toHaveCount(0);
   await expect(page.locator('main .jewel')).toHaveCount(0);
+  // Three ways to hang her photographs, and not one size: she has not given any yet.
+  await expect(page.locator('#wall-art').getByRole('radio')).toHaveCount(3);
+  await expect(page.locator('#wall-art .sx-sizes')).toHaveCount(0);
 });
