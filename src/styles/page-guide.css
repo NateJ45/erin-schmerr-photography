@@ -1,15 +1,14 @@
 /* Safe to edit by hand
    =============================================================================
-   page-guide.css - the sitting guide preview (/guide/), its email capture
-   (GuideCapture.astro) and the compact invitation (GuideInvite.astro)
+   page-guide.css - the sitting guide preview (/guide/) and the compact invitation
+   (GuideInvite.astro)
    =============================================================================
    Imported by those components and pages, so the per-page purge keeps it only where they
    are drawn. DESIGN.md "Booking funnel". Cream, ink, sage for accent words and the one
-   panel, square corners, hairlines; the capture's inputs are cream in a hairline box and its
-   send is the rose pill (cta.css's family).
+   panel, square corners, hairlines. Its email form is capture.css, shared with the home
+   page's mini session list.
    ============================================================================= */
 
-.gc,
 .gi,
 .gd {
   --gd-ink: var(--color-foreground);
@@ -26,154 +25,6 @@
   --gd-muted: var(--color-muted-foreground);
   --gd-rule: var(--color-border);
   --gd-soft: var(--color-muted);
-}
-
-/* ---- The capture --------------------------------------------------------------------- */
-.gc__form {
-  display: grid;
-  gap: 1.25rem;
-}
-.gc__form[hidden],
-.gc__done[hidden] {
-  display: none;
-}
-.gc__hp {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-.gc__field {
-  display: grid;
-  gap: 0.5rem;
-}
-.gc__label {
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  color: var(--gd-ink);
-}
-.gc__optional {
-  color: var(--gd-muted);
-  letter-spacing: 0.08em;
-  text-transform: none;
-}
-.gc__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.75rem;
-}
-/* On cream with hairlines (2026-12-02, PR C): the card cream in a hairline box, a muted-ink
-   rule along the foot so the edge clears 3:1, ink on hover and focus. */
-.gc__input {
-  flex: 1 1 14rem;
-  min-width: 0;
-  min-height: 3rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--color-border-soft);
-  border-bottom-color: var(--color-muted-foreground);
-  border-radius: 0;
-  background: var(--color-card);
-  font-size: var(--text-base);
-  color: var(--color-foreground);
-  transition: border-color 0.2s ease;
-}
-.gc__input:hover,
-.gc__input:focus-visible {
-  border-color: var(--color-foreground);
-}
-.gc__input:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 3px;
-}
-.gc__input[aria-invalid='true'] {
-  border-color: var(--color-destructive);
-}
-.gc__send {
-  flex: none;
-  min-height: 3rem;
-  padding: 0 1.5rem;
-  border: 0;
-  background: var(--color-primary);
-  color: #fff;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  cursor: pointer;
-  transition:
-    background-color 300ms var(--gd-ease),
-    color 300ms var(--gd-ease);
-}
-.gc__send:hover {
-  background: var(--color-primary-dark);
-}
-.gc__send:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 3px;
-}
-.gc__send:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-.gc__error {
-  font-size: var(--text-sm);
-  color: var(--color-destructive);
-}
-.gc__error[hidden],
-.gc__failed[hidden] {
-  display: none;
-}
-.gc__failed {
-  margin-top: 0.5rem;
-  color: var(--color-foreground);
-}
-.gc__failed a {
-  color: var(--color-link);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.gc__note {
-  font-size: var(--text-sm);
-  color: var(--gd-muted);
-}
-.gc__done {
-  display: grid;
-  gap: 0.75rem;
-}
-.gc__done:focus {
-  outline: none;
-}
-.gc__done-title {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  line-height: 1;
-  color: var(--gd-ink);
-}
-.gc__done-title em {
-  font-style: normal;
-  color: var(--color-link);
-}
-.gc__done-line {
-  color: var(--gd-muted);
-}
-.gc__done-line[hidden] {
-  display: none;
-}
-.gc__read {
-  justify-self: start;
-  color: var(--color-link);
-  font-size: var(--text-lg);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.gc__read:focus-visible {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 3px;
 }
 
 /* ---- The compact invitation ------------------------------------------------------------ */

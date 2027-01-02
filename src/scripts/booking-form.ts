@@ -24,6 +24,7 @@
 
 import { BOOK_SUBMIT } from '@/data/booking-label';
 import { NOT_SENT } from '@/data/funnel';
+import { firstName } from '@/lib/first-name';
 import { sendContactSubmission, type ContactResult } from '@/lib/contact-transport';
 import { track } from '@/lib/track';
 import { showTrouble, unreachable, type Trouble } from '@/scripts/did-not-send';
@@ -309,10 +310,8 @@ function init(): void {
   }
 
   function showSent(): void {
-    const name = value('name');
     const heading = root!.querySelector<HTMLElement>('[data-bk-sent-heading]');
-    // The first word of the name, without a comma that came with it ("Smith, Jane").
-    const first = name.split(/\s+/)[0].replace(/[^\p{L}\p{M}\p{N}]+$/u, '');
+    const first = firstName(value('name'));
     if (heading && first) heading.textContent = `Thank you, ${first}.`;
     root!.classList.add('is-sent');
     sent?.scrollIntoView({ behavior: 'instant', block: 'start' });

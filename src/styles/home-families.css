@@ -558,13 +558,21 @@ html.motion .ph__words[data-in] span:nth-child(3) {
     max-width: 420px;
   }
 }
-/* No dates yet: the heading and one line with a quiet button, between two hairlines. */
+/* The box under the tiles, for somebody none of the dates suit. */
+.minis__list {
+  max-width: 760px;
+  margin: clamp(36px, 5vw, 64px) auto 0;
+  padding-top: clamp(28px, 3.5vw, 40px);
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+/* No dates yet: the heading in the narrow track, one sentence and the box in the wide one. */
 .minis--none {
   padding-inline: 0;
   text-align: left;
 }
 .minis__none {
-  align-items: center;
+  align-items: start;
 }
 .minis--none .minis__title {
   letter-spacing: 0;
@@ -580,12 +588,17 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   color: var(--secondary-accent);
 }
 .minis--none .minis__intro {
-  max-width: 44ch;
-  margin: 0 0 1.4rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
-  line-height: 1.4;
+  max-width: 46ch;
+  margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
+  font-size: 1.125rem;
+  line-height: 1.6;
   color: var(--foreground);
+}
+/* The sentence starts level with the heading's small letters, not above them. */
+@media (min-width: 64rem) {
+  .minis__next {
+    padding-top: 0.75rem;
+  }
 }
 
 /* ── wallFeature ─────────────────────────────────────────────────────────────────────────── */

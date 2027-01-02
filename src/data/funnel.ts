@@ -58,6 +58,22 @@ export const NOT_SENT = {
   wayOut: 'Or send me a message:',
 };
 
+/**
+ * The box for somebody who wants a mini session and finds no date that suits (MiniList.astro).
+ * `promise` is what really happens: Erin writes to the list herself, once, and then takes the
+ * addresses off it in the Studio. Change it only if that changes.
+ */
+export const MINI_LIST = {
+  title: 'Tell me when the next dates are out',
+  send: 'Put me on the list',
+  promise:
+    'I write to you once, when the dates are set, and then take your address off the list. I never share it.',
+  done: 'You are on the list.',
+  next: 'You will hear from me once, when the next dates are set.',
+  /** Without JavaScript the box has been loaded again, so it is empty. */
+  failed: 'Check that your email address is right, then put yourself on the list again.',
+};
+
 export interface Question {
   q: string;
   /** The answer, or empty when it is one of hers (`answer`). */

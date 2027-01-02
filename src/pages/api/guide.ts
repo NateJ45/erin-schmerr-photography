@@ -28,10 +28,12 @@ import { BOOK_LABEL } from '@/data/booking-label';
 import type { APIContext, APIRoute } from 'astro';
 import { POST as contactPost } from './contact';
 import { looksAutomated } from '@/lib/contact-submission';
+import { firstName } from '@/lib/first-name';
 import { normalizeEmail } from '@/lib/mail-send';
 import { workerMailer } from '@/lib/mail-env';
 import { renderEmail } from '@/lib/mail-template';
 import { MAIL_BRAND, mailAddress } from '@/lib/newsletter-content';
+import { visitorLimit } from '@/lib/visitor-limit';
 import { GUIDE } from '@/data/sitting-guide';
 import { site } from '@/data/site';
 
@@ -51,26 +53,7 @@ const back = (hash: Outcome) =>
     headers: { location: `/guide/#${hash}`, 'cache-control': 'no-store' },
   });
 
-// ---- A small limit per visitor (per isolate; a Cloudflare rate rule is the hard one) ----
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_PER_WINDOW = 4;
-const seen = new Map<string, number[]>();
-function overLimit(key: string, now: number): boolean {
-  const recent = (seen.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  seen.set(key, recent);
-  if (seen.size > 2000) seen.clear();
-  return recent.length > MAX_PER_WINDOW;
-}
-
-const firstName = (raw: unknown): string =>
-  typeof raw === 'string'
-    ? (raw
-        .replace(/[\r\n<>]/g, ' ')
-        .trim()
-        .split(/\s+/)[0]
-        ?.slice(0, 40) ?? '')
-    : '';
+const limited = visitorLimit({ windowMs: 15 * 60 * 1000, max: 4 });
 
 async function guideEmail(origin: string, name: string) {
   const url = `${origin}${GUIDE.readPath}`;
@@ -134,7 +117,7 @@ export const POST: APIRoute = async (context: APIContext) => {
   const name = firstName(raw.name);
 
   const ip = request.headers.get('cf-connecting-ip') ?? 'local';
-  if (overLimit(ip, Date.now())) {
+  if (limited(ip, Date.now())) {
     // The guide is still theirs; only the email is held back.
     return answer('guide-ready');
   }

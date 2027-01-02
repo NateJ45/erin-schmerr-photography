@@ -1,0 +1,99 @@
+---
+// Safe to edit by hand
+// "Tell me when the next dates are out" (2027-01-02): one box in the home page's Mini sessions
+// band, for somebody who wants a mini and finds no date that suits. Two first-time visitors were
+// sent from here into the four-chapter booking form and its "Book my consultation" button.
+//
+// One plain <form> that works two ways:
+//   - JavaScript: src/scripts/mini-list.ts posts JSON to /api/minis/ and turns the form into its
+//     answer in place. When it cannot go: "That did not send.", with the address still typed.
+//   - No JavaScript: a plain POST, answered with a redirect back to this page at #minis-sent or
+//     #minis-failed (`:target` below). Nothing typed travels in the address.
+//
+// The address goes in the site's own database (src/lib/mini-list.ts), never in Sanity. Erin sees
+// the list on the Studio's Home, copies the addresses into one email and takes them off. The words
+// under the box promise exactly that, so change them only if what happens changes.
+import DidNotSend from './DidNotSend.astro';
+import { MINI_LIST } from '@/data/funnel';
+import { realText } from '@/lib/page-meta';
+import { getSiteSettings } from '@/lib/queries';
+import { resolveSocialLinks } from '@/lib/social-links';
+import '@/styles/capture.css';
+
+interface Props {
+  /** For analytics: where the box sits. */
+  location?: string;
+}
+
+const { location = 'home_page' } = Astro.props;
+const settings = await getSiteSettings();
+const ways = { links: resolveSocialLinks(settings), email: realText(settings?.email) };
+---
+
+<div class="gc gc--list" data-mini-list data-location={location}>
+  <form class="gc__form" method="post" action="/api/minis/" data-gc-form>
+    <div class="gc__hp" aria-hidden="true">
+      <label for="mini-list-company">Company</label>
+      <input id="mini-list-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="renderedAt" value="" data-gc-rendered />
+    <input type="hidden" name="page" value={Astro.url.pathname} />
+
+    <h3 class="gc__title">{MINI_LIST.title}</h3>
+    <div class="gc__line">
+      <div class="gc__field gc__field--email">
+        <label class="gc__label" for="mini-list-email">
+          Your email
+        </label>
+        <input
+          id="mini-list-email"
+          name="email"
+          type="email"
+          class="gc__input"
+          autocomplete="email"
+          maxlength="254"
+          required
+          aria-describedby="mini-list-note mini-list-error"
+        />
+      </div>
+      <div class="gc__field">
+        <label class="gc__label" for="mini-list-name">
+          First name <span class="gc__optional">(optional)</span>
+        </label>
+        <input
+          id="mini-list-name"
+          name="name"
+          type="text"
+          class="gc__input"
+          autocomplete="given-name"
+          maxlength="60"
+        />
+      </div>
+      <button type="submit" class="gc__send" data-gc-send>
+        {MINI_LIST.send}
+      </button>
+    </div>
+    <p class="gc__error" id="mini-list-error" data-gc-error hidden></p>
+    <DidNotSend {...ways} />
+    <p class="gc__note" id="mini-list-note">
+      {MINI_LIST.promise}
+    </p>
+  </form>
+
+  <div class="gc__done" data-gc-done tabindex="-1" hidden>
+    <p class="gc__done-title font-display">{MINI_LIST.done}</p>
+    <p class="gc__done-line">{MINI_LIST.next}</p>
+  </div>
+
+  <div class="gc__answer gc__answer--sent" id="minis-sent">
+    <p class="gc__done-title font-display">{MINI_LIST.done}</p>
+    <p class="gc__done-line">{MINI_LIST.next}</p>
+  </div>
+  <div class="gc__answer gc__answer--failed" id="minis-failed">
+    <DidNotSend {...ways} line={MINI_LIST.failed} open />
+  </div>
+</div>
+
+<script>
+  import '@/scripts/mini-list';
+</script>
