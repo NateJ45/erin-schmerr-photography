@@ -13,10 +13,8 @@
 //   └──────────────┴──────────────────────────────┘
 //
 // The panel's contents are the caller's (default slot). `frames` are the photos, in order; two
-// `half` frames in a row sit side by side. `flip` puts the panel on the right, so a page with
-// several of these can alternate. Used by AboutApproach (the approach beside the process
-// photos) and SessionOffers (each session beside its photographs); PR D's story page wants the
-// same. A frame with no photo shows its labelled stand-in.
+// `half` frames in a row sit side by side. Used by AboutApproach (the approach beside the process
+// photos) and ProcessFigures. A frame with no photo shows its labelled stand-in.
 // SELF_CONTAINED: draws its own sage ground. No colour field (rule 9).
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
@@ -34,13 +32,12 @@ interface Props {
   frames: StreamFrame[];
   headingId?: string;
   id?: string;
-  flip?: boolean;
   /** An accessible name for the photo column, e.g. "Portrait and family, photographs". */
   streamLabel?: string;
   class?: string;
 }
 
-const { frames, headingId, id, flip = false, streamLabel, class: className } = Astro.props;
+const { frames, headingId, id, streamLabel, class: className } = Astro.props;
 
 // Group into rows: a full photo alone, or two halves together (a lone half shows full width).
 const rows: StreamFrame[][] = [];
@@ -53,7 +50,7 @@ for (let i = 0; i < frames.length; i++) {
 const hasAfter = Astro.slots.has('after');
 ---
 
-<section class:list={['e-ps', flip && 'e-ps--flip', className]} id={id} aria-labelledby={headingId}>
+<section class:list={['e-ps', className]} id={id} aria-labelledby={headingId}>
   <div class="e-ps__panel">
     <slot />
   </div>

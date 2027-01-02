@@ -2,11 +2,11 @@
 // scaffold-file: sessions
 // Safe to edit by hand
 // Page-builder block `sessionQuestions` (sessionSections.ts): before you book, in direction E
-// (2026-12-02, PR B; DESIGN.md "Sessions page"). On the shared split: the heading (the eyebrow
-// as a plain label) and a plain "Book a session" link on the left, the questions on the right
-// as a hairline accordion (native <details>, so it works with JavaScript off; a thin plus turns
-// to a minus). The worries, when there are any, come first as numbered lines: the worry in
-// Marcellus, her reply under it. The page's rose ask is the close, so the link here is quiet.
+// (2026-12-02, PR B; DESIGN.md "Sessions page"). The worries, when there are any, come first,
+// side by side under their heading: the worry in Marcellus, her reply under it. Then the
+// questions: the heading (the eyebrow as a plain label) and a plain "Book a session" link on the
+// left, and two stacks of the hairline accordion on the right, so one that opens moves only its
+// own (native <details>, so it works with JavaScript off; a thin plus turns to a minus). The page's rose ask is the close, so the link here is quiet.
 //
 // A question shows once it has a real answer (2027-01-01). Three more write themselves from the
 // answers Erin types on the Booking page (src/lib/answers.ts): how long a session runs, hair and
@@ -56,32 +56,32 @@ const fears = (worries ?? []).filter((w) =>
 );
 const bookHref = ctaHref(cta, '/contact/');
 const bookLabel = cta?.label || BOOK_LABEL;
-const pad = (n: number) => String(n).padStart(2, '0');
+const all: { q: string; rich?: PortableTextBlock[]; a?: string }[] = [
+  ...own.map((q) => ({ q: q.question ?? '', rich: (q.answer ?? []) as PortableTextBlock[] })),
+  ...typed,
+];
+const half = Math.ceil(all.length / 2);
+const stacks = all.length > 3 ? [all.slice(0, half), all.slice(half)] : [all];
 ---
 
 {own.length + typed.length > 0 && (
   <section class="sx-faq e-band" aria-labelledby={headingId}>
     {fears.length > 0 && (
-      <div class="sx-worries split mx-auto max-w-content px-m">
+      <div class="sx-worries mx-auto max-w-content px-m">
         <h2 id={`${headingId}-worries`} class="e-title">
           {worriesHeading}
         </h2>
-        <ol class="e-lines e-lines--cream">
-          {fears.map((w, i) => (
+        <ul class="sx-worries__list" role="list">
+          {fears.map((w) => (
             <li>
-              <span class="e-lines__n" aria-hidden="true">
-                {pad(i + 1)}
-              </span>
-              <div>
-                <b>{w.worry}</b>
-                {w.reply && <p>{w.reply}</p>}
-              </div>
+              <h3>{w.worry}</h3>
+              {w.reply && <p>{w.reply}</p>}
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     )}
-    <div class="split mx-auto max-w-content px-m">
+    <div class="sx-faq__in mx-auto max-w-content px-m">
       <div class="sx-faq__head">
         {eyebrow && <p class="e-label">{eyebrow}</p>}
         <h2 id={headingId} class="e-title">
@@ -93,31 +93,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </a>
         </p>
       </div>
-      <ul class="e-qa">
-        {own.map((q) => (
-          <li>
-            <details>
-              <summary>{q.question}</summary>
-              <div class="e-qa__answer">
-                <PortableText value={(q.answer ?? []) as PortableTextBlock[]} />
-              </div>
-            </details>
-          </li>
+      <div class:list={['sx-faq__lists', stacks.length > 1 && 'sx-faq__lists--two']}>
+        {stacks.map((stack, s) => (
+          <ul class="e-qa" role="list">
+            {stack.map(({ q, rich, a }) => (
+              <li>
+                <details>
+                  <summary>{q}</summary>
+                  <div class="e-qa__answer">
+                    {rich ? <PortableText value={rich} /> : <p>{a}</p>}
+                  </div>
+                </details>
+              </li>
+            ))}
+            {s === stacks.length - 1 && missing.map(({ id }) => <Gap id={id} as="li" />)}
+          </ul>
         ))}
-        {typed.map(({ q, a }) => (
-          <li>
-            <details>
-              <summary>{q}</summary>
-              <div class="e-qa__answer">
-                <p>{a}</p>
-              </div>
-            </details>
-          </li>
-        ))}
-        {missing.map(({ id }) => (
-          <Gap id={id} as="li" />
-        ))}
-      </ul>
+      </div>
     </div>
   </section>
 )}

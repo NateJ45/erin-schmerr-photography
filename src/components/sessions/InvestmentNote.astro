@@ -2,9 +2,9 @@
 // scaffold-file: sessions
 // Safe to edit by hand
 // Page-builder block `investmentNote` (sessionSections.ts): a note on investment, in direction E
-// (2026-12-02, PR B; DESIGN.md "Sessions page"). On the shared split: the heading with the
-// eyebrow as a plain label, then the note in Karla signed in the pen script, then the ledger as
-// plain lines between hairlines. A figure left empty hides its line (no money figure is ever
+// (2026-12-02, PR B; DESIGN.md "Sessions page"). It stands under the sessions on their three
+// columns: the heading with the eyebrow as a plain label in the first, the note in Karla signed
+// in the pen script in the other two, then the ledger as plain lines between hairlines. A figure left empty hides its line (no money figure is ever
 // typed here by a script).
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
 import PortableText from '@/components/PortableText';
@@ -39,14 +39,14 @@ const hasLedger = !!(rangeText || feeText || feeLine || plans);
 
 {hasBody && (
   <section class="sx-note e-band" aria-labelledby={headingId}>
-    <div class="split mx-auto max-w-content px-m">
+    <div class="sx-note__in mx-auto max-w-content px-m">
       <div>
         {eyebrow && <p class="e-label">{eyebrow}</p>}
         <h2 id={headingId} class="e-title">
           {heading}
         </h2>
       </div>
-      <div>
+      <div class="sx-note__words">
         <div class="e-body">
           <PortableText value={body as PortableTextBlock[]} />
         </div>

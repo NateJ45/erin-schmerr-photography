@@ -7,7 +7,7 @@
 // sectionCadence.ts) and carries no colour field (rule 9). Components:
 // src/components/sessions/, styles: src/styles/page-sessions.css.
 //
-// Phase 2 (2026-11-20) added the offers (one chapter per kind of client, with
+// Phase 2 (2026-11-20) added the offers (the kinds of session side by side, with
 // tiers), the team and the close, and gave the experience a photo per step and
 // a signature moment, heirlooms their sizes and real walls, the note its
 // ledger and the questions their worries.
@@ -599,7 +599,7 @@ export const investmentNote = defineType({
       name: 'signature',
       title: 'Signed (optional)',
       type: 'string',
-      description: 'Your first name, set in the italic of the heading font.',
+      description: 'Your first name, written by hand under the note.',
       validation: (Rule) => Rule.max(40),
     }),
     // The ledger under the note. Every figure is typed here by the photographer,
@@ -755,7 +755,7 @@ export const sessionOffers = defineType({
   type: 'object',
   icon: StackIcon,
   description:
-    'Each kind of session as its own chapter with a photo; an offer can hold tiers compared side by side.',
+    'Your kinds of session side by side, each with its photo, its price and what it includes. On a phone they follow one another.',
   fields: [
     eyebrowField(),
     headingField('Three ways in'),
@@ -780,7 +780,7 @@ export const sessionOffers = defineType({
             }),
             defineField({
               name: 'kicker',
-              title: 'Who it is for (small line above the name)',
+              title: 'Who it is for (small line under the name)',
               type: 'string',
               validation: (Rule) => Rule.max(60),
             }),
@@ -1019,18 +1019,17 @@ export const sessionsClose = defineType({
   type: 'object',
   icon: LaunchIcon,
   description:
-    'The last band: one huge word with a photo showing through it, and the button to reserve a consultation.',
+    'The last band: a line of your own and the button to book a consultation, beside a photo.',
   fields: [
     eyebrowField(),
     defineField({
       name: 'word',
-      title: 'The big word',
+      title: 'A word in handwriting (optional)',
       type: 'string',
-      description: 'One short word, cut out of the paper so the photo shows through.',
-      initialValue: 'Begin',
+      description: 'One short word, written by hand after the heading.',
       validation: (Rule) => Rule.max(12),
     }),
-    photoField('photo', 'The photo inside the word'),
+    photoField('photo', 'The photo beside it (not shown on a phone)'),
     headingField('Book a complimentary consultation'),
     defineField({
       name: 'body',

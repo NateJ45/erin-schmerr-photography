@@ -1,23 +1,25 @@
 // scaffold-file: sessions
-// Site-specific: the Sessions page in direction E (2026-12-02, PR B of the inner-page rebuild;
-// DESIGN.md "Inner pages rebuilt in E's idiom"), driven on /styleguide/sessions/, which renders
-// the blocks through the real SectionRenderer in fixed sample data
-// (src/lib/sessions-fixture.ts, the order scripts/set-sessions.mjs writes):
+// Site-specific: the Sessions page in direction E (2026-12-02, and 2027-01-02 for the sessions
+// side by side; DESIGN.md "Sessions page"), driven on /styleguide/sessions/, which renders the
+// blocks through the real SectionRenderer in fixed sample data (src/lib/sessions-fixture.ts, the
+// order scripts/finish-sessions.mjs gives the page):
 //   - one h1 (the opening line) with its turn ("a story") as the pen-script tail, no italic,
 //     under two photos side by side;
-//   - the offers: three sticky sage panels, each named by its heading, each with a rose
-//     "book" pill to the contact page; the creative offer's tiers are numbered lines with the
-//     same rows, one "Most chosen";
+//   - the sessions: one sage band, each session named by its heading, each with a rose "book"
+//     pill to the contact page; the creative one's tiers are numbered lines with the same rows,
+//     one "Most chosen";
 //   - what is unfinished is not there (src/lib/public-words.ts): a price with no figure, a step
 //     and an offer switched off, a paper, a teammate and an answer still to come;
-//   - the panel holds still beside its photo at 1280 and stacks above it at 375;
+//   - at 1280 the sessions stand in one row with their names, pills and lists on shared lines;
+//     at 375 they follow one another, each photograph first;
 //   - her photographs hang on a drawn wall: a pair first, then one large, a row, or one at a
 //     confirmed size's true scale, picked with plain radio buttons (no JavaScript needed);
-//   - the questions are a hairline accordion of native <details> that open without JS;
-//   - the close is one rose pill, the page's [data-final-cta];
+//   - the questions are native <details> in two stacks, so one that opens moves only its own,
+//     and they open without JS;
+//   - the close is one rose pill, the page's [data-final-cta], beside its photograph at 1280;
 //   - nothing scrolls sideways at 320px.
 // The live page (/sessions/, from the snapshot) is checked for the same shape at the end.
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Locator, type Page } from './fixtures';
 
 const PATH = '/styleguide/sessions/';
 const ROSE = 'rgb(168, 67, 79)';
@@ -44,15 +46,15 @@ test('one h1 under a photo pair, the turn in the pen script', async ({ page }) =
   await expect(page.locator('.sx-open .e-open__pair > img')).toHaveCount(2);
 });
 
-test('the offers: three sage panels, tiers on the same rows, one most chosen', async ({ page }) => {
+test('the sessions: one sage band, tiers on the same rows, one most chosen', async ({ page }) => {
   await open(page);
-  const offers = page.locator('section.sx-offer');
+  await expect(page.locator('.sx-offers')).toHaveCSS('background-color', 'rgb(223, 231, 223)');
+  const offers = page.locator('.sx-offers section.sx-offer');
   await expect(offers).toHaveCount(3);
   for (const offer of await offers.all()) {
     const id = await offer.getAttribute('aria-labelledby');
     await expect(offer.locator(`h3#${id}`)).toHaveCount(1);
-    await expect(offer).toHaveCSS('background-color', 'rgb(223, 231, 223)');
-    const pill = offer.locator('.e-ps__panel .fam-pill');
+    const pill = offer.locator('.fam-pill');
     // Each ask opens the request on its kind with the session named (src/lib/booking-link.ts).
     await expect(pill).toHaveAttribute(
       'href',
@@ -96,6 +98,19 @@ test('a creative session leads to the stories and to the decades', async ({ page
     '/archive/',
   );
   await expect(page.locator('#families .sx-offer__see')).toHaveCount(0);
+});
+
+test('who it is for and what it costs come before how it goes', async ({ page }) => {
+  for (const path of [PATH, '/sessions/']) {
+    await open(page, path);
+    const tops = await page.evaluate(() =>
+      ['.sx-offers', '.sx-note', '.sx-exp', '#wall-art', '.sx-faq', '.sx-close'].map((part) =>
+        Math.round(document.querySelector(part)?.getBoundingClientRect().top ?? -1),
+      ),
+    );
+    expect(tops.every((top) => top > 0)).toBe(true);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  }
 });
 
 test('a visitor never sees what is unfinished', async ({ page }) => {
@@ -160,14 +175,52 @@ test('the close is the one rose ask', async ({ page }) => {
 test.describe('wide screen', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('each sage panel holds still beside its photograph', async ({ page }) => {
+  test('the sessions stand in one row, like beside like', async ({ page }) => {
     await open(page);
-    const offer = page.locator('section.sx-offer').first();
-    const panel = offer.locator('.e-ps__panel');
-    await expect(panel).toHaveCSS('position', 'sticky');
-    const p = await panel.boundingBox();
-    const s = await offer.locator('.e-ps__stream').boundingBox();
-    expect(Math.abs(p!.y - s!.y)).toBeLessThan(2);
+    // A longer line in one of them pushes the other two down with it.
+    await page
+      .locator('.sx-offer__line p')
+      .first()
+      .evaluate((line) => (line.textContent = 'A line that runs on. '.repeat(14)));
+    for (const part of ['.sx-offer__pic', '.sx-offer__name', '.sx-offer__line', '.fam-pill']) {
+      const tops = await page
+        .locator(`section.sx-offer ${part}`)
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(tops).size, `${part} on one line`).toBe(1);
+    }
+  });
+
+  test('the title and its line are on the first screen', async ({ page }) => {
+    await open(page);
+    const line = (await page.locator('.e-open__line').boundingBox())!;
+    expect(line.y + line.height).toBeLessThanOrEqual(800);
+  });
+
+  test('a question that opens moves only its own stack', async ({ page }) => {
+    await open(page);
+    const stacks = page.locator('.sx-faq .e-qa');
+    await expect(stacks).toHaveCount(1); // three answered questions: one stack is enough
+    await open(page, '/sessions/');
+    await expect(stacks).toHaveCount(2);
+    // From the top of the page: the click may scroll it.
+    const top = (row: Locator) =>
+      row.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    const own = stacks.first().locator('summary').last();
+    const other = stacks.last().locator('summary').last();
+    const before = [await top(own), await top(other)];
+    await stacks.first().locator('summary').first().click();
+    await expect(stacks.first().locator('details').first()).toHaveAttribute('open', '');
+    expect(await top(own)).toBeGreaterThan(before[0]);
+    expect(await top(other)).toBe(before[1]);
+  });
+
+  test('the close stands beside its photograph', async ({ page }) => {
+    await open(page);
+    const pill = (await page.locator('.sx-close .fam-pill').boundingBox())!;
+    const photo = (await page.locator('.sx-close__pic').boundingBox())!;
+    expect(photo.x).toBeGreaterThan(pill.x + pill.width);
+    expect(pill.y).toBeGreaterThan(photo.y);
+    expect(pill.y + pill.height).toBeLessThan(photo.y + photo.height);
   });
 
   test('the pills answer hover and focus', async ({ page }) => {
@@ -188,14 +241,23 @@ test.describe('wide screen', () => {
 test.describe('phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('each sage panel stacks above its photograph', async ({ page }) => {
+  test('the sessions follow one another, each photograph first', async ({ page }) => {
     await open(page);
-    const offer = page.locator('section.sx-offer').first();
-    const panel = offer.locator('.e-ps__panel');
-    await expect(panel).toHaveCSS('position', 'static');
-    const p = await panel.boundingBox();
-    const s = await offer.locator('.e-ps__stream').boundingBox();
-    expect(s!.y).toBeGreaterThan(p!.y + p!.height - 1);
+    let end = 0;
+    for (const offer of await page.locator('section.sx-offer').all()) {
+      const photo = (await offer.locator('.sx-offer__pic').boundingBox())!;
+      const name = (await offer.locator('.sx-offer__name').boundingBox())!;
+      expect(photo.y).toBeGreaterThan(end);
+      expect(name.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+      const whole = (await offer.boundingBox())!;
+      end = whole.y + whole.height;
+    }
+  });
+
+  test('the close asks without its photograph', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('.sx-close .fam-pill')).toBeVisible();
+    await expect(page.locator('.sx-close__pic')).toBeHidden();
   });
 });
 
