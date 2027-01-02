@@ -16,8 +16,13 @@
 //     up over the page while the page is pushed back (1.1s, cubic-bezier(0.76, 0, 0.24, 1));
 //     huge serif page names rising out of their own line masks, 0.1s apart; on hover a name
 //     swaps letter by letter from roman to italic (scaleX, staggered over 0.18s); a preview
-//     photo in the lower right that turns in from below for the hovered page; numbered info
-//     columns (contact, where, follow) on the right that fade in last.
+//     photo in the lower right that turns in from below for the hovered page; info columns
+//     (contact, where, follow) on the right that fade in last.
+//
+// Direction E (2027-01-02): the wordmark stays exactly where the header has it; each name
+// carries the same few pen words as on a wide screen, in place of Radaville's page numbers;
+// and the photo is the one that page opens with, so "About" shows Erin. On a phone the names
+// stand at the top and the photo, as large as the phone allows, stands on the foot's rule.
 //
 // Order of the opening: an amber sheet, a magenta sheet, then the wine panel rise from the
 // bottom, 50ms apart; the page behind lifts 4rem; the names roll up; the info and the photo
@@ -43,6 +48,8 @@ import type { NavItem } from '@/lib/siteSettings';
 import type { PhoneMenuGroup } from '@/lib/wayfinding';
 import type { ChromePrint } from './darkroom/chrome-data';
 import { telHref } from '@/lib/phone';
+import { socialLabel, type SocialLink } from '@/lib/social-links';
+import Wordmark from './Wordmark.astro';
 
 interface Props {
   links: NavItem[];
@@ -50,13 +57,11 @@ interface Props {
     tagline?: string;
     email?: string;
     phone?: string;
-    socialInstagram?: string;
-    socialFacebook?: string;
+    /** Resolved by Header.astro with the footer's own helper, so the two always agree. */
+    socials?: SocialLink[];
   } | null;
   /** The wordmark's name, for the menu's own wordmark. */
   brandName?: string;
-  /** The paper-coloured wordmark (logo-dark.svg) the menu draws on wine. */
-  logoSrc?: string;
   /** The menu's primary button: the header's own button. */
   cta?: { show: boolean; label: string; href: string };
   /** The optional second header button (card 187). */
@@ -79,7 +84,6 @@ const {
   links,
   siteSettings,
   brandName = 'Home',
-  logoSrc,
   cta = { show: true, label: 'Get in touch', href: '/contact/' },
   secondary = null,
   search = false,
@@ -94,24 +98,29 @@ const grouped = groups.length > 0;
 const isCurrent = (href: string) =>
   !!current && (href === '/' ? current === '/' : current.startsWith(href.replace(/\/?$/, '/')));
 
+/** One line: a name and, when its menu item has them, its pen words. */
+interface Line {
+  label: string;
+  href: string;
+  pen?: string;
+}
 // Dropdown groups in the top menu become lines of their own here.
-const flat = links.flatMap((item) =>
-  item.kind === 'flat' ? [{ label: item.label, href: item.href }] : item.items,
+const flat: Line[] = links.flatMap((item): Line[] =>
+  item.kind === 'flat' ? [{ label: item.label, href: item.href, pen: item.sublabel }] : item.items,
 );
-const lists = grouped
+const lists: { title: string; links: Line[] }[] = grouped
   ? groups.map((g) => ({ title: g.title, links: g.links }))
   : [{ title: '', links: flat }];
-
-/** 01, 02, 03 ... the line numbers (Radaville's superscript page numbers). */
-const num = (n: number) => String(n).padStart(2, '0');
 
 /** A name as letters, so the hover can swap it letter by letter. */
 const letters = (label: string) => Array.from(label);
 
-// One photo per line: the page's own picture, else the covers in turn.
+// One photo per line: the place's own picture, then its page's, else the covers in turn.
 const tones: ChromePrint['tone'][] = ['sand', 'dusk', 'paper', 'ink'];
 const printAt = (href: string, i: number): ChromePrint =>
-  pagePrints[href] ?? frames[i % Math.max(1, frames.length)] ?? { tone: tones[i % 4] };
+  pagePrints[href] ??
+  pagePrints[href.replace(/#.*$/, '')] ??
+  frames[i % Math.max(1, frames.length)] ?? { tone: tones[i % 4] };
 const allLinks = lists.flatMap((l) => l.links);
 const prints = allLinks.map((link, i) => printAt(link.href, i));
 const startAt = Math.max(
@@ -121,13 +130,12 @@ const startAt = Math.max(
 
 const email = siteSettings?.email;
 const phone = siteSettings?.phone;
-const ig = siteSettings?.socialInstagram;
-const fb = siteSettings?.socialFacebook;
-// The info columns, numbered like Radaville's: only the ones with something in them.
+const socials = siteSettings?.socials ?? [];
+// The info columns: only the ones with something in them.
 const info = [
   (email || phone) && 'contact',
   place.length > 0 && 'where',
-  (ig || fb) && 'follow',
+  socials.length > 0 && 'follow',
 ].filter(Boolean) as string[];
 let n = 0;
 ---
@@ -171,11 +179,7 @@ let n = 0;
     <div class="mobile-menu__panel jw-menu__panel">
       <div class="jw-menu__top">
         <a href="/" class="jw-menu__brand" aria-label={`${brandName} home`}>
-          {logoSrc ? (
-            <img src={logoSrc} alt="" width="258" height="25" decoding="async" loading="lazy" />
-          ) : (
-            <span>{brandName}</span>
-          )}
+          <Wordmark name={brandName} />
         </a>
         <p id="site-menu-title" class="sr-only">
           Menu
@@ -205,7 +209,7 @@ let n = 0;
         </button>
       </div>
 
-      <div class="jw-menu__body">
+      <div class="jw-menu__body" style={`--names: ${allLinks.length}`}>
         <nav class="jw-menu__nav" aria-label="Primary mobile">
           {lists.map((list, gi) => (
             <div class={grouped ? 'mobile-menu__group jw-group' : 'jw-group'}>
@@ -252,9 +256,11 @@ let n = 0;
                             </span>
                           </span>
                         </span>
-                        <span class="jw-line__num" aria-hidden="true">
-                          {num(i + 1)}
-                        </span>
+                        {link.pen && (
+                          <span class="jw-line__pen" aria-hidden="true">
+                            {link.pen}
+                          </span>
+                        )}
                       </a>
                     </li>
                   );
@@ -267,12 +273,9 @@ let n = 0;
         <div class="jw-menu__side">
           {info.length > 0 && (
             <dl class="jw-info">
-              {info.map((kind, k) => (
-                <div class="jw-info__block">
-                  <dt>
-                    <span class="jw-info__num">{num(k + 1)}</span>
-                    {kind === 'contact' ? 'Contact' : kind === 'where' ? 'Where' : 'Follow'}
-                  </dt>
+              {info.map((kind) => (
+                <div class={`jw-info__block jw-info__block--${kind}`}>
+                  <dt>{kind === 'contact' ? 'Contact' : kind === 'where' ? 'Where' : 'Follow'}</dt>
                   {kind === 'contact' && (
                     <>
                       {email && (
@@ -288,24 +291,14 @@ let n = 0;
                     </>
                   )}
                   {kind === 'where' && place.map((line) => <dd>{line}</dd>)}
-                  {kind === 'follow' && (
-                    <>
-                      {ig && (
-                        <dd>
-                          <a href={ig} target="_blank" rel="noopener noreferrer">
-                            Instagram
-                          </a>
-                        </dd>
-                      )}
-                      {fb && (
-                        <dd>
-                          <a href={fb} target="_blank" rel="noopener noreferrer">
-                            Facebook
-                          </a>
-                        </dd>
-                      )}
-                    </>
-                  )}
+                  {kind === 'follow' &&
+                    socials.map((link) => (
+                      <dd>
+                        <a href={link.url} target="_blank" rel="noopener noreferrer">
+                          {socialLabel(link)}
+                        </a>
+                      </dd>
+                    ))}
                 </div>
               ))}
             </dl>

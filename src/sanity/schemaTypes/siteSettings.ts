@@ -438,7 +438,7 @@ export const siteSettings = defineType({
       type: 'boolean',
       group: 'navigation',
       description:
-        'The Instagram and Facebook buttons in the header eyebrow strip and at the foot of the phone menu. On unless you turn it off.',
+        'Your social links in the phone menu, under "Follow". On unless you turn it off.',
       initialValue: true,
     }),
     defineField({

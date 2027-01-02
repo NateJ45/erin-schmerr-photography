@@ -341,10 +341,8 @@
   background: none;
   color: var(--foreground);
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: color 500ms var(--ease-focus);
@@ -574,31 +572,14 @@ html:has(.cinema-open) .bq-header .bq-place {
   justify-content: space-between;
   gap: 1rem;
   height: var(--bq-hdr-h, 3.75rem);
-  padding: 0 var(--spacing-m);
+  padding: 0 var(--page-edge);
 }
+/* The header's own wordmark in cream, on the same spot, so it stays put as the panel rises. */
 .jw-menu__brand {
-  display: block;
-  max-width: min(15rem, calc(100vw - 10.5rem));
+  display: inline-flex;
+  align-items: center;
   color: var(--jw-paper);
-  font-family: var(--font-display);
   text-decoration: none;
-}
-.jw-menu__brand img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-@media (min-width: 1024px) {
-  .jw-menu {
-    --bq-hdr-h: 5.25rem;
-  }
-  .jw-menu__brand {
-    max-width: none;
-  }
-  .jw-menu__brand img {
-    width: auto;
-    height: clamp(1.625rem, 2.2vw, 2.125rem);
-  }
 }
 
 /* The body: the names on the left; on the right the info columns over the preview photo. */
@@ -608,7 +589,7 @@ html:has(.cinema-open) .bq-header .bq-place {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2rem;
-  padding: clamp(0.5rem, 3vh, 2.5rem) var(--spacing-m) 1.5rem;
+  padding: clamp(0.5rem, 3vh, 2.5rem) var(--page-edge) 1.5rem;
 }
 @media (min-width: 768px) {
   .jw-menu__body {
@@ -617,16 +598,29 @@ html:has(.cinema-open) .bq-header .bq-place {
     gap: clamp(2rem, 5vw, 5rem);
   }
 }
+/* On a phone the names stand at the top and the side row on the foot's rule, so the panel is
+   one composed sheet and not a list over an empty half. A taller phone opens the lines up. */
+@media (max-width: 767.98px) {
+  .jw-menu__body {
+    grid-template-rows: auto 1fr;
+  }
+  .jw-menu__side {
+    align-self: end;
+  }
+  .jw-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0rem, (100dvh - 45rem) * 0.08, 0.875rem);
+  }
+}
 .jw-group + .jw-group {
   margin-top: 1.25rem;
 }
 .jw-group__label {
   margin: 0 0 0.25rem;
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--jw-amber);
 }
 .jw-list {
@@ -636,7 +630,7 @@ html:has(.cinema-open) .bq-header .bq-place {
 }
 .jw-line__link {
   display: inline-flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 0.6rem;
   max-width: 100%;
   min-height: 44px;
@@ -684,22 +678,31 @@ html:has(.cinema-open) .bq-header .bq-place {
   opacity: 0;
   transform: scaleX(0);
 }
-.jw-line__num {
+/* The pen words after a name, the same few as under the header's links on a wide screen. */
+.jw-line__pen {
   flex: none;
-  padding-top: 0.6em;
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--jw-paper-soft);
-  transition: color 400ms var(--ease-focus);
+  padding-right: 0.2em;
+  font-family: var(--font-script);
+  font-size: clamp(1.75rem, 8.5vw, 2.5rem);
+  line-height: 0.72;
+  white-space: nowrap;
+  color: var(--jw-amber);
 }
-/* The page you are on: an amber rule under its name. */
+/* An upright tablet has no room beside its large names: the words go under them. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .jw-line__link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .jw-line__clip {
+    max-width: 100%;
+  }
+}
+/* The page you are on: a rule under its name. Drawn as a background, because an underline does
+   not cross the letters, which are boxes of their own. */
 .jw-line__link[aria-current='page'] .jw-word:not(.jw-word--alt) {
-  text-decoration: underline;
-  text-decoration-color: var(--jw-amber);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.1em;
+  background: linear-gradient(var(--jw-amber), var(--jw-amber)) 0 100% / 100% 2px no-repeat;
 }
 /* The swap: roman letters fold away to the right as the italic ones open (Radaville). */
 @media (hover: hover) {
@@ -710,9 +713,6 @@ html:has(.cinema-open) .bq-header .bq-place {
   .jw-line__link:hover .jw-word--alt .jw-char {
     opacity: 1;
     transform: none;
-  }
-  .jw-line__link:hover .jw-line__num {
-    color: var(--jw-amber);
   }
   .jw-menu__nav:has(.jw-line__link:hover) .jw-line__link:not(:hover) {
     opacity: 0.45;
@@ -731,11 +731,15 @@ html:has(.cinema-open) .bq-header .bq-place {
   transform: none;
 }
 
-/* The side: numbered info columns (Radaville), then the preview photo. On a phone the two
-   sit side by side under the names. */
+/* The side: the info columns, then the preview photo. On a phone the two sit side by side under
+   the names, the photo as large as it can be: under half the width, and only as tall as the names
+   (`--names` of them, each 14.2vw), the bar and the foot leave room for, so the booking button
+   never leaves the screen. */
 .jw-menu__side {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  grid-template-columns:
+    minmax(0, 1fr)
+    clamp(7.5rem, min(44vw, (96dvh - var(--names, 5) * 14.2vw - 13.5rem) * 0.8), 13rem);
   align-items: end;
   gap: 1.25rem;
 }
@@ -749,6 +753,7 @@ html:has(.cinema-open) .bq-header .bq-place {
 }
 .jw-info {
   display: grid;
+  align-items: start;
   gap: 1.25rem;
   margin: 0;
 }
@@ -757,18 +762,10 @@ html:has(.cinema-open) .bq-header .bq-place {
   gap: 0.15rem;
 }
 .jw-info dt {
-  display: flex;
-  gap: 0.6rem;
   margin-bottom: 0.25rem;
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--jw-paper);
-}
-.jw-info__num {
-  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--jw-amber);
 }
 .jw-info dd {
@@ -778,11 +775,24 @@ html:has(.cinema-open) .bq-header .bq-place {
   color: var(--jw-paper-soft);
   overflow-wrap: anywhere;
 }
+/* The links in one row, each a fingertip tall; the label keeps its usual distance from them. */
+.jw-info__block--follow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(0.625rem, 3.5vw, 0.875rem);
+}
+.jw-info__block--follow dt {
+  flex: 0 0 100%;
+  margin-bottom: -0.5rem;
+}
+.jw-info__block--follow:last-child {
+  margin-bottom: -0.75rem;
+}
 .jw-info a,
 .jw-small {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   color: var(--jw-paper);
   text-decoration: underline;
   text-decoration-color: rgb(243 238 231 / 0.35);
@@ -791,8 +801,7 @@ html:has(.cinema-open) .bq-header .bq-place {
   transition: text-decoration-color 300ms var(--ease-focus);
 }
 .jw-small {
-  min-height: 44px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .jw-info a:hover,
 .jw-small:hover {
@@ -819,6 +828,19 @@ html:has(.cinema-open) .bq-header .bq-place {
 @media (min-width: 768px) {
   .jw-frame {
     width: min(100%, 16rem);
+  }
+}
+/* A small phone with the browser's bars on it: no room for a photo, so the columns stand side by
+   side and the booking button still shows. */
+@media (max-width: 767.98px) and (max-height: 39.25rem) {
+  .jw-menu__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jw-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jw-frame {
+    display: none;
   }
 }
 .jw-frame__photo {
@@ -861,7 +883,7 @@ html:has(.cinema-open) .bq-header .bq-place {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
-  padding: 1rem var(--spacing-m) 1.25rem;
+  padding: 1rem var(--page-edge) 1.25rem;
   border-top: 1px solid rgb(243 238 231 / 0.2);
 }
 .jw-button {
@@ -913,7 +935,7 @@ html:has(.cinema-open) .bq-header .bq-place {
   }
   .jw-menu[open] .jw-menu__top > *,
   .jw-menu[open] .jw-group__label,
-  .jw-menu[open] .jw-line__num,
+  .jw-menu[open] .jw-line__pen,
   .jw-menu[open] .jw-menu__side,
   .jw-menu[open] .jw-menu__foot {
     animation: jw-arrive 600ms var(--jw-ease-out) 540ms both;
@@ -929,7 +951,7 @@ html:has(.cinema-open) .bq-header .bq-place {
   }
   .jw-menu.is-leaving .jw-menu__top > *,
   .jw-menu.is-leaving .jw-group__label,
-  .jw-menu.is-leaving .jw-line__num,
+  .jw-menu.is-leaving .jw-line__pen,
   .jw-menu.is-leaving .jw-menu__side,
   .jw-menu.is-leaving .jw-menu__foot {
     animation: jw-fade-out 200ms ease-in both;

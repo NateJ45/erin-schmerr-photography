@@ -152,6 +152,10 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
+### 40. For the starter: the phone menu leaves out the social links (opened 2027-01-02)
+
+The starter's `Header.astro` and `MobileNav.astro` read `socialInstagram` and `socialFacebook`, the two fields from before the `socialLinks` list, so on a site whose links are in the list its header strip and its phone menu show none of them. `Footer.astro` reads the list. Fixed here: the header hands the menu `resolveSocialLinks(siteSettings)`. Still open here and in the starter: the Studio's `src/sanity/components/BusinessOverview.tsx` reads only the two older fields, so its card leaves the links out.
+
 ### 39. For the starter: a request whose email never went counts as waiting (opened 2027-01-02)
 
 `statusFor()` in `src/lib/studio-messages.ts` starts such a request as "Needs a person", because nobody has seen it anywhere else. But the shared Home queue (`src/sanity/interface/home/Home.tsx`), the number in the menu (`shell/shellData.ts`) and the bell (`src/lib/studio-notifications.ts`) count only "New", so on a site with the database and no mailer all three say nobody is waiting. This site's own card on Home counts both (`src/lib/requests-waiting.ts`). For a starter card: count both in all three. The files are PORTABLE, so they are not changed here.

@@ -4,7 +4,8 @@
 // THE WAYFINDING FIXTURE (PORTS.md card 191): the page chrome with all four wayfinding pieces
 // switched on from fixed Site settings, so tests/wayfinding.spec.ts can check them without a
 // dataset and their look can be checked at any width:
-//   - Phone menu groups: the full-screen menu in labelled groups of big rows.
+//   - Phone menu groups: the full-screen menu in labelled groups of big rows, with the footer's
+//     social links beside them.
 //   - Where next rows: three rows at the top of the footer (About drops out on /about/).
 //   - Footer style "compact": the brand row on top, the groups two by two on phones.
 //   - A phone action bar for every page.
@@ -20,6 +21,10 @@ const settings = {
   tagline: 'A short line about the business.',
   email: 'hello@example.com',
   phone: '(555) 010-0100',
+  socialLinks: [
+    { platform: 'Instagram', url: 'https://www.instagram.com/example/' },
+    { platform: 'Facebook', url: 'https://www.facebook.com/example/' },
+  ],
   footerStyle: 'compact',
   headerSecondary: { label: 'Book online', link: { label: 'Book online', href: '/contact/' } },
   phoneMenuGroups: [

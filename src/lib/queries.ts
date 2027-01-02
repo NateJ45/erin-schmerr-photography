@@ -579,6 +579,26 @@ export async function getOpeningPair(): Promise<{
 }
 
 /**
+ * The photograph each place in the phone menu opens with (chrome-data.ts), chosen once, on that
+ * page. The minis have no page of their own and take the one at the close of Sessions.
+ */
+export async function getMenuPhotos(): Promise<
+  Partial<Record<'sessions' | 'minis' | 'wall' | 'about', SanityImageObject | null>>
+> {
+  const found = await sanityFetch<Record<string, SanityImageObject | null>>(
+    `{
+    "sessions": *[_id == "page-sessions"][0].pageBuilder[_type == "sessionsOpening" && hidden != true][0].photo${IMAGE_PROJECTION},
+    "minis": *[_id == "page-sessions"][0].pageBuilder[_type == "sessionsClose" && hidden != true][0].photo${IMAGE_PROJECTION},
+    "wall": *[_id == "page-sessions"][0].pageBuilder[_type == "heirloomsSpec" && hidden != true][0].pieces[count(photos[defined(asset)]) > 0][0].photos[defined(asset)][0]${IMAGE_PROJECTION},
+    "about": *[_type == "aboutPage"][0].pageBuilder[_type == "aboutOpening" && hidden != true][0].image${IMAGE_PROJECTION}
+  }`,
+    {},
+    null,
+  );
+  return found ?? {};
+}
+
+/**
  * The Sessions page's pictures for the booking form's cards (src/lib/booking-photos.ts): each
  * session's own, and the one at the page's close. Chosen once, on Sessions.
  */
