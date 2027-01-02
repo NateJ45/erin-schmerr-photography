@@ -121,11 +121,29 @@ describe('still-needed', () => {
     assert.equal(need([about(photo)], 'about-photos')!.done, true);
     assert.deepEqual(need([about()], 'about-photos')!.stock, [
       {
-        place: 'Your portrait',
+        place: 'Beside your story',
         shows: 'a photographer with her camera',
         target: { doc: 'aboutPage', field: 'pageBuilder[_key=="s"].portrait' },
       },
     ]);
+    // The opening has a place for each of its two photographs; an older page borrows the second.
+    const opening = (more: object, spare?: object): NeedDoc => ({
+      _id: 'aboutPage',
+      _type: 'aboutPage',
+      pageBuilder: [
+        { _type: 'aboutOpening', _key: 'o', image: photo, ...more },
+        { _type: 'aboutApproach', _key: 'a', image: spare },
+        { _type: 'processFigures', _key: 'p', figures: [photo] },
+      ],
+    });
+    assert.equal(need([opening({ imageRight: photo })], 'about-photos')!.done, true);
+    assert.equal(need([opening({}, photo)], 'about-photos')!.done, true);
+    const half = need([opening({})], 'about-photos')!;
+    assert.equal(half.target.field, 'pageBuilder[_key=="o"].imageRight');
+    assert.deepEqual(
+      half.stock.map((s) => s.place),
+      ['The opening, right'],
+    );
     const guide = { cover: photo, wear: photo, prepare: photo, expect: photo };
     const contact: NeedDoc = { _id: 'contactPage', _type: 'contactPage', guidePhotos: guide };
     assert.equal(need([contact], 'guide-photos')!.target.field, 'guidePhotos.after');

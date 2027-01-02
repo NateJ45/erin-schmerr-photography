@@ -2,15 +2,15 @@
 // scaffold-file: about
 // Safe to edit by hand
 // Page-builder block `aboutOpening` (aboutSections.ts): the About page's first band, in
-// direction E (2026-12-02, PR B; DESIGN.md "About page"). Two photographs side by side, then
-// the headline (the page's h1) in Marcellus with the eyebrow as its pen-script tail, then the
-// line under it. The still form of the home's PairedHero, through PhotoPairOpener.
+// direction E (DESIGN.md "About page"). The menu says "About, meet Erin", so she is the first
+// thing on it (2027-01-02): Erin beside one of her photographs, a sentence of hers as the page's
+// h1, her name under it in the pen script (the `eyebrow`), and one line about what she does.
+// The still form of the home's PairedHero, through PhotoPairOpener.
 //
-// The left photo is this block's own `image`. The right one is the page's Approach photo,
-// handed in by SectionRenderer as `partner` (the Approach band itself is text beside the
-// process photos now, so its photo opens the page instead). With no partner a labelled
-// stand-in fills the half. A word between underscores in the headline used to be italic;
-// direction E has no italic, so the underscores are dropped and the word set plain.
+// Both photographs are this block's own. An older page has only the left one; then the spare
+// photograph of the Approach block fills the right half (`partner`, from SectionRenderer), and
+// with neither a labelled stand-in does. Underscores in the headline once marked an italic word;
+// direction E has no italic, so they are dropped.
 //
 // SELF_CONTAINED: plain cream ground. No motion.
 import PhotoPairOpener from '@/components/shared/PhotoPairOpener.astro';
@@ -22,7 +22,7 @@ interface Props {
   headline?: string;
   subhead?: string;
   image?: SanityImageObject | null;
-  /** The page's second photograph (the Approach band's), from SectionRenderer. */
+  /** The right half: this block's own, or the Approach block's spare (SectionRenderer). */
   partner?: SanityImageObject | null;
   headingId?: string;
 }
@@ -45,5 +45,6 @@ const {
   heading={plainHeadline(headline) || 'About'}
   pen={eyebrow}
   line={subhead}
+  signed
   headingId={headingId}
 />

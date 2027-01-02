@@ -26,7 +26,7 @@ press.push(...(await getPublications())); // scaffold: press
 const title = pageTitle(page?.seoTitle, 'About Erin Schmerr');
 const description = pageDescription(
   page?.seoDescription,
-  'How I started with my dad’s camera, and the vintage, story-led portraits I make around Cincinnati and West Chester, Ohio.',
+  'How I started with my dad’s camera, and the family photographs and vintage portraits I make around Cincinnati and West Chester, Ohio.',
 );
 
 const sections = page?.pageBuilder?.length ? page.pageBuilder : DEFAULT_ABOUT_SECTIONS;
@@ -40,6 +40,13 @@ const schemas = [
 ];
 ---
 
-<BaseLayout {title} {description} {schemas} {siteSettings} seoImage={page?.seoImage}>
+<BaseLayout
+  {title}
+  {description}
+  {schemas}
+  {siteSettings}
+  seoImage={page?.seoImage}
+  ogCard={{ kicker: 'About', title: 'Meet Erin' }}
+>
   <SectionRenderer {sections} idPrefix="about" />
 </BaseLayout>

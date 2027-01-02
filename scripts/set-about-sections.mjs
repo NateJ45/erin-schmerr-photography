@@ -2,6 +2,9 @@
 // =============================================================================
 // set-about-sections.mjs - the boutique About page (2026-11-20)
 // =============================================================================
+// DONE. Running it again would put the November page back over what stands there now (the top,
+// the approach and the close were rewritten on 2027-01-02, scripts/finish-about.mjs).
+//
 // One-off content write for the About page: replaces the aboutPage document's
 // `pageBuilder` with the six bands of the boutique About (DESIGN.md "About
 // page"):
@@ -10,12 +13,12 @@
 //   (aboutApproach) -> behind the scenes (processFigures) -> as seen in
 //   (pressContents) -> signed close (signedClose)
 //
-// Every word is hers, carried over from the About page as it stood on
-// 2026-11-20 (the hero, "Through my dad's lens", the approach) and from her
-// interview lines on the home page's proof strip. Nothing is invented. Two
+// Her story, the headline, the statement and the voice line are hers, carried
+// over from the About page as it stood on 2026-11-20 and from her interviews.
+// The line under the headline and the close are ours. Nothing is invented. Two
 // things stay placeholders until she sends them: the behind-the-scenes photos
 // (processFigures has none, so it draws five labelled placeholders) and a scan
-// of her signature (signedClose shows her typed name in the display italic).
+// of her signature (signedClose shows her first name in the pen script).
 // The two photos are covers of her own stories, picked to stand in until she
 // chooses; she can swap them in the Studio.
 //

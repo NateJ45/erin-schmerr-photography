@@ -13,6 +13,12 @@
 //   pen-script tail
 //   One short line in Karla.
 //
+// `signed` is for a sentence of hers (About): the pen words are her name, so they stand apart
+// from the h1, and from 64rem they sit under the left photograph with the line under the right.
+//
+//   A long sentence of hers, over both photographs
+//   her name               | What she does, in one line.
+//
 // Used by AboutOpening and SessionsOpening. A missing photo shows a labelled stand-in
 // (src/lib/family-placeholders.ts), never one of her photographs from the repo.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
@@ -29,6 +35,8 @@ interface Props {
   /** The few words in the pen script under the heading. */
   pen?: string;
   line?: string;
+  /** The heading is a sentence of hers and `pen` is her name under it. */
+  signed?: boolean;
   headingId: string;
   class?: string;
 }
@@ -40,6 +48,7 @@ const {
   heading,
   pen,
   line,
+  signed = false,
   headingId,
   class: className,
 } = Astro.props;
@@ -57,16 +66,17 @@ const {
     />
     <FamilyPhoto image={right} standIn={standIns[1]} width={900} sizes="50vw" loading="eager" />
   </div>
-  <div class="e-open__words mx-auto max-w-content px-m">
+  <div class:list={['e-open__words mx-auto max-w-content px-m', signed && 'e-open__words--signed']}>
     <h1 id={headingId} class="e-open__title">
       {heading}
-      {pen && (
+      {pen && !signed && (
         <>
           {' '}
           <span class="e-pen e-open__pen">{pen}</span>
         </>
       )}
     </h1>
+    {pen && signed && <p class="e-pen e-open__pen">{pen}</p>}
     {line && <p class="e-open__line">{line}</p>}
   </div>
 </section>

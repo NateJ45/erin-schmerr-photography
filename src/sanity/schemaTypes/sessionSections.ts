@@ -100,7 +100,8 @@ export const sessionsOpening = defineType({
   title: 'Opening line',
   type: 'object',
   icon: TextIcon,
-  description: 'One very large line to open the page, with a few words turned to italic.',
+  description:
+    'The top of the page: two photographs side by side, then one large line that ends in the pen script.',
   fields: [
     eyebrowField(),
     defineField({
@@ -112,10 +113,9 @@ export const sessionsOpening = defineType({
     }),
     defineField({
       name: 'turn',
-      title: 'Words set in italic (optional)',
+      title: 'Words in the pen script (optional)',
       type: 'string',
-      description:
-        'Copy a few words from the line exactly as they are written there; they turn to italic.',
+      description: 'Copy the last words of the line exactly as they are written there.',
       validation: (Rule) =>
         Rule.max(80).custom((turn, context) => {
           const line = (context.parent as { line?: string } | undefined)?.line;
@@ -123,7 +123,7 @@ export const sessionsOpening = defineType({
           return line.includes(turn)
             ? true
             : {
-                message: 'These words are not in the line, so nothing turns italic.',
+                message: 'These words are not in the line, so none of it is in the pen script.',
                 level: 'warning',
               };
         }),
@@ -131,8 +131,8 @@ export const sessionsOpening = defineType({
     introField(),
     photoField(
       'photo',
-      'The photo the line runs across (optional)',
-      'One of your portraits, set large at the right; the line crosses its edge, ink on the paper and paper on the photo. A portrait shape works best, with the face in the upper half (the line sits low).',
+      'The photograph on the left',
+      'One of your own. The one on the right is the tall photo from "The experience, step by step".',
     ),
   ],
   preview: {

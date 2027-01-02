@@ -1,9 +1,11 @@
 // Site-specific: the About page in direction E (2026-12-02, PR B of the inner-page rebuild;
-// DESIGN.md "Inner pages rebuilt in E's idiom"): the photo-pair opener, the story on the shared
-// split, the approach in the page's one sage panel beside the process photos, the one-line
-// "As seen in", one kind quote and the signed close.
+// DESIGN.md "Inner pages rebuilt in E's idiom"): the photo-pair opener signed with her name, the
+// story on the shared split, the approach in the page's one sage panel beside the process photos,
+// the one-line "As seen in", one kind quote and the signed close.
 //   - it reads finished with JavaScript off: one h1, no italic, two photos side by side, the
 //     approach as numbered lines, the process photos in the stream, one quote;
+//   - at 1280 by 800 the whole opening is on the first screen: her name under the left
+//     photograph, what she does under the right one; on a phone they stack;
 //   - the page has one sage panel: the cadence deals no jewel band when the Approach draws it;
 //   - the panel holds still at 1280 and stacks above its photos at 375;
 //   - nothing scrolls sideways at 320px.
@@ -72,8 +74,28 @@ test.describe('JavaScript off', () => {
   });
 });
 
+/** Her name and the line beside it, with the edge where the second photograph starts. */
+async function signature(page: Page) {
+  const words = page.locator('.e-open__words--signed');
+  const name = await words.locator('.e-open__pen').boundingBox();
+  const line = await words.locator('.e-open__line').boundingBox();
+  const second = await page.locator('.e-open__pair > *').nth(1).boundingBox();
+  return { name: name!, line: line!, second: second! };
+}
+
 test.describe('wide screen', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the whole opening is on the first screen', async ({ page }) => {
+    await open(page);
+    const { name, line, second } = await signature(page);
+    expect(name.x).toBeLessThan(second.x);
+    expect(Math.abs(line.x - second.x)).toBeLessThan(2);
+    expect(line.y).toBeLessThan(name.y + name.height);
+    expect(line.y + line.height).toBeLessThanOrEqual(800);
+    // The heading is her sentence; her name signs it, and is not read as part of it.
+    await expect(page.locator('h1 .e-open__pen')).toHaveCount(0);
+  });
 
   test('the sage panel holds still beside the photos', async ({ page }) => {
     await open(page);
@@ -87,6 +109,13 @@ test.describe('wide screen', () => {
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });
+
+  test('her name, then what she does, on one left edge', async ({ page }) => {
+    await open(page);
+    const { name, line } = await signature(page);
+    expect(line.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    expect(Math.abs(line.x - name.x)).toBeLessThan(1);
+  });
 
   test('the sage panel stacks above its photos', async ({ page }) => {
     await open(page);
