@@ -174,8 +174,6 @@ test('a sent contact form sends generate_lead', async ({ page }) => {
   await page.route(/\/api\/contact\/?(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
   );
-  // Reduced motion keeps the booking request's four chapters stacked, so every required
-  // answer is on screen at once (src/scripts/booking-form.ts).
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/contact/', { waitUntil: 'domcontentloaded' });
   const form = page.locator('form[data-bk-form]');
@@ -184,27 +182,37 @@ test('a sent contact form sends generate_lead', async ({ page }) => {
 
   // Fill every visible required field with something valid (one radio per group is enough).
   const groups = new Set<string>();
-  for (const field of await form.locator('[required]:visible').all()) {
-    const tag = await field.evaluate((el) => el.tagName.toLowerCase());
-    const type = (await field.getAttribute('type')) ?? '';
-    if (tag === 'select') {
-      const values = await field
-        .locator('option')
-        .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
-      await field.selectOption(values[0]);
-    } else if (type === 'checkbox' || type === 'radio') {
-      const group = (await field.getAttribute('name')) ?? '';
-      if (type === 'radio' && groups.has(group)) continue;
-      groups.add(group);
-      // A sitting card's radio is visually hidden inside its label: check it directly.
-      await field.check({ force: true });
-    } else if (type === 'email') {
-      await field.fill('probe@example.com');
-    } else {
-      await field.fill('A probe message from the test suite.');
+  const answerWhatShows = async () => {
+    for (const field of await form.locator('[required]:visible').all()) {
+      const tag = await field.evaluate((el) => el.tagName.toLowerCase());
+      const type = (await field.getAttribute('type')) ?? '';
+      if (tag === 'select') {
+        const values = await field
+          .locator('option')
+          .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+        await field.selectOption(values[0]);
+      } else if (type === 'checkbox' || type === 'radio') {
+        const group = (await field.getAttribute('name')) ?? '';
+        if (type === 'radio' && groups.has(group)) continue;
+        groups.add(group);
+        // A sitting card's radio is visually hidden inside its label: check it directly.
+        await field.check({ force: true });
+      } else if (type === 'email') {
+        await field.fill('probe@example.com');
+      } else {
+        await field.fill('A probe message from the test suite.');
+      }
     }
+  };
+  // One chapter at a time (src/scripts/booking-form.ts): answer, Continue, until Send shows.
+  const send = form.locator('button[type="submit"]');
+  const chapters = await form.locator('[data-bk-chapter]').count();
+  for (let chapter = 0; chapter < chapters; chapter++) {
+    await answerWhatShows();
+    if (await send.isVisible()) break;
+    await form.locator('[data-bk-next]:visible').click();
   }
-  await form.locator('button[type="submit"]').click();
+  await send.click();
 
   await expect
     .poll(async () => (await events(page)).find((c) => c[1] === 'generate_lead')?.[2] ?? null)

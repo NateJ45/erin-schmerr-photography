@@ -144,6 +144,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -264,8 +265,11 @@
   --accent: #dfe7df;
   --accent-foreground: #2f4a40;
 
-  /* States */
-  --destructive: oklch(0.577 0.245 27.325);
+  /* States. The red is TEXT here, the line under a box that needs fixing, so it is measured
+     as text on every ground (theme-tokens.test.ts): 5.5:1 on the cream. The library's own red
+     read 3.96:1. Its foreground is the text on an urgent announcement. */
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
   --border: #d9cdbd;
   --input: #d9cdbd;
   --ring: #a8434f;
@@ -348,7 +352,7 @@
   --success-foreground: #14532d; /* deep green for text on success surfaces */
   --warning: #fde68a; /* soft amber */
   --warning-foreground: #713f12; /* deep amber for text on warning surfaces */
-  --error: oklch(0.577 0.245 27.325); /* matches --destructive */
+  --error: #b42318; /* matches --destructive */
   --error-foreground: #ffffff;
   --outline: #a8434f; /* matches --ring */
 }
@@ -377,6 +381,7 @@
   --accent-foreground: #eee7dd;
 
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: #12100e;
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: #d6a898;

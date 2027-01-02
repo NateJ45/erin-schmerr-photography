@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -27,6 +28,20 @@ test('the guide form answers with the guide, and claims an email only when one w
   await expect(capture.getByText('A copy is on its way')).toBeHidden();
   await expect(send).toBeHidden();
   expect(posted[0]).toMatchObject({ email: 'dana@example.com' });
+});
+
+// The shared axe run sees a page as it opens, so it never meets this line (2027-01-02).
+test('the line about a missing address reads on the cream and on the sage', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/guide/');
+  const boxes = await page.locator('[data-guide-capture]').all();
+  expect(boxes.length).toBeGreaterThan(1);
+  for (const box of boxes) {
+    await box.locator('[data-gc-send]').click();
+    await expect(box.getByText('Please give me your email.')).toBeVisible();
+  }
+  const { violations } = await new AxeBuilder({ page }).include('[data-guide-capture]').analyze();
+  expect(violations.map((v) => `${v.id} ${v.nodes[0].target}`)).toEqual([]);
 });
 
 test('when the guide form cannot send, the guide is still one tap away', async ({ page }) => {
