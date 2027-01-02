@@ -3,7 +3,7 @@
 /* Safe to edit by hand
    The editorial pages in direction E's idiom (2026-12-02, PR D of the inner-page rebuild):
    /stories/ (covers in pairs), /stories/<slug>/ (an opener pair, then one scroll of photos
-   beside a sticky sage panel), /press/ (one ruled list) and /archive/ (a square grid by
+   beside a sticky sage panel), /press/ (the printed pages in rows) and /archive/ (a square grid by
    decade). DESIGN.md "Stories", "A story", "Press", "Archive". Cream ground, one sage panel a
    page, Marcellus for titles (upright, leading at least 1.05, capped at 4.5rem), Karla for
    everything small, the pen script (--font-script) only for a year or a decade. Photos square
@@ -311,34 +311,45 @@
   margin: 0;
   border-top: 1px solid rgb(47 74 64 / 0.3);
 }
-.ed-panel__list + .ed-panel__list {
-  margin-top: 1rem;
-}
 .ed-panel__list > div {
   display: grid;
   grid-template-columns: minmax(6.5rem, 2fr) minmax(0, 3fr);
-  gap: 0.75rem;
-  padding: 0.4rem 0;
+  column-gap: 0.75rem;
+  align-items: baseline;
   border-bottom: 1px solid rgb(47 74 64 / 0.3);
 }
 .ed-panel dt {
   font-weight: 500;
 }
 .ed-panel dd {
+  grid-column: 2;
   margin: 0;
   font-family: var(--font-display);
   font-size: 1rem;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+/* Every row is 45px tall, linked or not, and a link fills its row: a 44px target on a phone. */
+.ed-panel dd > * {
+  display: block;
+  padding-block: 0.75rem;
+}
+.ed-panel dd + dd {
+  margin-top: -0.5rem;
+}
 .ed-panel dd a {
   color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(47 74 64 / 0.45);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
 }
-/* 44px targets on a phone (2026-12-06): the credits and the "Stories" back link were about
-   20px tall. The rows keep their look; the link grows into the row's own padding. */
-.ed-panel dd a,
+@media (hover: hover) {
+  .ed-panel dd a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* 44px target for the "Stories" back link (2026-12-06), about 20px tall before. */
 .ed-open__kicker a {
   display: inline-flex;
   align-items: center;
@@ -355,9 +366,11 @@
   font-size: clamp(1.6rem, 2.4vw, 2.2rem);
   line-height: 1.1;
   color: var(--ed-sage-ink);
+  text-wrap: balance;
 }
 .ed-ask__text {
-  max-width: 30ch;
+  max-width: 36ch;
+  text-wrap: pretty;
   margin: 0.6rem 0 1rem;
   line-height: 1.5;
   font-size: 0.95rem;
@@ -473,65 +486,74 @@
   }
 }
 
-/* ---------- /press/: one ruled list ------------------------------------ */
+/* ---------- /press/: the printed pages, in rows of one height ------------ */
 
+/* Each page says what share of its row it takes (press.astro, printedRows()); one page to a row
+   on a phone. Separate printed things, so they stand further apart than two photos of one story. */
 .ed-press__list {
+  --press-gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(2.25rem, 4.5vw, 4rem) var(--press-gap);
   max-width: var(--ed-col);
-  margin: clamp(1.5rem, 3vw, 2.5rem) auto var(--space-pause-lg, 5rem);
+  margin: clamp(2rem, 4vw, 3.5rem) auto var(--space-pause-lg, 5rem);
   padding: 0 var(--ed-gutter);
   list-style: none;
-  border-top: 1px solid var(--border);
 }
-.ed-press__row {
-  border-bottom: 1px solid var(--border);
+.ed-press__page {
+  width: 100%;
   scroll-margin-top: 7rem;
 }
+@media (min-width: 40rem) {
+  /* A hair under its share, so rounding never pushes the last page of a row onto the next. */
+  .ed-press__page {
+    width: calc((100% - (var(--of-n) - 1) * var(--press-gap)) * var(--share-n) - 0.05px);
+  }
+}
+@media (min-width: 64rem) {
+  .ed-press__page {
+    width: calc((100% - (var(--of-w) - 1) * var(--press-gap)) * var(--share-w) - 0.05px);
+  }
+}
 .ed-press__link {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  gap: 1rem clamp(1rem, 3vw, 2.5rem);
-  align-items: center;
-  padding: 1rem 0;
+  display: block;
   color: inherit;
   text-decoration: none;
 }
-.ed-press__pic {
-  display: block;
-  overflow: hidden;
-  background: #e9e2d6;
-}
 .ed-press__words {
   display: grid;
-  gap: 0.35rem;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  align-items: baseline;
+  padding-top: 0.9rem;
 }
 .ed-press__title {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 3vw, 2.4rem);
-  line-height: 1.1;
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  line-height: 1.15;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.ed-press__where {
-  font-size: 0.9rem;
-  font-weight: 500;
+/* Its tall strokes may not push the lines under it down: pages with no year must match. */
+.ed-press__year {
+  font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+  line-height: 0.8;
+}
+.ed-press__where,
+.ed-press__action {
+  grid-column: 1 / -1;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
 }
 .ed-press__action {
-  color: var(--muted-foreground);
-}
-.ed-press__year {
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-}
-@media (min-width: 48rem) {
-  .ed-press__link {
-    grid-template-columns: 9rem minmax(0, 1fr);
-    padding: 1.25rem 0;
-  }
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 @media (hover: hover) {
-  a.ed-press__link:hover .ed-press__title {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+  a.ed-press__link:hover .ed-press__action {
+    text-decoration-thickness: 2px;
   }
 }
 a.ed-press__link:focus-visible {

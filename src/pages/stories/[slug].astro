@@ -41,14 +41,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { getStories, type Story } from '@/lib/storyQueries';
-import {
-  collaboratorHref,
-  formatExif,
-  formatMonthYear,
-  storyFrames,
-  type PortfolioPhoto,
-} from '@/lib/portfolio';
-import { plateNo, storyPen, streamRows } from '@/lib/magazine';
+import { formatExif, formatMonthYear, storyFrames, type PortfolioPhoto } from '@/lib/portfolio';
+import { plateNo, storyCredits, storyPen, streamRows } from '@/lib/magazine';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { storySchema } from '@/lib/portfolio-schemas';
 import { site } from '@/data/site';
@@ -101,16 +95,24 @@ const second = frames[1] ?? null;
 const rows = streamRows(frames.slice(2), 3);
 const caption = (p: PortfolioPhoto) => (p.caption ?? '').trim();
 
-// The panel: photography first, then the cast and crew, then where it ran.
-const credits = (story.credits ?? []).filter((c) => c?.name);
-const facts = [
-  { label: 'Published in', value: pub?.magazine ?? '', href: pub?.url ?? '' },
-  { label: 'Issue', value: pub?.issue ?? '', href: '' },
-  { label: 'Published', value: formatMonthYear(pub?.date), href: '' },
-  { label: 'Started from', value: story.startedFrom ?? '', href: '' },
-  { label: 'Place', value: story.location ?? '', href: '' },
-  { label: 'Photographed', value: formatMonthYear(story.date), href: '' },
-].filter((row) => row.value);
+// The panel, one list: photography first, then the cast and crew, then where it ran and where
+// it was made. Nothing twice: a credited venue is the place, and an issue named after the story
+// is the title above.
+const { people, place } = storyCredits(story.credits, story.location);
+const issue =
+  pub?.issue?.trim().toLowerCase() === story.title.trim().toLowerCase() ? '' : pub?.issue;
+const one = (label: string, text?: string | null, href?: string | null) =>
+  text ? [{ label, names: [{ text, href: href ?? null }] }] : [];
+const credits = [
+  ...one('Photography', 'Erin Schmerr'),
+  ...people.map(({ role, names }) => ({ label: role, names })),
+  ...one('Published in', pub?.magazine, pub?.url),
+  ...one('Issue', issue),
+  ...one('Published', formatMonthYear(pub?.date)),
+  ...one('Started from', story.startedFrom),
+  ...one('Place', place?.text, place?.href),
+  ...one('Photographed', formatMonthYear(story.date)),
+];
 
 // Real words only (src/lib/page-meta.ts): a placeholder dek falls through to the plain line.
 const title = pageTitle(story.seoTitle, `${story.title} | ${site.name}`);
@@ -193,46 +195,23 @@ const shareImage = story.seoImage ?? (story.cover?.asset ? story.cover : undefin
           Credits
         </h2>
         <dl class="ed-panel__list">
-          <div>
-            <dt>Photography</dt>
-            <dd>Erin Schmerr</dd>
-          </div>
-          {credits.map((c) => {
-            const href = collaboratorHref(c);
-            return (
-              <div>
-                <dt>{c.role || 'Credit'}</dt>
+          {credits.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              {row.names.map((name) => (
                 <dd>
-                  {href ? (
-                    <a href={href} rel="noopener">
-                      {c.name}
+                  {name.href ? (
+                    <a href={name.href} rel="noopener">
+                      {name.text}
                     </a>
                   ) : (
-                    c.name
+                    <span>{name.text}</span>
                   )}
                 </dd>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          ))}
         </dl>
-        {facts.length > 0 && (
-          <dl class="ed-panel__list ed-panel__list--facts">
-            {facts.map((row) => (
-              <div>
-                <dt>{row.label}</dt>
-                <dd>
-                  {row.href ? (
-                    <a href={row.href} rel="noopener">
-                      {row.value}
-                    </a>
-                  ) : (
-                    row.value
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
         <div class="ed-ask">
           <h2 class="ed-ask__line">Want a sitting like this one?</h2>
           <p class="ed-ask__text">

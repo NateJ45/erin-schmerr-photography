@@ -420,9 +420,9 @@ export const pressGuides: Guide[] = [
         items: [
           'Click `New` at the top, then `Magazine`.',
           'Type the name under `Magazine or outlet`.',
-          'Fill in `Issue` and `Date`. The press page groups magazines by the year of that date.',
-          'Add the photo of the page under `Tear sheet`, with its `Alt text`.',
-          'If people can read it online, paste the address under `Link`.',
+          'Fill in `Issue` and `Date`. The Press page shows the newest first.',
+          'Add the photo of the page under `Tear sheet`, with its `Alt text`. It is shown large and whole, so cut away anything around the page with the crop tool.',
+          'If people can read it online, paste the address under `Link`. Without an address or a story, visitors see the page but cannot open it.',
           'Press `Publish`.',
         ],
       },

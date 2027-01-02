@@ -1,7 +1,15 @@
 // scaffold-file: stories
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { byDecade, decadeDoors, pairUp, plateNo, storyPen, streamRows } from './magazine.ts';
+import {
+  byDecade,
+  decadeDoors,
+  pairUp,
+  plateNo,
+  storyCredits,
+  storyPen,
+  streamRows,
+} from './magazine.ts';
 
 // A photo of a given shape: the ratio is read from the asset id, as photoRatio() does.
 const photo = (n: number, w: number, h: number) => ({
@@ -105,6 +113,45 @@ describe('decadeDoors', () => {
       doors.map((d) => d.photo.storySlug),
       ['a', 'b'],
     );
+  });
+});
+
+describe('storyCredits', () => {
+  const ada = { name: 'ada.models', role: 'Model', instagram: 'ada.models' };
+  const ben = { name: 'Ben Ruiz', role: 'Model', instagram: '@benruiz' };
+  const house = { name: 'Elm House', role: 'Location', url: 'https://elmhouse.test/' };
+
+  it('says a role once, with everybody who had it, and writes a handle as one', () => {
+    assert.deepEqual(storyCredits([ada, ben], null).people, [
+      {
+        role: 'Model',
+        names: [
+          { text: '@ada.models', href: 'https://www.instagram.com/ada.models/' },
+          { text: 'Ben Ruiz', href: 'https://www.instagram.com/benruiz/' },
+        ],
+      },
+    ]);
+  });
+
+  it('names a credited venue once: as the place, with its link', () => {
+    const { people, place } = storyCredits([ada, house], 'Elm House, Cincinnati');
+    assert.deepEqual(
+      people.map((p) => p.role),
+      ['Model'],
+    );
+    assert.deepEqual(place, { text: 'Elm House, Cincinnati', href: 'https://elmhouse.test/' });
+  });
+
+  it('keeps a venue that is not the place, and leaves out a credit with no name', () => {
+    const { people, place } = storyCredits([house, { role: 'Hair' }], 'Lindner Park');
+    assert.deepEqual(people, [
+      { role: 'Location', names: [{ text: 'Elm House', href: 'https://elmhouse.test/' }] },
+    ]);
+    assert.deepEqual(place, { text: 'Lindner Park', href: null });
+  });
+
+  it('has nothing to say about a story with no credits and no place', () => {
+    assert.deepEqual(storyCredits(null, undefined), { people: [], place: null });
   });
 });
 

@@ -13,7 +13,14 @@
 //   byDecade()      archive photos grouped by their story's decade, oldest first.
 //   decadeDoors()   the same decades as links into the archive, for the top of /stories/.
 //   plateNo()       a two-digit plate number ("03").
-import { storyDecade, photoRatio, yearOf, type PortfolioPhoto } from './portfolio.ts';
+//   storyCredits()  who made a story with her, a role once, and where it was made.
+import {
+  collaboratorHref,
+  storyDecade,
+  photoRatio,
+  yearOf,
+  type PortfolioPhoto,
+} from './portfolio.ts';
 
 /** Splits a list into rows of two; an odd last item gets a row of its own. */
 export function pairUp<T>(items: T[]): T[][] {
@@ -120,6 +127,58 @@ export function decadeDoors<
         items[0],
     }));
   return doors.length > 1 ? doors : [];
+}
+
+interface Credit {
+  name?: string | null;
+  role?: string | null;
+  url?: string | null;
+  instagram?: string | null;
+}
+
+/** A name on a story's credits, and its page when it has one. */
+export interface CreditName {
+  text: string;
+  href: string | null;
+}
+
+/** Somebody known only by their Instagram name is written the way people write one. */
+function creditName(c: Credit): string {
+  const name = (c.name ?? '').trim();
+  const handle = (c.instagram ?? '').trim().replace(/^@/, '');
+  return handle && name.replace(/^@/, '').toLowerCase() === handle.toLowerCase()
+    ? `@${handle}`
+    : name;
+}
+
+/**
+ * A story's credits as the panel lists them: one row for a role, with everybody who had it, and
+ * the place. A venue that is credited and is also the story's place would be said twice, so it
+ * keeps only the place, which then carries the venue's link.
+ */
+export function storyCredits(
+  credits: Credit[] | null | undefined,
+  location: string | null | undefined,
+): { people: { role: string; names: CreditName[] }[]; place: CreditName | null } {
+  const where = (location ?? '').trim();
+  const roles = new Map<string, CreditName[]>();
+  let venue: string | null = null;
+  for (const c of credits ?? []) {
+    const name = c?.name?.trim();
+    if (!name) continue;
+    if (where.toLowerCase().includes(name.toLowerCase())) {
+      venue ??= collaboratorHref(c);
+      continue;
+    }
+    const role = c.role?.trim() || 'Credit';
+    const names = roles.get(role) ?? [];
+    names.push({ text: creditName(c), href: collaboratorHref(c) });
+    roles.set(role, names);
+  }
+  return {
+    people: [...roles].map(([role, names]) => ({ role, names })),
+    place: where ? { text: where, href: venue } : null,
+  };
 }
 
 /** A two-digit plate number: 3 -> "03". */
