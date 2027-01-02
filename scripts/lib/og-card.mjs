@@ -38,40 +38,15 @@ function siteName() {
 }
 const NAME = siteName();
 
-/**
- * The display face for the cards: Marcellus's Latin file (direction E, 2026-12-02). Kept as
- * an explicit swap because render-og's file picker (PORTABLE) scores "-latin-" as a
- * substring and can take a latin-ext file with no a-z (docs/PENDING.md 36); naming the file
- * here keeps the cards in the brand face whatever the package ships.
- */
-const DISPLAY_FONT = resolve(
-  root,
-  'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2',
-);
-export function withBrandFont(html) {
-  let uri;
-  try {
-    uri = `data:font/woff2;base64,${readFileSync(DISPLAY_FONT).toString('base64')}`;
-  } catch {
-    return html;
-  }
-  return html.replace(
-    /@font-face\{font-family:BrandDisplay;src:url\(data:font\/woff2;base64,[^)]*\)[^}]*\}/,
-    () => `@font-face{font-family:BrandDisplay;src:url(${uri}) format('woff2');font-display:block}`,
-  );
-}
-
 /** The card's HTML. Pure: the same request always gives the same HTML (and so the same hash). */
 export function cardHtml({ title, kicker, home = false, mark }) {
-  return withBrandFont(
-    ogCardHtml({
+  return ogCardHtml({
       wordmark: NAME || title,
       tagline: NAME ? title : '',
       kicker: home ? undefined : kicker,
       mark,
       theme: OG_THEME,
-    }),
-  );
+    });
 }
 
 /** Draw the HTML from cardHtml to an image buffer. */

@@ -169,19 +169,8 @@ Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision,
 - **Client galleries** in the menu ("sign in"), once the gallery provider is chosen; no link is shown until there is an address.
 - **Inner pages rebuilt in E's idiom** (Nathan chose a full rebuild, 2026-12-02; five PRs). **PR A, the shared grammar, done:** pill buttons with rose for booking only, one sage panel per page, no italic, calmer display sizes and leading, sentence-case labels (changelog 2026-12-02). **PR B, About and Sessions, done** (changelog 2026-12-02: the photo-pair opener and the panel and stream in `src/components/shared/`, `src/styles/inner-e.css`; the snapshot's Sessions and About pages brought up to live). Open from PR B: the opener pairs and the About stream borrow sibling blocks' photos, so a dedicated second-photo field is worth a planned schema change once Erin's photos arrive; the live close still reads "Reserve a consultation" (her Studio label wins over "Book your session"); `SessionScroll` on the home could move onto `PanelStream` (left alone here to keep the home's baselines). **PR C, Contact and the guide, done** (changelog 2026-12-02): `SplitOpener` on both, the form beside one tall photo, three steps in the sage panel, inputs on cream with hairlines, the guide in a reading column with pen tails and its capture in the sage panel; it also retired `OverlapCover` and the read view's old rules in `page-guide.css`. **PR D, the editorial pages, done** (changelog 2026-12-02): Stories as covers in pairs, a story as an opener pair and one scroll beside the sticky sage credits panel, Press as one ruled list, Archive as a square grid by decade. Open from PR D: the story page draws its own opener, panel and stream in `magazine.css` (PR B's `PhotoPairOpener` and `PanelStream` landed while it was open), so it could move onto them in a later tidy. **PR E, the quiet pages, done** (privacy, 404, guide read view, newsletter and email states; changelog 2026-12-02). PR D, the last to land, turned DESIGN.md's "Inner pages, carried over from Soft Focus Editorial" section into "Shared pieces and the block library". All five PRs are in, so the rebuild itself is done. The footer and the phone menu keep their 2026-11-20 structure on the retuned jewels.
 - **Rose on cream is 4.87:1**, AA with little room: never lighten it or set it below 14px.
-- **PENDING 36:** the share-card workaround in `scripts/lib/og-card.mjs` now points at the Marcellus Latin file instead of Bodoni; the starter fix still stands.
 
 (PENDING 33, the E-Design switch, closed 2026-10-30 by card 208. PENDING 34, parity failing on the Event details calendar stamp, closed 2026-10-30 by card 211.)
-
-### 36. render-og picks the latin-ext file of a variable font package (opened 2026-11-20)
-
-`findFontFile()` in `scripts/lib/render-og.mjs` (PORTABLE) scores `f.includes('-latin-')`,
-which also matches `-latin-ext-`. For `@fontsource-variable/bodoni-moda` the two tie and the
-alphabetical sort takes `latin-ext-opsz-normal`, which has no a-z, so every share card came out
-in Georgia. This site works around it in its own `scripts/lib/og-card.mjs` (`withBrandFont()`,
-also used by `generate-og-default.mjs`), which swaps in the Latin file and pins the cards to
-optical size 24. The real fix is a starter card (score `/-latin-(?!ext)/`), shipped starter
-first because this repo's CI sync-checks the live starter; then drop the workaround.
 
 ### 35. From the nixoncreativestudio overhaul: a Pause motion switch and no-PII GA4 events (opened 2026-10-31)
 
