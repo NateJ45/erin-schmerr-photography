@@ -15,6 +15,7 @@
 // node --test can load the files that import this one.
 // =============================================================================
 import type { CleanSubmission, Notification } from './contact-submission.ts';
+import type { HostNotice } from './mail-rsvp-host.ts';
 import type { MailDocument } from './mail-template.ts';
 
 export interface MailSkin {
@@ -25,6 +26,10 @@ export interface MailSkin {
     text: string;
     html: string;
   };
+  /** The email that tells the owner somebody is coming (card 253). */
+  rsvpHost?: (n: HostNotice) => { html: string; text: string };
+  /** The line at its foot: what to do with it, in this site's own voice. */
+  rsvpHostLine?: string;
   /** The "when" line of an event, as Intl wrote it, restyled. Page and RSVP email both. */
   when?: (words: string) => string;
 }
