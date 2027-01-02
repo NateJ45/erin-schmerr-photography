@@ -2,8 +2,10 @@
 // inner-page rebuild; DESIGN.md "Editorial pages", src/styles/magazine.css).
 //   - /stories/: covers two side by side at 1280 and 375, each with a title; no view toggle;
 //   - a story: an opener pair whose cover shares the /stories/ transition name; the sage panel
-//     is sticky beside the photos at 1280 and follows them, static, at 375;
-//   - /press/: one ruled list, each entry a cover beside its title, with the year anchors;
+//     is sticky beside the photos at 1280 and follows them, static, at 375; its credits are one
+//     list that says nothing twice;
+//   - /press/: every printed page whole, in rows of one height, with the year anchors; a page
+//     says "Read" exactly when it opens something;
 //   - /archive/: square photos under pen-script decade labels; the decades at the top of
 //     /stories/ lead into it.
 // CI reads the committed snapshot (ci/sanity-snapshot.ndjson.gz), so the first story is
@@ -90,17 +92,63 @@ test('the sage panel follows the photos, static, at 375', async ({ page }) => {
   }
 });
 
-test('/press/ is one ruled list: cover beside title, with year anchors', async ({ page }) => {
+test('the credits are one list: nothing said twice, every link a full target', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(await firstStoryHref(page));
+  await expect(page.locator('.ed-panel__list')).toHaveCount(1);
+  const values = await page
+    .locator('.ed-panel__list dd')
+    .evaluateAll((dds) => dds.map((dd) => dd.textContent?.trim().toLowerCase()));
+  expect(values[0]).toBe('erin schmerr');
+  const labels = await page.locator('.ed-panel__list dt').allTextContents();
+  expect(new Set(labels).size).toBe(labels.length);
+  for (const link of await page.locator('.ed-panel__list a').all()) {
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+for (const width of [1280, 768, 375]) {
+  test(`/press/ at ${width}: every page whole, in rows of one height`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/press/');
+    await expect(page.locator('h1')).toContainText('As published in');
+    const pages = page.locator('.ed-press__page');
+    expect(await pages.count()).toBeGreaterThan(0);
+    await expect(pages.first()).toHaveAttribute('id', /^press-(\d{4}|undated)$/);
+    const boxes = await pages.evaluateAll((items) =>
+      items.map((item) => {
+        const frame = item.querySelector('.focus-image') as HTMLElement;
+        const img = frame.querySelector('img');
+        const { top, width: w, height: h } = frame.getBoundingClientRect();
+        // The picture's own shape, from the size it was asked for: nothing may be trimmed.
+        const own = img
+          ? Number(img.getAttribute('width')) / Number(img.getAttribute('height'))
+          : 0;
+        return { top: Math.round(top), h, shape: w / h, own, title: item.textContent?.trim() };
+      }),
+    );
+    const rows = new Map<number, number>();
+    for (const box of boxes) {
+      expect(box.title).not.toBe('');
+      if (box.own) expect(Math.abs(box.shape - box.own)).toBeLessThan(0.02);
+      expect(Math.abs((rows.get(box.top) ?? box.h) - box.h)).toBeLessThan(1);
+      rows.set(box.top, box.h);
+    }
+    if (width === 375) expect(rows.size).toBe(boxes.length);
+  });
+}
+
+test('on /press/ a page says "Read" exactly when it opens something', async ({ page }) => {
   await page.goto('/press/');
-  await expect(page.locator('h1')).toContainText('As published in');
-  const rows = page.locator('.ed-press__row');
-  expect(await rows.count()).toBeGreaterThan(0);
-  const first = rows.first();
-  await expect(first).toHaveAttribute('id', /^press-(\d{4}|undated)$/);
-  const pic = await first.locator('.ed-press__pic').boundingBox();
-  const words = await first.locator('.ed-press__words').boundingBox();
-  expect(pic && words && words.x).toBeGreaterThan((pic?.x ?? 0) + (pic?.width ?? 0) - 1);
-  await expect(first.locator('.ed-press__title')).not.toBeEmpty();
+  const entries = await page
+    .locator('.ed-press__page')
+    .evaluateAll((items) =>
+      items.map((item) => [
+        !!item.querySelector('a[href]'),
+        /Read the/.test(item.textContent ?? ''),
+      ]),
+    );
+  for (const [opens, says] of entries) expect(says).toBe(opens);
 });
 
 test('the decades at the top of /stories/ open their own part of the archive', async ({ page }) => {

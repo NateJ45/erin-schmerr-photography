@@ -1,30 +1,34 @@
 ---
 // scaffold-file: press
 // Safe to edit by hand
-// /press/ in direction E's idiom (DESIGN.md "Press", 2026-12-02, PR D of the inner-page
-// rebuild; replaced the 2026-11-20 ink-filling rows and their floating tear sheet). The
-// words match the home's closing line: the head reads "As published in", the page's one sage
-// panel. Then one ruled list, newest first, each entry the tear sheet (the cover photo)
-// beside the story it ran (else the issue) in Marcellus, the magazine, and the year in the
-// pen script:
+// /press/ in direction E's idiom (DESIGN.md "Press", 2026-12-02; the pages themselves since
+// 2027-01-02, before that a ruled list with 9rem thumbnails). The words match the home's
+// closing line: the head reads "As published in", the page's one sage panel. Then the printed
+// pages, newest first, each whole and in its own shape, in rows of one height:
 //
-//   ┌──────┬─────────────────────────────────────────────┐
-//   │cover │ Story title                                 │
-//   │ 4:5  │ Hollyway Magazine, March 2023 · Read the story
-//   │      │ 2023 (pen)                                  │
-//   └──────┴─────────────────────────────────────────────┘
+//   ┌─────────┬──────────┬─────────┐
+//   │         │          │         │   Under each: the story it ran (else the issue, else the
+//   │  cover  │   page   │  page   │   magazine) in Marcellus, the year in the pen script on
+//   │         │          │         │   the first page of a year, then the magazine and month,
+//   └─────────┴──────────┴─────────┘   and "Read the story" or "Read the feature".
+//    Title 2026 Title 2025 Title 2024
+//   ┌────────────────────┬─────────┐   The rows are worked out here (printedRows(), three or so
+//   │    open spread     │  page   │   to a row on a computer, two on a tablet, one on a phone);
+//   └────────────────────┴─────────┘   magazine.css only reads each page's share of its row.
 //
-// Each entry is one link: to the story it ran (the story that names this publication,
-// derived in getPublications()), else to the feature itself; with neither it is plain text.
-// The first entry of each year carries the id `press-<year>` (or press-undated), the anchors
-// the About page's contents line links to (src/lib/press-contents.ts). The year is worked
-// out from `date`, never typed (rule 13). With no Sanity data it shows the placeholder
-// publications from src/lib/pressQueries.ts.
+// An entry is one link when it leads somewhere: to the story it ran (the story that names this
+// publication, derived in getPublications()), else to the feature itself. With neither it is
+// plain text and says so by having no "Read" line; the head promises nothing. The first entry
+// of each year carries the id `press-<year>` (or press-undated), the anchors the About page's
+// contents line links to (src/lib/press-contents.ts). The year is worked out from `date`,
+// never typed (rule 13). With no Sanity data it shows the placeholder publications from
+// src/lib/pressQueries.ts.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { getPublications } from '@/lib/pressQueries';
-import { formatMonthYear, groupByYear } from '@/lib/portfolio';
+import { formatMonthYear, groupByYear, photoRatio } from '@/lib/portfolio';
+import { printedRows } from '@/lib/press-contents';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { personSchema } from '@/lib/site-graph';
 import { site } from '@/data/site';
@@ -33,22 +37,36 @@ import '@/styles/magazine.css';
 const [publications, siteSettings] = await Promise.all([getPublications(), getSiteSettings()]);
 const placeholder = publications.every((p) => p.isPlaceholder);
 
-const rows = groupByYear(publications).flatMap((group) =>
+const entries = groupByYear(publications).flatMap((group) =>
   group.items.map((pub, i) => {
-    const href = pub.story ? `/stories/${pub.story.slug}/` : (pub.url ?? '');
+    const title = pub.story?.title ?? pub.issue ?? pub.magazine;
     return {
       pub,
-      // The year's anchor sits on its first entry.
+      // The year's anchor and its pen mark sit on its first entry.
       id: i === 0 ? `press-${group.year ?? 'undated'}` : undefined,
-      year: group.year ?? '',
-      href,
+      year: i === 0 ? (group.year ?? '') : '',
+      href: pub.story ? `/stories/${pub.story.slug}/` : (pub.url ?? ''),
       external: !pub.story && !!pub.url,
-      title: pub.story?.title ?? pub.issue ?? pub.magazine,
-      where: [pub.magazine, formatMonthYear(pub.date)].filter(Boolean).join(', '),
+      title,
+      // A feature with no name of its own is titled by its magazine, so that is not said twice.
+      where: [title === pub.magazine ? '' : pub.magazine, formatMonthYear(pub.date)]
+        .filter(Boolean)
+        .join(', '),
       action: pub.story ? 'Read the story' : pub.url ? 'Read the feature' : '',
     };
   }),
 );
+
+// How much of its row each page takes: about three upright pages to a row on a computer, two on
+// a tablet. magazine.css turns the share into a width.
+const ratios = entries.map((e) => photoRatio(e.pub.tearSheet));
+const wide = printedRows(ratios, 2.2);
+const narrow = printedRows(ratios, 1.5);
+const pages = entries.map((entry, i) => ({
+  ...entry,
+  style: `--share-n:${narrow[i].share.toFixed(5)};--of-n:${narrow[i].of};--share-w:${wide[i].share.toFixed(5)};--of-w:${wide[i].of}`,
+  sizes: `(min-width: 64rem) ${Math.ceil(wide[i].share * 93)}vw, (min-width: 40rem) ${Math.ceil(narrow[i].share * 93)}vw, 93vw`,
+}));
 
 const schemas = [
   breadcrumbSchema([
@@ -74,8 +92,7 @@ const schemas = [
         As published in<sup class="ed-count">({publications.length})</sup>
       </h1>
       <p class="ed-head__dek">
-        The magazines and books that have run my photographs, newest first. Each one opens the story
-        behind it, or the feature itself.
+        The magazines and books that have run my photographs, newest first.
       </p>
       {placeholder && (
         <p class="ed-head__note">Placeholder publications, shown until the first one is added.</p>
@@ -83,33 +100,41 @@ const schemas = [
     </header>
 
     <ul class="ed-press__list" role="list">
-      {rows.map((row) => {
+      {pages.map((page, i) => {
         const inner = (
           <>
-            <span class="ed-press__pic">
-              <FocusImage
-                photo={row.pub.tearSheet}
-                width={400}
-                crop={4 / 5}
-                sizes="(min-width: 48rem) 9rem, 6rem"
-                alt=""
-              />
-            </span>
+            <FocusImage
+              photo={page.pub.tearSheet}
+              width={1200}
+              sizes={page.sizes}
+              loading={i < 3 ? 'eager' : 'lazy'}
+              alt=""
+            />
             <span class="ed-press__words">
-              <span class="ed-press__title">{row.title}</span>
-              <span class="ed-press__where">
-                {row.where}
-                {row.action && <span class="ed-press__action"> · {row.action}</span>}
-                {row.external && <span class="sr-only"> (opens the publisher's site)</span>}
-              </span>
-              {row.year && <span class="ed-pen ed-press__year">{row.year}</span>}
+              <span class="ed-press__title">{page.title}</span>
+              {page.year && (
+                <span class="ed-pen ed-press__year" aria-hidden="true">
+                  {page.year}
+                </span>
+              )}
+              {page.where && <span class="ed-press__where">{page.where}</span>}
+              {page.action && (
+                <span class="ed-press__action">
+                  {page.action}
+                  {page.external && <span class="sr-only"> (opens the publisher's site)</span>}
+                </span>
+              )}
             </span>
           </>
         );
         return (
-          <li class="ed-press__row" id={row.id}>
-            {row.href ? (
-              <a class="ed-press__link" href={row.href} rel={row.external ? 'noopener' : undefined}>
+          <li class="ed-press__page" id={page.id} style={page.style}>
+            {page.href ? (
+              <a
+                class="ed-press__link"
+                href={page.href}
+                rel={page.external ? 'noopener' : undefined}
+              >
                 {inner}
               </a>
             ) : (
