@@ -43,9 +43,11 @@
   outline: 2px solid var(--bqf-amber-soft);
   outline-offset: 3px;
 }
+/* The space at the top is the panel's own, so it is there with or without the big booking line. */
 .bqf-stage__inner {
   position: relative;
   z-index: 1;
+  padding-top: clamp(3.5rem, 7.5vw, 6rem);
 }
 
 /* The Vault cursor trail's layer: behind the type, never takes a pointer. */
@@ -90,7 +92,7 @@
   gap: clamp(1.5rem, 3vw, 2.5rem);
   max-width: var(--container-content);
   margin-inline: auto;
-  padding: clamp(5rem, 12vw, 9.5rem) var(--spacing-m) clamp(3.5rem, 8vw, 6rem);
+  padding: 0 var(--spacing-m) clamp(2.75rem, 5vw, 4rem);
   border-bottom: 1px solid var(--border);
 }
 /* A page that already closes on its own booking invitation does not get a second one. */
@@ -174,10 +176,8 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--bqf-amber-soft);
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
@@ -195,7 +195,14 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   max-width: var(--container-content);
   margin-inline: auto;
-  padding: clamp(3rem, 6vw, 4.5rem) var(--spacing-m) 0;
+  padding: 0 var(--spacing-m);
+}
+/* Under the booking line it needs room of its own; without one it has the panel's. */
+.bqf-close + .bqf-index {
+  padding-top: clamp(2.75rem, 5vw, 4rem);
+}
+body:has(main :is(.signed-close, [data-final-cta])) .bqf-close + .bqf-index {
+  padding-top: 0;
 }
 @media (min-width: 900px) {
   .bqf-index {
@@ -207,12 +214,12 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   align-content: start;
   gap: 1rem;
 }
+/* The plain Karla label, sentence case, as on every page (.e-label). */
 .bqf-label {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--bqf-amber-soft);
 }
 .bqf-pages,
@@ -274,11 +281,9 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   color: var(--bqf-paper);
 }
 .bqf-place__lines {
-  margin-top: 0.4rem !important;
-  font-size: 0.75rem;
-  line-height: 1.6;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  margin-top: 0.3rem !important;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--bqf-paper-quiet);
 }
 
@@ -408,7 +413,7 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
   max-width: var(--container-content);
   margin-inline: auto;
   padding: 1rem var(--spacing-m) 1.5rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--bqf-paper-quiet);
 }
 .bqf-small > * {
@@ -430,14 +435,11 @@ body:has(main :is(.signed-close, [data-final-cta])) .bqf-close {
 .bqf-small a:hover {
   color: var(--bqf-amber-soft);
 }
-/* "Back to top": paper, small tracked capitals, last in the row. */
+/* "Back to top": paper, last in the row. */
 .bqf-small > .bqf-small__top {
   margin-left: auto;
   gap: 0.4rem;
   color: var(--bqf-paper);
-  font-size: 0.6875rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 /* ---- At rest ----------------------------------------------------------------------------- */

@@ -9,7 +9,9 @@
 // Behaviour:
 //   - Phones only (below 768px). It appears once the page's anchor has scrolled up out of view: an
 //     element marked [data-action-bar-anchor] inside <main>, else the page's h1. It hides again
-//     while the footer is on screen, so it never covers the footer (which carries the same links).
+//     while the footer is on screen, so it never covers the footer (which carries the same links),
+//     and while the page shows a link of its own to the same place (2027-01-02), so a phone never
+//     shows the same button twice. Where motion is allowed it slides in and out.
 //   - It respects the safe-area inset (the iPhone home bar) and, while it shows, html gets
 //     data-action-bar-on and --action-bar-h: scroll-padding-bottom keeps a focused field or link from
 //     sliding under it, and the back-to-top button and the journal's CTA chip move up above it.
@@ -35,9 +37,9 @@ const { bar } = Astro.props;
 )}
 
 <script>
-  // Shown once the anchor has scrolled up out of view, hidden while the footer is on screen. Two
-  // IntersectionObservers, no scroll listener. Re-run after every View Transitions navigation; the
-  // old observers go with the old page.
+  // Shown once the anchor has scrolled up out of view, hidden while the footer, or the page's own
+  // link to the same place, is on screen. IntersectionObservers, no scroll listener. Re-run after
+  // every View Transitions navigation; the old observers go with the old page.
   let observers: IntersectionObserver[] = [];
   let resize: ResizeObserver | null = null;
   function initActionBar() {
@@ -54,8 +56,9 @@ const { bar } = Astro.props;
     if (!bar || !anchor || !('IntersectionObserver' in window)) return;
     let pastAnchor = false;
     let footerIn = false;
+    const twinsIn = new Set<Element>();
     const sync = () => {
-      const show = pastAnchor && !footerIn;
+      const show = pastAnchor && !footerIn && twinsIn.size === 0;
       bar.hidden = !show;
       root.toggleAttribute('data-action-bar-on', show);
       if (show) root.style.setProperty('--action-bar-h', `${bar.offsetHeight}px`);
@@ -80,6 +83,25 @@ const { bar } = Astro.props;
       f.observe(footer);
       observers.push(f);
     }
+    // The page's own links to where the bar goes: in view once half of one shows below the header.
+    const own = bar.querySelector('a');
+    const twins = Array.from(document.querySelectorAll<HTMLAnchorElement>('main a[href]')).filter(
+      (link) => link.origin === own?.origin && link.pathname === own.pathname,
+    );
+    if (twins.length > 0) {
+      const t = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.intersectionRatio > 0.45) twinsIn.add(e.target);
+            else twinsIn.delete(e.target);
+          }
+          sync();
+        },
+        { rootMargin: '-64px 0px 0px 0px', threshold: [0, 0.5] },
+      );
+      twins.forEach((link) => t.observe(link));
+      observers.push(t);
+    }
     if ('ResizeObserver' in window) {
       resize = new ResizeObserver(() => {
         if (!bar.hidden) root.style.setProperty('--action-bar-h', `${bar.offsetHeight}px`);
@@ -96,7 +118,7 @@ const { bar } = Astro.props;
     display: none;
   }
   @media (max-width: 767px) {
-    .action-bar:not([hidden]) {
+    .action-bar {
       position: fixed;
       inset: auto 0 0;
       z-index: 45;
@@ -109,6 +131,9 @@ const { bar } = Astro.props;
       background: var(--background);
       color: var(--foreground);
       box-shadow: 0 -12px 30px -24px rgb(0 0 0 / 0.45);
+    }
+    .action-bar[hidden] {
+      display: none;
     }
     .action-bar__text {
       flex: 1;

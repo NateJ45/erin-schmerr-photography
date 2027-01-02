@@ -9,6 +9,8 @@ import {
   publishedOnly,
   stillNeeded,
   stillNeededRule,
+  stockPictures,
+  stockPicturesRule,
   type NeedDoc,
 } from './still-needed.ts';
 import type { CheckupContext } from './studio-checkup.ts';
@@ -67,6 +69,82 @@ describe('still-needed', () => {
     const hero = need([half], 'opening-photos')!;
     assert.deepEqual([hero.have, hero.of], [1, 2]);
     assert.equal(hero.target.field, 'pageBuilder[_key=="hero"].pairs[_key=="p"].right');
+  });
+
+  it('names every stock picture on the site, one by one', () => {
+    const doc = home({ _type: 'pairedHero', _key: 'hero' }, { _type: 'wallFeature', _key: 'wall' });
+    const stock = stockPictures(publishedOnly([doc]));
+    assert.equal(stock.length, 11); // five pairs turn on the first screen, and the wide band
+    assert.deepEqual(
+      [stock[0].page, stock[0].place, stock[0].shows],
+      ['Home page', 'Pair 1, left', 'a girl running through wildflowers'],
+    );
+    // One pair of hers takes all five stock pairs off; its empty half is the only one left.
+    const begun = home({
+      _type: 'pairedHero',
+      _key: 'hero',
+      pairs: [{ _key: 'p', left: photo, right: null }],
+    });
+    const left = stockPictures(publishedOnly([begun]));
+    assert.deepEqual(
+      left.map((s) => [s.place, s.target.field]),
+      [['Pair 1, right', 'pageBuilder[_key=="hero"].pairs[_key=="p"].right']],
+    );
+  });
+
+  it("the booking page's family card is a stock picture until the family session has one", () => {
+    const sessions = (image?: object): NeedDoc => ({
+      _id: 'page-sessions',
+      _type: 'page',
+      pageBuilder: [
+        {
+          _type: 'sessionOffers',
+          _key: 'o',
+          offers: [
+            { _key: 'f', name: 'Families', photo: image },
+            { _key: 'c', name: 'Creative' },
+          ],
+        },
+      ],
+    });
+    const places = (doc: NeedDoc) => stockPictures(publishedOnly([doc])).map((s) => s.place);
+    assert.deepEqual(places(sessions()), [
+      'Families',
+      'The booking page, "Family and children"',
+      'Creative',
+    ]);
+    assert.deepEqual(places(sessions(photo)), ['Creative']);
+  });
+
+  it('a photograph taken out of another page is noticed too', () => {
+    const about = (portrait?: object): NeedDoc => ({
+      _id: 'aboutPage',
+      _type: 'aboutPage',
+      pageBuilder: [{ _type: 'aboutStory', _key: 's', portrait }],
+    });
+    assert.equal(need([about(photo)], 'about-photos')!.done, true);
+    assert.deepEqual(need([about()], 'about-photos')!.stock, [
+      {
+        place: 'Your portrait',
+        shows: 'a photographer with her camera',
+        target: { doc: 'aboutPage', field: 'pageBuilder[_key=="s"].portrait' },
+      },
+    ]);
+    const guide = { cover: photo, wear: photo, prepare: photo, expect: photo };
+    const contact: NeedDoc = { _id: 'contactPage', _type: 'contactPage', guidePhotos: guide };
+    assert.equal(need([contact], 'guide-photos')!.target.field, 'guidePhotos.after');
+  });
+
+  it('the Checkup names each stock picture, and goes quiet when none is left', () => {
+    const run = (docs: NeedDoc[]) =>
+      stockPicturesRule().run({ published: docs } as unknown as CheckupContext);
+    const found = run([home({ _type: 'wallFeature', _key: 'wall' })])!;
+    assert.equal(found.label, '1 free stock picture is on the website, not your work');
+    assert.equal(
+      found.items![0].name,
+      'Home page, The wide band: parents holding their toddler in low golden sun',
+    );
+    assert.equal(run([home({ _type: 'wallFeature', _key: 'wall', image: photo })]), null);
   });
 
   it('asks nothing about a block that is hidden or gone', () => {

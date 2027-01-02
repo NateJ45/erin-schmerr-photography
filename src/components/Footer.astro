@@ -6,10 +6,11 @@
 // A showpiece on a jewel colour field (wine, from the colour system's --jewel-* tokens, with
 // fallbacks so the footer stands on its own). Styles: src/styles/chrome-footer.css. Built from
 // three Details references (DESIGN.md names them):
-//   - Juan Mora (details.so/inspo/juanmora-aa03ca): the REVEAL. The page lifts off to uncover
-//     the footer: as the stage scrolls in, its content travels from 20vw above to rest (a
-//     parallax uncover, no pinning), and the stage opens from an inset rounded window to full
-//     bleed (a clip-path wipe). Both scrubbed to the scroll.
+//   - Juan Mora (details.so/inspo/juanmora-aa03ca): the REVEAL. The stage opens from an inset
+//     rounded window to full bleed (a clip-path wipe), scrubbed to the scroll. The window's
+//     sides are narrower than the page's margin, so no word is ever cut by them. His content
+//     also travels down from above as the page lifts off it; here it moves a few pixels only
+//     (2027-01-01), because the longer journey left the first words on the panel's top edge.
 //   - TOBACCO Theater (details.so/inspo/tobacco-ayqph6): the LAYOUT and the NAME. A big italic
 //     serif invitation at the left, the index at the right, and the name set huge across the
 //     foot, rising through its mask as the footer settles (scrubbed, back.out ease).
@@ -735,38 +736,34 @@ const actionBar =
       // meets the bottom of the screen, and immediateRender: false keeps its "before" look
       // (the lifted content, the inset window, the lowered name) off the page until then, so
       // a page loaded at the top shows the footer finished, never covered (axe, Lighthouse).
-      // Juan Mora: the content travels from 20vw above to rest while the page lifts off it.
-      const lift = () => -Math.min(window.innerWidth * 0.2, window.innerHeight * 0.3);
+      // Juan Mora: the content settles as the page lifts off it. It starts a third of its own
+      // top space above, so its first words are always well inside the panel.
+      const space = () => (inner ? parseFloat(getComputedStyle(inner).paddingTop) : 0);
+      const opening = { trigger: stage, start: 'top bottom', end: 'top 45%', scrub: 0.8 };
       gsap.fromTo(
         inner,
-        { y: lift },
+        { y: () => -space() / 3 },
         {
           y: 0,
           ease: 'none',
           immediateRender: false,
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top bottom',
-            end: maxScroll,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
+          scrollTrigger: { ...opening, invalidateOnRefresh: true },
         },
       );
-      // The clip wipe: the field opens from an inset rounded window to full bleed.
+      // The clip wipe: the field opens from an inset rounded window to full bleed. The sides
+      // start at just over half the page's margin, so the words stay inside the window.
+      const side = () => {
+        const words = inner?.querySelector<HTMLElement>('.bqf-index .bqf-label');
+        return Math.round((words?.getBoundingClientRect().left ?? 16) * 0.55);
+      };
       gsap.fromTo(
         stage,
-        { clipPath: 'inset(0% 6% 0% 6% round 2.5rem 2.5rem 0rem 0rem)' },
+        { clipPath: () => `inset(0px ${side()}px 0px ${side()}px round 40px 40px 0px 0px)` },
         {
-          clipPath: 'inset(0% 0% 0% 0% round 0rem 0rem 0rem 0rem)',
+          clipPath: 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)',
           ease: 'none',
           immediateRender: false,
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top bottom',
-            end: 'top 35%',
-            scrub: 0.8,
-          },
+          scrollTrigger: { ...opening, invalidateOnRefresh: true },
         },
       );
       // Each letter's photograph drifts up through its letter with the scroll (scrubbed, so

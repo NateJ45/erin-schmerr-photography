@@ -521,3 +521,58 @@
   font: 600 13px/1.2 var(--si-body);
   color: var(--si-accent);
 }
+/* The stock pictures: said once for the page, then named under each photo row. */
+.lt-needed__stock-line {
+  margin: 2px 0 6px;
+  padding: 10px 12px;
+  background: var(--si-panel, rgb(47 74 64 / 0.08));
+  font: 500 14.5px/1.45 var(--si-body);
+  color: var(--si-ink);
+}
+.lt-needed__page .lt-list li:has(> .lt-needed__stock) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.lt-needed__stock {
+  margin-top: -8px; /* under the row's words, inside its tap height */
+  padding-bottom: 12px;
+}
+.lt-needed__stock > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font: 600 13.5px/1.3 var(--si-body);
+  color: var(--si-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+.lt-needed__stock > summary::-webkit-details-marker {
+  display: none;
+}
+.lt-needed__stock > summary:hover {
+  color: var(--si-ink);
+}
+.lt-needed__stock ul {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lt-needed__page .lt-needed__stock li {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 2fr) 5fr;
+  align-items: start;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  font: 400 14px/1.45 var(--si-body);
+  color: var(--si-muted);
+}
+.lt-needed__stock li strong {
+  font-weight: 600;
+  color: var(--si-ink);
+}

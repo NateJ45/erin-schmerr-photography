@@ -9,8 +9,8 @@ import AxeBuilder from '@axe-core/playwright';
 // still, each list named by its heading, the page you are on marked, the menu's own button not
 // repeated); the where-next rows (three, an unpublished Studio page never drawn); this site's
 // footer (one stacked page list, a wordmark that fits a phone); the action bar (phones only, after the heading, gone
-// while the footer shows, above the safe area, passes axe, fits 320px); and a page with nothing
-// set (every real route of the starter) carrying none of it.
+// while the footer or the page's own link to the same place shows, above the safe area, passes axe,
+// fits 320px); and a page with nothing set (every real route of the starter) carrying none of it.
 // =============================================================================
 
 const ROUTE = '/styleguide/wayfinding/';
@@ -109,8 +109,13 @@ test.describe('wayfinding', () => {
       '/contact/',
     );
     await expect(bar).toContainText('Open today until 5');
-    const box = await bar.boundingBox();
-    expect(Math.round(box!.y + box!.height)).toBe(812);
+    // Polled: it slides up into place where motion is allowed.
+    await expect
+      .poll(async () => {
+        const box = await bar.boundingBox();
+        return Math.round(box!.y + box!.height);
+      })
+      .toBe(812);
     expect(
       await page.evaluate(() => document.documentElement.hasAttribute('data-action-bar-on')),
     ).toBe(true);
@@ -122,6 +127,20 @@ test.describe('wayfinding', () => {
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => barShown(page), { message: 'hidden over the footer' }).toBe(false);
+  });
+
+  test('action bar: steps aside while the page shows its own link to the same place', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(ROUTE, { waitUntil: 'load' });
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(() => barShown(page)).toBe(true);
+    const own = page.locator('#same-place');
+    await own.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => barShown(page), { message: 'one button at a time' }).toBe(false);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(() => barShown(page), { message: 'back once it has gone' }).toBe(true);
   });
 
   test('action bar: never on a desktop screen', async ({ page }) => {

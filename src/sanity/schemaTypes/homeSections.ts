@@ -44,6 +44,10 @@ const photo = (name: string, title: string, description: string) =>
     ],
   });
 
+/** Each half of the opening is a tall, narrow strip on a phone, so a face can fall outside it. */
+const PAIR_HELP =
+  'Tall photos work best. A phone shows only a narrow strip of it, so click "Crop image" and put the circle on a face.';
+
 // ── pairedHero ────────────────────────────────────────────────────────────────
 export const pairedHero = defineType({
   name: 'pairedHero',
@@ -84,8 +88,8 @@ export const pairedHero = defineType({
           name: 'photoPair',
           title: 'Pair',
           fields: [
-            photo('left', 'Left photo', 'Tall photos work best.'),
-            photo('right', 'Right photo', 'Tall photos work best.'),
+            photo('left', 'Left photo', PAIR_HELP),
+            photo('right', 'Right photo', PAIR_HELP),
           ],
           preview: {
             select: { left: 'left', l: 'left.alt', r: 'right.alt' },

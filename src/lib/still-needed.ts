@@ -9,11 +9,26 @@
 //   - the Live preview, where the gap is drawn in its place (src/components/Gap.astro)
 // The public page leaves the line or block out until it is in (src/lib/public-words.ts).
 //
+// Photographs are the exception: a missing one shows a free stock picture, which must never pass
+// for her work on an open site. So each photo row also names the stock pictures showing because
+// of it, one by one (stock), and the Checkup lists them all (stockPicturesRule). Which picture
+// fills which place is src/lib/stand-ins.ts; a new place for a photograph gets a slot() here.
+//
 // Worked out from what is PUBLISHED; nothing is stored and nobody ticks anything. A need whose
 // block is not on the page at all does not apply, so deleting a section clears its rows.
 // Pure: no Sanity client, no React. Unit tests in still-needed.test.ts.
 // =============================================================================
 import { publicText, isHeld } from './public-words.ts';
+import { kindForSession } from './booking-link.ts';
+import {
+  standInShows,
+  STAND_IN_BOOKING,
+  STAND_IN_GUIDE,
+  STAND_IN_OFFERS,
+  STAND_IN_PAIRS,
+  STAND_IN_SESSION,
+  type StandInId,
+} from './stand-ins.ts';
 import type { CheckupRule } from './studio-checkup.ts';
 
 type Obj = Record<string, unknown>;
@@ -31,9 +46,21 @@ export interface NeedTarget {
 
 interface Part extends NeedTarget {
   done: boolean;
+  /** The stock pictures visitors see until it is in: where each sits, and which it is. */
+  stock?: [place: string, id: StandInId][];
 }
 
-export type NeedPage = 'Home page' | 'Sessions page' | 'Booking and the guide' | 'Kind words';
+/** A free stock picture on the website now, because hers is missing. */
+export interface StockPicture {
+  /** Where it sits ("Pair 1, left"). */
+  place: string;
+  /** What it shows ("a girl running through wildflowers"). */
+  shows: string;
+  target: NeedTarget;
+}
+
+export type NeedPage =
+  'Home page' | 'Sessions page' | 'About page' | 'Booking and the guide' | 'Kind words';
 
 interface NeedSpec {
   page: NeedPage;
@@ -53,14 +80,16 @@ export interface Need {
   of: number;
   done: boolean;
   target: NeedTarget;
+  /** The stock pictures showing because of it, one by one. */
+  stock: StockPicture[];
 }
 
 /** The published documents the list reads, by id. */
 export type NeedDocs = ReadonlyMap<string, NeedDoc>;
 
-/** What the Studio fetches for the list: three pages, the quotes, and the people credited. */
+/** What the Studio fetches for the list: four pages, the quotes, and the people credited. */
 export const NEEDS_QUERY =
-  '*[_id in ["homePage", "page-sessions", "contactPage"] || _type in ["testimonial", "collaborator"]]';
+  '*[_id in ["homePage", "page-sessions", "aboutPage", "contactPage"] || _type in ["testimonial", "collaborator"]]';
 
 export const publishedOnly = (docs: readonly NeedDoc[]): NeedDocs =>
   new Map(docs.filter((d) => !/^(drafts|versions)\./.test(d._id)).map((d) => [d._id, d]));
@@ -69,6 +98,7 @@ export const publishedOnly = (docs: readonly NeedDoc[]): NeedDocs =>
 
 const HOME = { doc: 'homePage' } as const;
 const SESSIONS = { doc: 'page-sessions', type: 'page' } as const;
+const ABOUT = { doc: 'aboutPage' } as const;
 const CONTACT = { doc: 'contactPage' } as const;
 
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]).filter(Boolean) : []);
@@ -88,8 +118,24 @@ const answer = (field: string) => (docs: NeedDocs) => {
   return contact ? [{ ...CONTACT, field, done: filled(contact[field]) }] : [];
 };
 
+/** One place for a photograph, and the stock picture that fills it until hers is in. */
+const slot = (target: NeedTarget, photo: unknown, place: string, id: StandInId): Part => ({
+  ...target,
+  done: hasPhoto(photo),
+  stock: [[place, id]],
+});
+
 /** Frames that make "one whole session" read as one. */
 const SESSION_FRAMES = 5;
+const SIDES = ['left', 'right'] as const;
+/** The sitting guide's pictures, in the order she reads them. */
+const GUIDE_PLACES = [
+  ['cover', 'The cover'],
+  ['wear', 'What to wear'],
+  ['prepare', 'How to prepare'],
+  ['expect', 'What to expect'],
+  ['after', 'Afterwards'],
+] as const satisfies readonly [keyof typeof STAND_IN_GUIDE, string][];
 
 // ---- The list, in the order it helps a parent most -------------------------------------------
 
@@ -113,37 +159,52 @@ const SPECS = {
   'offer-photos': {
     page: 'Sessions page',
     title: 'A photograph for each session, a family first',
-    why: 'The booking page shows the same ones. Until then Families shows a stock picture.',
+    why: 'The booking page shows the same ones. Until one is in, a free stock picture fills it.',
     parts: (docs) => {
       const s = block(docs, 'page-sessions', 'sessionOffers');
       if (!s) return [];
       return list(s.b.offers)
         .filter((o) => !isHeld(o))
-        .map((o) => ({
-          ...SESSIONS,
-          field: `${s.path}.offers${at(o._key)}.photo`,
-          done: hasPhoto(o.photo),
-        }));
+        .map((o, i) => {
+          const name = publicText(o.name) ?? 'A session';
+          const part = slot(
+            { ...SESSIONS, field: `${s.path}.offers${at(o._key)}.photo` },
+            o.photo,
+            name,
+            STAND_IN_OFFERS[i % STAND_IN_OFFERS.length],
+          );
+          // The booking page's family card shows this one too, and never borrows another.
+          if (kindForSession(name) === 'family')
+            part.stock!.push(['The booking page, "Family and children"', STAND_IN_BOOKING]);
+          return part;
+        });
     },
   },
   'opening-photos': {
     page: 'Home page',
     title: 'Two family photographs for the opening',
-    why: 'They fill the first screen, side by side. Until then it shows stock pictures.',
+    why: 'They fill the first screen, side by side. Until then visitors see free stock pictures.',
     parts: (docs) => {
       const s = block(docs, 'homePage', 'pairedHero');
       if (!s) return [];
       const pairs = list(s.b.pairs);
       if (!pairs.length) {
-        const empty = { ...HOME, field: `${s.path}.pairs`, done: false };
-        return [empty, empty];
+        // With no pair of hers the page turns through all the stock pairs.
+        const empty: Part = { ...HOME, field: `${s.path}.pairs`, done: false };
+        const stock = STAND_IN_PAIRS.flatMap((pair, i) =>
+          pair.map((id, n): [string, StandInId] => [`Pair ${i + 1}, ${SIDES[n]}`, id]),
+        );
+        return [{ ...empty, stock }, empty];
       }
-      return pairs.flatMap((p) =>
-        ['left', 'right'].map((side) => ({
-          ...HOME,
-          field: `${s.path}.pairs${at(p._key)}.${side}`,
-          done: hasPhoto(p[side]),
-        })),
+      return pairs.flatMap((p, i) =>
+        SIDES.map((side, n) =>
+          slot(
+            { ...HOME, field: `${s.path}.pairs${at(p._key)}.${side}` },
+            p[side],
+            `Pair ${i + 1}, ${side}`,
+            STAND_IN_PAIRS[i % STAND_IN_PAIRS.length][n],
+          ),
+        ),
       );
     },
   },
@@ -153,23 +214,34 @@ const SPECS = {
     why: 'Until then "Meet Erin" shows a stock picture of someone else.',
     parts: (docs) => {
       const s = block(docs, 'homePage', 'meetBand');
-      return s ? [{ ...HOME, field: `${s.path}.portrait`, done: hasPhoto(s.b.portrait) }] : [];
+      if (!s) return [];
+      return [slot({ ...HOME, field: `${s.path}.portrait` }, s.b.portrait, 'Meet Erin', 'p19')];
     },
   },
   'session-photos': {
     page: 'Home page',
     title: 'One whole family session, five photographs or more',
-    why: 'In the order you took them. Until then the page shows stock pictures.',
+    why: 'In the order you took them. Until then visitors see free stock pictures.',
     parts: (docs) => {
       const s = block(docs, 'homePage', 'sessionScroll');
       if (!s) return [];
       const frames = list(s.b.frames);
       const count = Math.max(SESSION_FRAMES, frames.length);
-      return Array.from({ length: count }, (_, i) => ({
-        ...HOME,
-        field: frames[i] ? `${s.path}.frames${at(frames[i]._key)}.image` : `${s.path}.frames`,
-        done: hasPhoto(frames[i]?.image),
-      }));
+      const standIn = (n: number): [string, StandInId] => [
+        `Photograph ${n + 1}`,
+        STAND_IN_SESSION[n % STAND_IN_SESSION.length][0],
+      ];
+      return Array.from({ length: count }, (_, i): Part => {
+        if (frames[i])
+          return slot(
+            { ...HOME, field: `${s.path}.frames${at(frames[i]._key)}.image` },
+            frames[i].image,
+            ...standIn(i),
+          );
+        // With no frame of hers the page shows a whole stock session; with a few, only those.
+        const stock = i || frames.length ? [] : STAND_IN_SESSION.map((_s, n) => standIn(n));
+        return { ...HOME, field: `${s.path}.frames`, done: false, stock };
+      });
     },
   },
   'mini-dates': {
@@ -191,10 +263,116 @@ const SPECS = {
   'wall-photo': {
     page: 'Home page',
     title: 'One wide photograph for prints and albums',
-    why: 'Ideally your work on a wall. Until then the band shows a stock picture.',
+    why: 'Ideally your work on a wall. Until then visitors see a free stock picture.',
     parts: (docs) => {
       const s = block(docs, 'homePage', 'wallFeature');
-      return s ? [{ ...HOME, field: `${s.path}.image`, done: hasPhoto(s.b.image) }] : [];
+      if (!s) return [];
+      return [slot({ ...HOME, field: `${s.path}.image` }, s.b.image, 'The wide band', 'p05')];
+    },
+  },
+  'sessions-photos': {
+    page: 'Sessions page',
+    title: 'The other photographs on the Sessions page',
+    why: 'One has been taken out, so a free stock picture fills its place.',
+    parts: (docs) => {
+      const opening = block(docs, 'page-sessions', 'sessionsOpening');
+      const day = block(docs, 'page-sessions', 'sessionExperience');
+      const pieces = block(docs, 'page-sessions', 'heirloomsSpec');
+      const parts: Part[] = [];
+      if (opening)
+        parts.push(
+          slot(
+            { ...SESSIONS, field: `${opening.path}.photo` },
+            opening.b.photo,
+            'The opening, left',
+            'p03',
+          ),
+        );
+      if (day) {
+        // The opening borrows this block's photograph for its right half.
+        const part = slot(
+          { ...SESSIONS, field: `${day.path}.photo` },
+          day.b.photo,
+          'The opening, right',
+          'p17',
+        );
+        if (!list(day.b.steps).some((step) => hasPhoto(step.photo)))
+          part.stock!.push(['Beside the steps', 'p13']);
+        parts.push(part);
+      }
+      if (pieces) {
+        const hers = [
+          ...list(pieces.b.pieces).flatMap((p) => list(p.photos)),
+          ...list(pieces.b.walls),
+        ];
+        parts.push(
+          slot(
+            { ...SESSIONS, field: `${pieces.path}.pieces` },
+            hers.find(hasPhoto),
+            'Prints and albums',
+            'p05',
+          ),
+        );
+      }
+      return parts;
+    },
+  },
+  'about-photos': {
+    page: 'About page',
+    title: 'The photographs on the About page',
+    why: 'One has been taken out, so a free stock picture fills its place.',
+    parts: (docs) => {
+      const opening = block(docs, 'aboutPage', 'aboutOpening');
+      const story = block(docs, 'aboutPage', 'aboutStory');
+      const approach = block(docs, 'aboutPage', 'aboutApproach');
+      const scenes = block(docs, 'aboutPage', 'processFigures');
+      const parts: Part[] = [];
+      if (opening)
+        parts.push(
+          slot(
+            { ...ABOUT, field: `${opening.path}.image` },
+            opening.b.image,
+            'The opening, left',
+            'p19',
+          ),
+        );
+      if (story)
+        parts.push(
+          slot(
+            { ...ABOUT, field: `${story.path}.portrait` },
+            story.b.portrait,
+            'Your portrait',
+            'p19',
+          ),
+        );
+      if (approach) {
+        // The opening borrows this block's photograph for its right half.
+        const part = slot(
+          { ...ABOUT, field: `${approach.path}.image` },
+          approach.b.image,
+          'The opening, right',
+          'p03',
+        );
+        if (!list(scenes?.b.figures).some(hasPhoto))
+          STAND_IN_SESSION.slice(0, 3).forEach(([id], n) =>
+            part.stock!.push([`Behind the scenes, ${n + 1}`, id]),
+          );
+        parts.push(part);
+      }
+      return parts;
+    },
+  },
+  'guide-photos': {
+    page: 'Booking and the guide',
+    title: 'The photographs in the sitting guide',
+    why: 'One has been taken out, so a free stock picture fills its place.',
+    parts: (docs) => {
+      const contact = docs.get('contactPage');
+      if (!contact) return [];
+      const photos = (contact.guidePhotos ?? {}) as Obj;
+      return GUIDE_PLACES.map(([key, place]) =>
+        slot({ ...CONTACT, field: `guidePhotos.${key}` }, photos[key], place, STAND_IN_GUIDE[key]),
+      );
     },
   },
   'kind-words': {
@@ -338,7 +516,11 @@ export function allNeeds(docs: NeedDocs): Need[] {
     const parts = spec.parts(docs);
     if (!parts.length) return [];
     const have = parts.filter((p) => p.done).length;
-    const { doc, type, field } = parts.find((p) => !p.done) ?? parts[0];
+    const opens = ({ doc, type, field }: Part): NeedTarget => ({
+      doc,
+      ...(type ? { type } : {}),
+      ...(field ? { field } : {}),
+    });
     return [
       {
         id,
@@ -348,7 +530,16 @@ export function allNeeds(docs: NeedDocs): Need[] {
         have,
         of: parts.length,
         done: have === parts.length,
-        target: { doc, ...(type ? { type } : {}), ...(field ? { field } : {}) },
+        target: opens(parts.find((p) => !p.done) ?? parts[0]),
+        stock: parts
+          .filter((p) => !p.done)
+          .flatMap((p) =>
+            (p.stock ?? []).map(([place, id]) => ({
+              place,
+              shows: standInShows(id),
+              target: opens(p),
+            })),
+          ),
       },
     ];
   });
@@ -374,6 +565,36 @@ export function stillNeededRule(): CheckupRule {
         targetLabel: n === 1 ? 'Open it' : 'Open the first one',
         items: needs.map((need) => ({ name: need.title, target: need.target })),
         itemLabel: 'Still needed from you',
+      };
+    },
+  };
+}
+
+/** Every free stock picture on the website, as it is published. */
+export const stockPictures = (docs: NeedDocs): (StockPicture & { page: NeedPage })[] =>
+  allNeeds(docs).flatMap((n) => n.stock.map((s) => ({ ...s, page: n.page })));
+
+/** They hold a place until hers arrive, and must be gone before the site opens: one by one. */
+export function stockPicturesRule(): CheckupRule {
+  return {
+    id: 'stock-pictures',
+    run: ({ published }) => {
+      const stock = stockPictures(publishedOnly(published as NeedDoc[]));
+      if (!stock.length) return null;
+      const one = stock.length === 1;
+      return {
+        severity: 'Needs doing',
+        label: one
+          ? '1 free stock picture is on the website, not your work'
+          : `${stock.length} free stock pictures are on the website, not your work`,
+        detail: `${one ? 'It holds a place' : 'They hold places'} until your own photographs are in. Replace ${one ? 'it' : 'every one'} before the site opens to the public.`,
+        target: stock[0].target,
+        targetLabel: one ? 'Open it' : 'Open the first one',
+        items: stock.map((s) => ({
+          name: `${s.page}, ${s.place}: ${s.shows}`,
+          target: s.target,
+        })),
+        itemLabel: 'A stock picture to replace',
       };
     },
   };
