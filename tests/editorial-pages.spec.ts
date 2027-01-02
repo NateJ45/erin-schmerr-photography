@@ -1,6 +1,7 @@
 // Site-specific: the editorial pages in direction E's idiom (2026-12-02, PR D of the
 // inner-page rebuild; DESIGN.md "Editorial pages", src/styles/magazine.css).
-//   - /stories/: covers two side by side at 1280 and 375, each with a title; no view toggle;
+//   - /stories/: a large story is a pair with its words (beside it at 1280), the small ones
+//     stand in whole rows, and a story opens wherever it is pressed;
 //   - a story: an opener pair whose cover shares the /stories/ transition name; the sage panel
 //     is sticky beside the photos at 1280 and follows them, static, at 375; its credits are one
 //     list that says nothing twice;
@@ -19,20 +20,56 @@ const firstStoryHref = async (page: Page) => {
   return href as string;
 };
 
-for (const width of [1280, 375]) {
-  test(`/stories/ at ${width}: covers in pairs, titled, no toggle`, async ({ page }) => {
+for (const width of [1280, 768, 375]) {
+  test(`/stories/ at ${width}: large stories as pairs, small ones in whole rows`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/stories/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('[data-mag-toggle], [data-view-btn]')).toHaveCount(0);
-    const covers = page.locator('.ed-cover');
-    expect(await covers.count()).toBeGreaterThan(1);
-    const [a, b] = await Promise.all([covers.nth(0).boundingBox(), covers.nth(1).boundingBox()]);
-    expect(a && b && Math.abs(a.y - b.y)).toBeLessThan(2); // side by side
-    expect(a && b && b.x).toBeGreaterThan((a?.x ?? 0) + (a?.width ?? 0) - 1);
-    await expect(covers.first().locator('.ed-cover__title')).not.toBeEmpty();
+    await expect(page.locator('.ed-cover--lead').first()).toBeVisible();
+    const stories = await page.locator('.ed-cover').evaluateAll((list) =>
+      list.map((li) => {
+        const box = (el: Element | null) => {
+          const r = el?.getBoundingClientRect();
+          return r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : [];
+        };
+        return {
+          lead: li.classList.contains('ed-cover--lead'),
+          title: li.querySelector('.ed-cover__link')?.textContent?.trim() ?? '',
+          pics: [...li.querySelectorAll('.ed-cover__pic')].map(box),
+          words: box(li.querySelector('.ed-cover__words')),
+          top: Math.round(li.getBoundingClientRect().top),
+        };
+      }),
+    );
+    for (const story of stories) {
+      expect(story.title).not.toBe('');
+      if (!story.lead) continue;
+      const [a, b] = story.pics;
+      if (b) {
+        expect(b[1]).toBe(a[1]); // side by side, a hair apart
+        expect(b[0] - a[2]).toBeLessThanOrEqual(7);
+      }
+      const beside = story.words[0] >= (b ?? a)[2] || story.words[2] <= a[0];
+      expect(beside).toBe(width >= 1024);
+    }
+    // A row of small ones is full: four across, two on a phone.
+    const rows = new Map<number, number>();
+    for (const s of stories.filter((s) => !s.lead)) rows.set(s.top, (rows.get(s.top) ?? 0) + 1);
+    for (const inRow of rows.values()) expect(inRow).toBe(width >= 768 ? 4 : 2);
   });
 }
+
+test('a large story opens wherever it is pressed', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/stories/');
+  const lead = page.locator('.ed-cover--lead').first();
+  const href = (await lead.locator('.ed-cover__link').getAttribute('href')) ?? '';
+  const box = await lead.locator('.ed-cover__pic').last().boundingBox();
+  await page.mouse.click((box?.x ?? 0) + 40, (box?.y ?? 0) + 40);
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
 
 test('a story opens on a pair whose cover shares the /stories/ transition name', async ({
   page,
@@ -40,7 +77,9 @@ test('a story opens on a pair whose cover shares the /stories/ transition name',
   const href = await firstStoryHref(page);
   const slug = href.split('/')[2];
   const name = await page
-    .locator(`.ed-cover__link[href="${href}"] .ed-cover__pic`)
+    .locator('.ed-cover', { has: page.locator(`a[href="${href}"]`) })
+    .locator('.ed-cover__pic')
+    .first()
     .evaluate((el) => getComputedStyle(el).viewTransitionName);
   expect(name).toBe(`story-cover-${slug}`);
   await page.goto(href);

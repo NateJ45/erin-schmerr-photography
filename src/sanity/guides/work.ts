@@ -289,6 +289,11 @@ export const storyGuides: Guide[] = [
           'Press `Publish` on a story if it says it has changes waiting.',
         ],
       },
+      { kind: 'h', text: 'Which stories stand large' },
+      {
+        kind: 'p',
+        text: 'The first story is shown large, as its cover and the next photo side by side, with your line beside them. Four small ones follow, then the next large one, and so on. So the sixth and the eleventh story are large too. Put a story you are proud of there.',
+      },
       { kind: 'h', text: 'Feature a story' },
       {
         kind: 'p',
