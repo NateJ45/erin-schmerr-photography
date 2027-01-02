@@ -14,14 +14,19 @@
 //   focus goes to the first one, and the answers go to /api/contact/ as one message through
 //   sendContactSubmission() (the contact form's own backend, honeypot and timing check). On
 //   success: generate_lead, the draft is cleared and the page turns to "Thank you, <name>".
+// - When it could not go, "That did not send." opens under the button, which now says "Try
+//   again": what happened, that the answers are still there, and her own pages as a way out
+//   (did-not-send.ts). The shared transport's own sentences are never shown.
 // - The unsent draft lives in sessionStorage (this tab only, never localStorage), as the old
 //   contact form's did. ?topic=<word> picks a sitting, ?about=<text> starts the story.
 //
 // Without JavaScript none of this runs and the form posts to /api/booking/ (see the component).
 
 import { BOOK_SUBMIT } from '@/data/booking-label';
-import { sendContactSubmission } from '@/lib/contact-transport';
+import { NOT_SENT } from '@/data/funnel';
+import { sendContactSubmission, type ContactResult } from '@/lib/contact-transport';
 import { track } from '@/lib/track';
+import { showTrouble, unreachable, type Trouble } from '@/scripts/did-not-send';
 import {
   BOOKING_FIELD_NAMES,
   composeBooking,
@@ -54,7 +59,6 @@ function init(): void {
   const form = root.querySelector<HTMLFormElement>('[data-bk-form]');
   if (!form) return;
   const chapters = [...form.querySelectorAll<HTMLFieldSetElement>('[data-bk-chapter]')];
-  const alertBox = form.querySelector<HTMLElement>('[data-bk-alert]');
   const sendButton = form.querySelector<HTMLButtonElement>('[data-bk-send]');
   const sent = root.querySelector<HTMLElement>('#booking-sent');
 
@@ -66,6 +70,7 @@ function init(): void {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stepped = !reduce;
   let current = 0;
+  let sending = false;
 
   // ---- Values -------------------------------------------------------------------------
   const field = (name: string) => form.elements.namedItem(name);
@@ -175,6 +180,7 @@ function init(): void {
   const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-bk-step]'));
 
   function show(index: number, moveFocus: boolean): void {
+    if (index !== current) setTrouble(null);
     current = index;
     chapters.forEach((ch, i) => {
       ch.hidden = i !== index;
@@ -283,10 +289,23 @@ function init(): void {
     return composeBooking(answers);
   };
 
-  function say(message: string | null): void {
-    if (!alertBox) return;
-    alertBox.textContent = message ?? '';
-    alertBox.hidden = !message;
+  /** Opens "That did not send." under the button, which turns into "Try again". */
+  function setTrouble(why: Trouble | null): void {
+    showTrouble(form!, why);
+    if (sendButton && !sending) sendButton.textContent = why ? NOT_SENT.again : BOOK_SUBMIT;
+  }
+
+  /** The server's own objections to an answer, under that answer. False when it named none. */
+  function showServerErrors(errors: Record<string, string> | undefined): boolean {
+    const named = Object.entries(errors ?? {})
+      .map(([name, text]) => [name === 'message' ? 'story' : name, text] as const)
+      .filter(([name]) => CHAPTER_FIELDS.some((fields) => fields.includes(name)));
+    if (!named.length) return false;
+    const index = CHAPTER_FIELDS.findIndex((fields) => fields.includes(named[0][0]));
+    if (stepped && index !== current) show(index, true);
+    for (const [name, text] of named) setError(name, text);
+    inputsOf(named[0][0])[0]?.focus();
+    return true;
   }
 
   function showSent(): void {
@@ -298,7 +317,6 @@ function init(): void {
     sent?.focus({ preventScroll: true });
   }
 
-  let sending = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (sending) return;
@@ -318,7 +336,7 @@ function init(): void {
       return;
     }
 
-    say(null);
+    setTrouble(null);
     sending = true;
     form.setAttribute('aria-busy', 'true');
     if (sendButton) {
@@ -326,8 +344,12 @@ function init(): void {
       sendButton.textContent = 'Sending';
     }
     const { subject, message } = compose();
+    let trouble: Trouble | null = null;
+    let refused: Record<string, string> | undefined;
     try {
-      const result = await sendContactSubmission(
+      // Stays true when the site answered; the fallback below only runs when it could not.
+      let reached = true;
+      const result: ContactResult = await sendContactSubmission(
         {
           name: value('name'),
           email: value('email'),
@@ -336,23 +358,24 @@ function init(): void {
           company: value('company'),
           renderedAt: Number(rendered?.value) || undefined,
         },
-        // Only used on a host with no Worker (contact-transport.ts).
-        WEB3FORMS_KEY
-          ? async () => {
-              const res = await fetch('https://api.web3forms.com/submit', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({
-                  access_key: WEB3FORMS_KEY,
-                  subject,
-                  name: value('name'),
-                  email: value('email'),
-                  message,
-                }),
-              });
-              return res.ok ? { ok: true } : { ok: false, error: undefined };
-            }
-          : undefined,
+        // The site could not be reached. On a host with no Worker, Web3Forms takes it when a
+        // key is set (contact-transport.ts); here it is a dropped connection.
+        async () => {
+          reached = false;
+          if (!WEB3FORMS_KEY) return { ok: false };
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject,
+              name: value('name'),
+              email: value('email'),
+              message,
+            }),
+          });
+          return { ok: res.ok };
+        },
       );
       if (result.ok) {
         const kind = value('kind');
@@ -369,14 +392,10 @@ function init(): void {
         showSent();
         return;
       }
-      if (result.errors) {
-        for (const [name, msg] of Object.entries(result.errors)) {
-          setError(name === 'message' ? 'story' : name, msg);
-        }
-      }
-      say(result.error ?? 'That did not send. Please try again in a minute, or email me directly.');
+      refused = result.errors;
+      trouble = reached ? 'broke' : unreachable();
     } catch {
-      say('That did not send. Please check your connection, or email me directly.');
+      trouble = unreachable();
     } finally {
       sending = false;
       form.setAttribute('aria-busy', 'false');
@@ -385,6 +404,10 @@ function init(): void {
         sendButton.textContent = BOOK_SUBMIT;
       }
     }
+    if (showServerErrors(refused)) return;
+    setTrouble(trouble);
+    // A button switched off while it sends drops the focus; hand it back to "Try again".
+    sendButton?.focus({ preventScroll: true });
   });
 }
 

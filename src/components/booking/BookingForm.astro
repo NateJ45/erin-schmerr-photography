@@ -37,6 +37,7 @@ import Gap from '@/components/Gap.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideInvite from '@/components/funnel/GuideInvite.astro';
+import DidNotSend from '@/components/funnel/DidNotSend.astro';
 import { realText } from '@/lib/page-meta';
 import { getGuidePhotos } from '@/lib/queries';
 import type { ContactFormSettings, SanityImageObject } from '@/lib/pageBuilder.types';
@@ -46,7 +47,8 @@ import { answerText, replyPromise } from '@/lib/answers';
 import { bookingPhotos, type SessionPhotos } from '@/lib/booking-photos';
 import { STAND_IN_BOOKING } from '@/lib/family-placeholders';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { KIND_LINES, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
+import { KIND_LINES, NOT_SENT, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
+import type { SocialLink } from '@/lib/social-links';
 import '@/styles/page-booking.css';
 import { jewelClass } from '@/lib/jewel-cadence';
 
@@ -57,6 +59,8 @@ interface Props {
   /** The Sessions page's pictures, one for each card. */
   sessions?: SessionPhotos | null;
   email?: string | null;
+  /** Her pages elsewhere, offered when a request will not send (DidNotSend.astro). */
+  social?: SocialLink[];
   /** h1 on the classic Contact page; h2 when the block sits under a hero block. */
   headingLevel?: 'h1' | 'h2';
   eyebrow?: string | null;
@@ -71,6 +75,7 @@ const {
   covers = [],
   sessions,
   email,
+  social = [],
   headingLevel = 'h2',
   eyebrow,
   heading,
@@ -176,16 +181,7 @@ const headingId = 'booking-heading';
         <div class="bk__stage">
           {/* No-JS answer from /api/booking/ when it could not send (`:target`). */}
           <div id="booking-failed" class="bk__failed" tabindex="-1">
-            <p>
-              That did not send. Please check that you chose who it is for and gave your name and
-              email, then try again.
-              {email && (
-                <>
-                  {' '}
-                  Or write to <a href={`mailto:${email}`}>{email}</a>.
-                </>
-              )}
-            </p>
+            <DidNotSend open line={NOT_SENT.plain} links={social} email={email} />
           </div>
 
           <form
@@ -225,8 +221,6 @@ const headingId = 'booking-heading';
                 )}
               </ol>
             </div>
-
-            <p class="bk__alert" role="alert" data-bk-alert hidden></p>
 
             {/* Spam checks the contact route already reads: a honeypot and a render time. */}
             <div class="bk__hp" aria-hidden="true">
@@ -627,6 +621,9 @@ const headingId = 'booking-heading';
                 <button type="submit" class="bk__send" data-bk-send>
                   {BOOK_SUBMIT}
                 </button>
+              </div>
+              <div class="bk__trouble">
+                <DidNotSend links={social} email={email} />
               </div>
             </fieldset>
           </form>

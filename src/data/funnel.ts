@@ -39,6 +39,25 @@ export const KIND_LINES: Record<BookingKind, string> = {
   other: 'Tell me the idea and we will find its shape together.',
 };
 
+/**
+ * When a form could not go (DidNotSend.astro, 2027-01-02): one title, one sentence for what
+ * happened, then the way out. The button the person pressed says `again` until it works.
+ */
+export const NOT_SENT = {
+  title: 'That did not send.',
+  offline:
+    'It looks like you are offline. Your answers are still here, so try again once you are back on.',
+  dropped:
+    'The connection dropped on the way. Your answers are still here, so nothing needs typing twice.',
+  broke:
+    'Something went wrong on my side, not yours. Your answers are still here, so nothing needs typing twice.',
+  /** Without JavaScript the page has been loaded again, so the answers are one page back. */
+  plain:
+    'Go back one page and your answers should still be there. Check that you chose who it is for and gave your name and email, then send it again.',
+  again: 'Try again',
+  wayOut: 'Or send me a message:',
+};
+
 export interface Question {
   q: string;
   /** The answer, or empty when it is one of hers (`answer`). */

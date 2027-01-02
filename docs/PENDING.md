@@ -150,6 +150,10 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
+### 38. For the starter: two sentences a visitor cannot act on (opened 2027-01-02)
+
+`src/lib/contact-transport.ts` answers a dropped connection with "This form is not connected yet. Please get in touch directly.", because a build with no Worker and a phone with no signal look the same to it. `src/pages/api/contact.ts` answers a failed store and send with "Please email us directly.", which is no help on a site that shows no address. Here the booking form never prints either (it passes its own fallback and picks its own words, `src/scripts/booking-form.ts`). For a card in the starter: return WHY it failed (`unreachable` or `refused`) next to the sentence, so each site says what happened and offers what it has. Both files are PORTABLE, so they are not changed here. The same goes for two more things built here: the phone bar that steps aside while the page's own link to the same place shows (`ActionBar.astro`, card 191), and the last step's name on a phone.
+
 ### 37. Families-first reskin to direction E (opened 2026-12-02; built 2026-12-02)
 
 Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision, Carry forward); the system is `DESIGN.md` "Side by Side".

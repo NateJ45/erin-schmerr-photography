@@ -124,8 +124,19 @@
   font-size: var(--text-sm);
   color: var(--color-destructive);
 }
-.gc__error[hidden] {
+.gc__error[hidden],
+.gc__failed[hidden] {
   display: none;
+}
+.gc__failed {
+  margin-top: 0.5rem;
+  color: var(--color-foreground);
+}
+.gc__failed a {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .gc__note {
   font-size: var(--text-sm);

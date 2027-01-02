@@ -265,6 +265,110 @@ test.describe('Consultation request, one chapter at a time', () => {
   });
 });
 
+// What a person reads when it cannot go (2027-01-02; DidNotSend.astro, did-not-send.ts). The
+// shared transport's own sentence ("This form is not connected yet") gave them nothing to do.
+test.describe('When the request cannot be sent', () => {
+  /** Family, straight to the last chapter, with a name and an email. */
+  async function toTheEnd(page: Page) {
+    const form = await ready(page, '/contact/?topic=family');
+    await form.locator('#bk-ages').fill('4 and 7');
+    await form.locator('[data-bk-chapter="1"] [data-bk-next]').click();
+    await form.locator('[data-bk-chapter="2"] [data-bk-next]').click();
+    await form.locator('#bk-name').fill('Probe Person');
+    await form.locator('#bk-email').fill('probe@example.com');
+    return form;
+  }
+
+  test('a dropped line: what happened, the answers kept, and "Try again" sends them', async ({
+    page,
+  }) => {
+    let tries = 0;
+    await page.route(/\/api\/contact\/?$/, (route) =>
+      ++tries === 1
+        ? route.abort('connectionreset')
+        : route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
+    );
+    const form = await toTheEnd(page);
+    const said = form.locator('[data-dns-said]');
+    await expect(said).toBeHidden();
+    await form.locator('[data-bk-send]').click();
+
+    await expect(said).toBeVisible();
+    await expect(said).toContainText('That did not send.');
+    await expect(said).toContainText('The connection dropped on the way.');
+    await expect(said).toContainText('Your answers are still here');
+    await expect(said).not.toContainText('not connected yet');
+    await expect(said).toBeInViewport();
+    // The same button, under the thumb already, with the focus on it.
+    const again = form.locator('[data-bk-send]');
+    await expect(again).toHaveText('Try again');
+    await expect(again).toBeFocused();
+    await expect(form.locator('#bk-name')).toHaveValue('Probe Person');
+
+    // Going back a chapter puts the notice away; the answers stay.
+    await form.locator('[data-bk-chapter="3"] [data-bk-back]').click();
+    await expect(form.locator('[data-bk-progress-label]')).toHaveText('Chapter III of IV');
+    await form.locator('[data-bk-chapter="2"] [data-bk-next]').click();
+    await expect(said).toBeHidden();
+    await expect(again).toHaveText('Book my consultation');
+
+    const [req] = await Promise.all([
+      page.waitForRequest((r) => r.url().includes('/api/contact')),
+      again.click(),
+    ]);
+    expect(JSON.parse(req.postData() ?? '{}').message).toContain('4 and 7');
+    await expect(page.locator('[data-bk-sent-heading]')).toHaveText('Thank you, Probe.');
+  });
+
+  test('a fault at our end is owned, and never says to email an address nobody has', async ({
+    page,
+  }) => {
+    await page.route(/\/api\/contact\/?$/, (route) =>
+      route.fulfill({
+        status: 502,
+        contentType: 'application/json',
+        body: '{"ok":false,"error":"Sorry, that did not send. Please email us directly."}',
+      }),
+    );
+    const form = await toTheEnd(page);
+    await form.locator('[data-bk-send]').click();
+    const said = form.locator('[data-dns-said]');
+    await expect(said).toContainText('Something went wrong on my side, not yours.');
+    await expect(form).not.toContainText('email us');
+  });
+
+  test('an answer the server objects to is marked where it is', async ({ page }) => {
+    await page.route(/\/api\/contact\/?$/, (route) =>
+      route.fulfill({
+        status: 422,
+        contentType: 'application/json',
+        body: '{"ok":false,"errors":{"email":"That email address does not look right."}}',
+      }),
+    );
+    const form = await toTheEnd(page);
+    await form.locator('[data-bk-send]').click();
+    await expect(form.locator('#bk-email-error')).toHaveText(
+      'That email address does not look right.',
+    );
+    await expect(form.locator('#bk-email')).toBeFocused();
+    await expect(form.locator('[data-dns-said]')).toBeHidden();
+    await expect(form.locator('[data-bk-send]')).toHaveText('Book my consultation');
+  });
+
+  test('the way out: her own pages, each a full-size target', async ({ page }) => {
+    await page.goto('/styleguide/wayfinding/', { waitUntil: 'domcontentloaded' });
+    const ways = page.locator('[data-dns-ways]');
+    await expect(ways.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/example/',
+    );
+    await expect(ways.getByRole('link')).toHaveCount(3);
+    for (const link of await ways.getByRole('link').all()) {
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
 test.describe('Consultation request under reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 

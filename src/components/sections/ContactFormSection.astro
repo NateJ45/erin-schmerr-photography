@@ -14,12 +14,14 @@
 //     `settings` and the hero words, so the block carries the page's h1.
 //   - SectionRenderer passes the `settings` the GROQ arm in queries.ts (SECTION_ARMS) read from
 //     the Contact page, and the block heads itself with an h2 under the page's hero block.
-// The business's email comes from Site settings.
+// The business's email and her pages elsewhere (the way out when a request will not send) come
+// from Site settings.
 import { getSessionPhotos, getSiteSettings } from '@/lib/queries';
 import BookingForm from '@/components/booking/BookingForm.astro';
 import type { ContactFormSettings } from '@/lib/pageBuilder.types';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import { getFeaturedStories } from '@/lib/storyQueries'; // scaffold: stories
+import { resolveSocialLinks } from '@/lib/social-links';
 
 interface Props {
   settings?: ContactFormSettings | null;
@@ -46,6 +48,7 @@ covers = (await getFeaturedStories(4)).map((s) => s.cover).filter((c): c is Port
   covers={covers}
   sessions={await getSessionPhotos()}
   email={siteSettings?.email}
+  social={resolveSocialLinks(siteSettings)}
   portrait={sidebar}
   eyebrow={eyebrow ?? 'Complimentary consultation'}
   heading={heading}
