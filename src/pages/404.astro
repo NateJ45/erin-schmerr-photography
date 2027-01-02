@@ -7,8 +7,9 @@
 // her voice and two pills, home (ink) and book (rose, because it books: src/lib/booking-href.ts),
 // beside one photo pair. Styles in page-quiet.css.
 //
-// The pair: the 404 document's own image (Studio, "Page not found") on the left when one is
-// set, otherwise labelled stand-ins from src/lib/family-placeholders.ts, never Erin's own work.
+// The pair: the two photographs the Sessions page opens with (2027-01-01), so a wrong turn still
+// shows her work and nobody picks pictures twice. The 404 document's own image (Studio, "Page not
+// found") takes the left place when one is set. Labelled stand-ins only if Sessions has none.
 //
 // Words: the 404 document's headline and line when someone has written their own; the
 // starter's seeded words ("That page wandered off.") count as none. With site search on, a
@@ -18,14 +19,18 @@
 import { BOOK_LABEL } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { getNotFoundPage, getSiteSettings } from '@/lib/queries';
+import { getNotFoundPage, getOpeningPair, getSiteSettings } from '@/lib/queries';
 import { STAND_IN_PAIRS } from '@/lib/family-placeholders';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import { site } from '@/data/site';
 import '@/styles/portfolio.css';
 import '@/styles/page-quiet.css';
 
-const [notFoundPage, siteSettings] = await Promise.all([getNotFoundPage(), getSiteSettings()]);
+const [notFoundPage, siteSettings, pair] = await Promise.all([
+  getNotFoundPage(),
+  getSiteSettings(),
+  getOpeningPair(),
+]);
 
 // The starter seeded these; they are not this site's words.
 const SEEDED = /wandered off|it happens\. maybe a link is old/i;
@@ -40,9 +45,9 @@ const body =
   own(notFoundPage?.body) ??
   'The link may be old, or a letter went astray on the way here. Every portrait is still where I left it.';
 
-const heroImage = notFoundPage?.heroImage?.asset
+const leftPhoto = notFoundPage?.heroImage?.asset
   ? (notFoundPage.heroImage as SanityImageObject)
-  : null;
+  : pair.left;
 const [left, right] = STAND_IN_PAIRS[2];
 ---
 
@@ -97,7 +102,7 @@ const [left, right] = STAND_IN_PAIRS[2];
       <div class="nf__pair">
         <div>
           <FamilyPhoto
-            image={heroImage}
+            image={leftPhoto}
             standIn={left}
             width={420}
             sizes="(min-width: 56rem) 20vw, 50vw"
@@ -105,7 +110,12 @@ const [left, right] = STAND_IN_PAIRS[2];
           />
         </div>
         <div>
-          <FamilyPhoto standIn={right} width={420} sizes="(min-width: 56rem) 20vw, 50vw" />
+          <FamilyPhoto
+            image={pair.right}
+            standIn={right}
+            width={420}
+            sizes="(min-width: 56rem) 20vw, 50vw"
+          />
         </div>
       </div>
     </div>

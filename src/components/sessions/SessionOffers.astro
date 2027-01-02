@@ -18,6 +18,7 @@ import type { ProjectedSessionOffersSection } from '@/lib/pageBuilder.types';
 import { inPreview, isHeld, publicLines, publicText, shownTo, wordsFor } from '@/lib/public-words';
 import { figure } from '@/lib/sessions';
 import { sessionBookingHref } from '@/lib/booking-link';
+import { STAND_IN_OFFERS } from '@/lib/family-placeholders';
 import { BOOK_LABEL } from '@/data/booking-label';
 import '@/styles/page-sessions.css';
 
@@ -35,7 +36,6 @@ const {
 const preview = inPreview(Astro.url);
 const say = wordsFor(Astro.url);
 const list = shownTo(offers, preview).filter((o) => say(o?.name));
-const STAND_INS = ['p09', 'p13', 'p07'];
 const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
 ---
 
@@ -65,7 +65,7 @@ const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
             {
               key: `${id}-photo`,
               image: offer.photo,
-              standIn: STAND_INS[i % STAND_INS.length],
+              standIn: STAND_IN_OFFERS[i % STAND_IN_OFFERS.length],
             },
           ]}
         >

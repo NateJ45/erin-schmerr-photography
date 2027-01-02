@@ -44,6 +44,7 @@ import type { PortfolioPhoto } from '@/lib/portfolio';
 import { BOOKING_CHOICES, BOOKING_KINDS, KIND_ORDER } from '@/lib/booking-message';
 import { answerText, replyPromise } from '@/lib/answers';
 import { bookingPhotos, type SessionPhotos } from '@/lib/booking-photos';
+import { STAND_IN_BOOKING } from '@/lib/family-placeholders';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import { KIND_LINES, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
 import '@/styles/page-booking.css';
@@ -274,7 +275,7 @@ const headingId = 'booking-heading';
                         />
                       ) : (
                         <FamilyPhoto
-                          standIn="p17"
+                          standIn={STAND_IN_BOOKING}
                           width={480}
                           sizes="(min-width: 64rem) 13rem, (min-width: 40rem) 22vw, 45vw"
                           class="bk-card__img"

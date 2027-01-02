@@ -7,7 +7,7 @@
 // fills its box (object-fit: cover); the box's shape is the caller's CSS.
 import { Image } from 'astro:assets';
 import SanityImage from '@/components/SanityImage.astro';
-import { STAND_INS, standInAlt } from '@/lib/family-placeholders';
+import { STAND_INS, standInAlt, standInFocus } from '@/lib/family-placeholders';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 
 interface Props {
@@ -55,6 +55,19 @@ const widths = [480, 768, 1100, 1600].filter((w) => w <= width * 1.5);
     fetchpriority={fetchpriority}
     quality={70}
     format="webp"
-    class={`fam-photo ${className}`}
+    class={`fam-photo fam-photo--stock ${className}`}
+    style={standInFocus(standIn)}
   />
 )}
+
+<style is:global>
+  /* A stand-in's focal point (src/lib/stand-ins.ts). Her own photographs carry theirs. */
+  .fam-photo--stock {
+    object-position: var(--at, center);
+  }
+  @media (min-width: 40.01rem) and (min-aspect-ratio: 1/1) {
+    .fam-photo--stock {
+      object-position: var(--at-wide, var(--at, center));
+    }
+  }
+</style>

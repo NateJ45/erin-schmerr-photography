@@ -19,13 +19,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import { getAnswers, getGuidePhotos, getSiteSettings } from '@/lib/queries';
 import { GUIDE, guideChapters } from '@/data/sitting-guide';
-import { STAND_IN_MINIS } from '@/lib/family-placeholders';
+import { STAND_IN_GUIDE } from '@/lib/family-placeholders';
 import '@/styles/page-quiet.css';
 
 const siteSettings = await getSiteSettings();
 // Her pictures for the guide (Booking page in the Studio, "The sitting guide").
 const photos = await getGuidePhotos();
-const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
 const chapters = guideChapters(await getAnswers());
 ---
 
@@ -58,7 +57,7 @@ const chapters = guideChapters(await getAnswers());
         </ol>
       </nav>
 
-      {chapters.map((c, i) => {
+      {chapters.map((c) => {
         return (
           <section class="qr-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
             <span class="qr-ch__num" aria-hidden="true">
@@ -72,7 +71,7 @@ const chapters = guideChapters(await getAnswers());
             <div class="qr-ch__photo">
               <FamilyPhoto
                 image={photos[c.id as keyof typeof photos]}
-                standIn={standIns[i % standIns.length]}
+                standIn={STAND_IN_GUIDE[c.id as keyof typeof STAND_IN_GUIDE]}
                 width={960}
                 sizes="(min-width: 44rem) 40rem, 100vw"
               />

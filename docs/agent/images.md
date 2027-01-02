@@ -48,6 +48,8 @@ Each entry is a width. `buildLadder(width, sizes)` filters this down to entries 
 
 **A crop changes the photo's shape (2027-01-01).** An editor who crops the sides off a square picture has made an upright one. `src/lib/photo-crop.ts` works out the size that is left (`croppedSize`) and where the focal point sits inside it (`focalPoint`, `objectPosition`); `photoRatio()`, `parseSanityAssetDimensions(ref, crop)` and `SanityImage` all read it, so the frame, the `width` and `height` attributes and the drawn picture agree. Pass the crop along with the reference whenever you need a picture's shape. `CoverCutout.astro`, `CoverHero.astro` and `src/lib/cinema-cover.ts` still read the raw focal point; no live page uses them.
 
+**Stock stand-ins.** A place for a photograph with nothing in it draws a free stock picture. `src/lib/stand-ins.ts` holds what each shows, the place it fills and its focal point; `FamilyPhoto.astro` draws it. They are never her work: the Studio lists each one that is showing (`src/lib/still-needed.ts`) and none may be left when the site opens.
+
 **Her Instagram copies.** `scripts/finish-pictures.mjs` holds the measured crop and focal point of every copy that needs one. An original she uploads starts with no crop, so nothing there needs undoing.
 
 ### Portrait orientation caps

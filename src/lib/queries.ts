@@ -13,6 +13,7 @@ import type { Answers } from './answers';
 import type { PricedOffer } from './sessions';
 import type { SessionPhotos } from './booking-photos';
 import type { GuidePhotos } from '../data/sitting-guide';
+import type { SanityImageObject } from './pageBuilder.types';
 
 // Common Portable Text + image projection shorthand
 export const IMAGE_PROJECTION = `{
@@ -551,6 +552,25 @@ export async function getGuidePhotos(): Promise<GuidePhotos> {
     `*[_type == "contactPage"][0].guidePhotos{
     cover${IMAGE_PROJECTION}, wear${IMAGE_PROJECTION}, prepare${IMAGE_PROJECTION},
     expect${IMAGE_PROJECTION}, after${IMAGE_PROJECTION}
+  }`,
+    {},
+    null,
+  );
+  return found ?? {};
+}
+
+/**
+ * The two photographs the Sessions page opens with, side by side, for the page-not-found page.
+ * Chosen once, on Sessions.
+ */
+export async function getOpeningPair(): Promise<{
+  left?: SanityImageObject | null;
+  right?: SanityImageObject | null;
+}> {
+  const found = await sanityFetch<{ left?: SanityImageObject; right?: SanityImageObject }>(
+    `*[_id == "page-sessions"][0]{
+    "left": pageBuilder[_type == "sessionsOpening" && hidden != true][0].photo${IMAGE_PROJECTION},
+    "right": pageBuilder[_type == "sessionExperience" && hidden != true][0].photo${IMAGE_PROJECTION}
   }`,
     {},
     null,
