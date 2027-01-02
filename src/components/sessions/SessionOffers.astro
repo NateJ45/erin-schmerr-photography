@@ -8,6 +8,10 @@
 // pill, beside that session's photograph with what it includes (or its tiers) under it. The
 // panels alternate sides. Below 54rem each panel sits on top of its photograph.
 //
+// Each session has a place of its own on the page, named after it (/sessions/#families), and the
+// home's rows open there (2027-01-02). A creative session also leads to the work itself: the
+// stories, and the archive by decade.
+//
 // A price left empty in the Studio has no line at all (2027-01-01), and neither does a tier's.
 // An offer whose "I offer this" is switched off, and tiers whose "right" box is, show in the
 // Studio's preview only (src/lib/public-words.ts).
@@ -16,8 +20,8 @@ import Gap from '@/components/Gap.astro';
 import PanelStream from '@/components/shared/PanelStream.astro';
 import type { ProjectedSessionOffersSection } from '@/lib/pageBuilder.types';
 import { inPreview, isHeld, publicLines, publicText, shownTo, wordsFor } from '@/lib/public-words';
-import { figure } from '@/lib/sessions';
-import { sessionBookingHref } from '@/lib/booking-link';
+import { figure, sessionAnchor } from '@/lib/sessions';
+import { kindForSession, sessionBookingHref } from '@/lib/booking-link';
 import { STAND_IN_OFFERS } from '@/lib/family-placeholders';
 import { BOOK_LABEL } from '@/data/booking-label';
 import '@/styles/page-sessions.css';
@@ -37,6 +41,9 @@ const preview = inPreview(Astro.url);
 const say = wordsFor(Astro.url);
 const list = shownTo(offers, preview).filter((o) => say(o?.name));
 const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
+// Two sessions with one name: the first has the place, as an id can be on a page only once.
+const anchors = list.map((o) => sessionAnchor(o.name));
+const anchorAt = (i: number) => (anchors.indexOf(anchors[i]) === i ? anchors[i] : undefined);
 ---
 
 {list.length > 0 && (
@@ -58,6 +65,7 @@ const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
       return (
         <PanelStream
           class="sx-offer"
+          id={anchorAt(i) || undefined}
           flip={i % 2 === 1}
           headingId={id}
           streamLabel={`${offer.name}, photographs`}
@@ -87,6 +95,18 @@ const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
             {askLabel}
             <span class="sr-only">: {offer.name}</span>
           </a>
+          {/* scaffold: stories */}
+          {kindForSession(offer.name) === 'creative' && (
+            <p class="sx-offer__see">
+              <a class="sx-textlink" href="/stories/">
+                See the stories
+              </a>
+              <a class="sx-textlink" href="/archive/">
+                Browse by decade
+              </a>
+            </p>
+          )}
+          {/* scaffold:end */}
           {(includes.length > 0 || tiers.length > 0) && (
             <div slot="after" class="sx-offer__more">
               {includes.length > 0 && (

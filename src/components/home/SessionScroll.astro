@@ -22,7 +22,7 @@ import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
 import { publicText, wordsFor } from '@/lib/public-words';
 import { getSessionPrices } from '@/lib/queries';
-import { fromPrice, priceFor } from '@/lib/sessions';
+import { fromPrice, priceFor, sessionPageHref } from '@/lib/sessions';
 import { isBookingHref } from '@/lib/booking-href';
 import { sessionBookingHref } from '@/lib/booking-link';
 import { STAND_IN_SESSION } from '@/lib/family-placeholders';
@@ -78,10 +78,13 @@ const list: (Shown & { half: boolean })[] = frames?.length
       half: width === 'half',
     }));
 
-// Each session row is a link into the request (2026-12-06, after metic.'s priced rows): it opens
-// the form on chapter II with who it is for already chosen (src/lib/booking-link.ts).
+// Each session row opens that session's own part of the Sessions page (2027-01-02): what it is,
+// what it includes and its booking button. It used to open the request on chapter II, and two
+// first-time visitors both said they wanted to see and read first. While the Sessions page has
+// no sessions, a row still opens the request.
 const bookingBase = cta && isBookingHref(ctaHref(cta)) ? ctaHref(cta) : '/contact/';
-const sessionHref = (name?: string) => sessionBookingHref(name, bookingBase);
+const sessionHref = (name?: string) =>
+  sessionPageHref(offers, name) || sessionBookingHref(name, bookingBase);
 
 // Group the stream into rows: a full photo alone, or two halves in a row (a half with no
 // partner shows full width).

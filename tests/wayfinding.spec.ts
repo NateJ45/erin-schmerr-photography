@@ -58,6 +58,30 @@ test.describe('wayfinding', () => {
     await expect(menu).toBeHidden();
   });
 
+  test('phone menu: a tap works before the panel has risen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(ROUTE, { waitUntil: 'load' });
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await page.locator('[data-menu-open]').click();
+    await expect(menu).toBeVisible();
+    // Hold the opening on its first frame, where nothing of the panel shows yet.
+    await page.evaluate(() => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = 0;
+      }
+    });
+    const about = menu.getByRole('link', { name: 'About' });
+    const box = (await about.boundingBox())!;
+    const [x, y] = [box.x + 40, box.y + box.height / 2];
+    expect(
+      await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.tagName, [x, y]),
+    ).toBe('DIALOG');
+    await page.mouse.click(x, y);
+    await expect(page).toHaveURL(/\/about\/$/);
+  });
+
   test('where next: three rows, never an unpublished page', async ({ page }) => {
     await page.goto(ROUTE, { waitUntil: 'load' });
     const nav = page.getByRole('navigation', { name: 'Where next' });

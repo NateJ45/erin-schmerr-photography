@@ -7,11 +7,40 @@ import {
   rowIncludes,
   roman,
   scaleSizes,
+  sessionAnchor,
+  sessionPageHref,
   showInvestment,
   signatureIndex,
   sittingRows,
   splitTurn,
 } from './sessions.ts';
+
+describe('a session has a place of its own on the Sessions page', () => {
+  const offers = [
+    { name: 'Families' },
+    { name: 'Portraits ' },
+    { name: 'Creative', confirmed: null },
+    { name: 'Digitals', confirmed: false },
+  ];
+  it('is named after the session', () => {
+    assert.equal(sessionAnchor('Families'), 'families');
+    assert.equal(sessionAnchor(' Model and creative '), 'model-and-creative');
+    assert.equal(sessionAnchor(undefined), '');
+  });
+  it('is where a row with the same name opens', () => {
+    assert.equal(sessionPageHref(offers, 'families'), '/sessions/#families');
+    assert.equal(sessionPageHref(offers, 'Portraits'), '/sessions/#portraits');
+  });
+  it('is the top of the page for a name that is not there, or not offered yet', () => {
+    assert.equal(sessionPageHref(offers, 'Weddings'), '/sessions/');
+    assert.equal(sessionPageHref(offers, 'Digitals'), '/sessions/');
+    assert.equal(sessionPageHref(offers, ''), '/sessions/');
+  });
+  it('is nowhere while the Sessions page offers nothing', () => {
+    assert.equal(sessionPageHref([], 'Families'), '');
+    assert.equal(sessionPageHref([{ name: 'Digitals', confirmed: false }], 'Digitals'), '');
+  });
+});
 
 describe('phase 2 helpers', () => {
   it('treats an empty or blank figure as empty, so its row hides', () => {

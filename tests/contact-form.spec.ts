@@ -311,6 +311,8 @@ test.describe('When the request cannot be sent', () => {
     await form.locator('[data-bk-chapter="2"] [data-bk-next]').click();
     await expect(said).toBeHidden();
     await expect(again).toHaveText('Book my consultation');
+    // A comma typed after the first word is not part of the name she is thanked by.
+    await form.locator('#bk-name').fill('Probe, Person');
 
     const [req] = await Promise.all([
       page.waitForRequest((r) => r.url().includes('/api/contact')),

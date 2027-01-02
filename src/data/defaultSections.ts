@@ -43,7 +43,7 @@ export const DEFAULT_HOME_SECTIONS: PageBuilderBlock[] = [
       'We meet outdoors or in your own home, around Cincinnati and West Chester. Nobody has to sit still.',
       'Afterwards we look through the photographs together, and you choose the ones for your walls and your album.',
     ],
-    primaryCta: { _type: 'ctaBlock', label: 'See the sessions', href: '/#work' },
+    primaryCta: { _type: 'ctaBlock', label: 'See the sessions', href: '/sessions/' },
     secondaryCta: { _type: 'ctaBlock', label: 'More about me', href: '/about/' },
   },
   {

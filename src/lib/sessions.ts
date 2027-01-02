@@ -6,6 +6,7 @@
 // draft preview takes the same branch as the live page.
 import { stegaClean } from '@sanity/client/stega';
 import { publicText } from './public-words.ts';
+import { anchorSlug } from './section-anchors.ts';
 
 const clean = (v: unknown): string => (typeof v === 'string' ? stegaClean(v).trim() : '');
 
@@ -125,6 +126,26 @@ export function priceFor(
     ? (offers ?? []).find((o) => o?.confirmed !== false && clean(o?.name).toLowerCase() === wanted)
     : undefined;
   return publicText(offer?.from) ? figure(offer?.from) : '';
+}
+
+/** A session's own place on the Sessions page, from its name: "Families" is #families. */
+export const sessionAnchor = (name: string | null | undefined): string => anchorSlug(clean(name));
+
+/**
+ * Where a session named somewhere else (a row on the home page) opens: its own part of the
+ * Sessions page, or the top of that page when no session there has this name. Empty when the
+ * Sessions page offers nothing at all, so the caller can send people to the request instead.
+ */
+export function sessionPageHref(
+  offers: readonly PricedOffer[] | null | undefined,
+  name: string | null | undefined,
+): string {
+  const shown = (offers ?? []).filter((o) => o?.confirmed !== false && clean(o?.name));
+  if (!shown.length) return '';
+  const wanted = sessionAnchor(name);
+  return wanted && shown.some((o) => sessionAnchor(o.name) === wanted)
+    ? `/sessions/#${wanted}`
+    : '/sessions/';
 }
 
 /** "from $450", without saying "from" twice when she typed it herself. */

@@ -317,8 +317,8 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .work__sessions li {
   border-bottom: 1px solid rgb(47 74 64 / 0.3);
 }
-/* Each row is one link into the request (SessionScroll.astro, 2026-12-06): the whole row is the
-   target (at least 48px tall), the arrow nudges on hover and the name underlines. */
+/* Each row is one link to that session on the Sessions page (SessionScroll.astro): the whole row
+   is the target (at least 48px tall), the arrow nudges on hover and the name underlines. */
 .work__session {
   display: flex;
   justify-content: space-between;
