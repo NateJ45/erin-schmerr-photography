@@ -2,7 +2,8 @@
 // changes nothing the second time, and every line it writes keeps the site's rules.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { carryOut, changes, EDITS, plan, read } from '../finish-words.mjs';
+import { EDITS } from '../finish-words.mjs';
+import { carryOut, changes, plan, read } from './page-edits.mjs';
 
 const SPEC = {
   id: 'page',

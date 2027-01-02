@@ -9,7 +9,8 @@
 //      photograph that sticks under the header from 64rem.
 //   2. The request: ONE real <form> in four <fieldset> chapters (inputs on cream with
 //      hairlines, the Continue and Back pills, the rose "Book my consultation" pill):
-//        I.   Who it is for      four photo cards: family, portrait, model or creative, other
+//        I.   Who it is for      four photo cards: family, portrait, model or creative, other,
+//                                each with its session's picture from the Sessions page
 //        II.  A little more      the questions for THAT kind (src/lib/booking-message.ts),
 //                                then one shared "rough timing or dates"
 //        III. In your words      one optional textarea (required for "Something else")
@@ -37,18 +38,23 @@ import SanityImage from '@/components/SanityImage.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideInvite from '@/components/funnel/GuideInvite.astro';
 import { realText } from '@/lib/page-meta';
+import { getGuidePhotos } from '@/lib/queries';
 import type { ContactFormSettings, SanityImageObject } from '@/lib/pageBuilder.types';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import { BOOKING_CHOICES, BOOKING_KINDS, KIND_ORDER } from '@/lib/booking-message';
 import { answerText, replyPromise } from '@/lib/answers';
+import { bookingPhotos, type SessionPhotos } from '@/lib/booking-photos';
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import { KIND_LINES, PROMISES, QUESTIONS, STEPS } from '@/data/funnel';
 import '@/styles/page-booking.css';
 import { jewelClass } from '@/lib/jewel-cadence';
 
 interface Props {
   settings?: ContactFormSettings | null;
-  /** Story covers, used as the pictures until she chooses her own. */
+  /** Story covers, for a picture she has not chosen yet (never for a family). */
   covers?: PortfolioPhoto[];
+  /** The Sessions page's pictures, one for each card. */
+  sessions?: SessionPhotos | null;
   email?: string | null;
   /** h1 on the classic Contact page; h2 when the block sits under a hero block. */
   headingLevel?: 'h1' | 'h2';
@@ -62,6 +68,7 @@ interface Props {
 const {
   settings,
   covers = [],
+  sessions,
   email,
   headingLevel = 'h2',
   eyebrow,
@@ -88,12 +95,13 @@ const coverAlt = ownPortrait
   ? (ownPortrait.alt ?? 'Erin Schmerr')
   : ((covers[0]?.alt as string | undefined) ?? '');
 
-// ---- Chapter I: who it is for. Her story covers stand in for the pictures. -------------
-const kinds = KIND_ORDER.map((k, i) => ({
+// ---- Chapter I: who it is for, each with the picture of the session it leads to. ---------
+const photos = bookingPhotos(sessions, covers);
+const kinds = KIND_ORDER.map((k) => ({
   value: k,
   title: BOOKING_KINDS[k],
   line: KIND_LINES[k],
-  image: covers[(i + 1) % Math.max(covers.length, 1)] ?? null,
+  image: photos[k],
 }));
 
 // ---- The steps: hers when written, else the consult-first drafts. ---------------------
@@ -110,6 +118,8 @@ const thanksNote =
   realText(settings?.bookingThanksNote) ??
   'Thank you for telling me about it. I read every message myself.';
 const signature = realText(settings?.bookingSignature) ?? 'Erin';
+
+const guideCover = img((await getGuidePhotos()).cover);
 
 // ---- What only she knows: each line is there once she has typed the answer. --------------
 const reply = replyPromise(settings);
@@ -247,9 +257,11 @@ const headingId = 'booking-heading';
                       required
                       data-bk-topic={`${k.value} ${k.title.toLowerCase()}`}
                     />
+                    {/* Hidden from screen readers whole: the card's own words name the choice. */}
                     <span
-                      class:list={['bk-card__frame', !img(k.image) && 'bk-card__frame--empty']}
+                      class="bk-card__frame"
                       style={lqip(k.image) ? `--bk-lqip: url("${lqip(k.image)}")` : undefined}
+                      aria-hidden="true"
                     >
                       {img(k.image) ? (
                         <SanityImage
@@ -261,13 +273,14 @@ const headingId = 'booking-heading';
                           class="bk-card__img"
                         />
                       ) : (
-                        <span class="bk-card__ph" aria-hidden="true" />
+                        <FamilyPhoto
+                          standIn="p17"
+                          width={480}
+                          sizes="(min-width: 64rem) 13rem, (min-width: 40rem) 22vw, 45vw"
+                          class="bk-card__img"
+                        />
                       )}
-                      <span
-                        class="bk-card__num font-display"
-                        aria-hidden="true"
-                        data-contrast-decorative
-                      >
+                      <span class="bk-card__num font-display" data-contrast-decorative>
                         {pad(i + 1)}
                       </span>
                     </span>
@@ -648,7 +661,7 @@ const headingId = 'booking-heading';
       <GuideInvite
         id="bk-guide"
         location="contact_thanks"
-        image={img(covers[2]) ?? img(covers[0])}
+        image={guideCover ?? img(covers[2]) ?? img(covers[0])}
         eyebrow="Read before we talk"
         level={Hc}
       />

@@ -6,15 +6,16 @@
 // replaced the starter's React form, its map and its details column; the form still sends
 // through the same backend (/api/contact/, PORTS.md card 45).
 //
-// The form's own settings (the sittings, the portrait, the thank-you note, the availability
-// line) stay on the Contact page document, tab "Form intro + expectations". Two callers, one
+// The form's own settings (the portrait, the thank-you note, the availability line) stay on the
+// Contact page document, tab "The form and after"; the pictures on its cards are the Sessions
+// page's (src/lib/booking-photos.ts). Two callers, one
 // markup:
 //   - contact.astro with an EMPTY Page layout passes the whole contactPage document as
 //     `settings` and the hero words, so the block carries the page's h1.
 //   - SectionRenderer passes the `settings` the GROQ arm in queries.ts (SECTION_ARMS) read from
 //     the Contact page, and the block heads itself with an h2 under the page's hero block.
 // The business's email comes from Site settings.
-import { getSiteSettings } from '@/lib/queries';
+import { getSessionPhotos, getSiteSettings } from '@/lib/queries';
 import BookingForm from '@/components/booking/BookingForm.astro';
 import type { ContactFormSettings } from '@/lib/pageBuilder.types';
 import type { PortfolioPhoto } from '@/lib/portfolio';
@@ -33,7 +34,7 @@ interface Props {
 const { settings, sidebar = true, eyebrow, heading, subhead, headingLevel = 'h2' } = Astro.props;
 const siteSettings = await getSiteSettings();
 
-// Her story covers stand in for the sittings' and portrait's pictures until she adds her own.
+// Her story covers stand in for the portrait, and for a card whose session has no picture.
 let covers: PortfolioPhoto[] = [];
 // scaffold: stories
 covers = (await getFeaturedStories(4)).map((s) => s.cover).filter((c): c is PortfolioPhoto => !!c);
@@ -43,6 +44,7 @@ covers = (await getFeaturedStories(4)).map((s) => s.cover).filter((c): c is Port
 <BookingForm
   settings={settings}
   covers={covers}
+  sessions={await getSessionPhotos()}
   email={siteSettings?.email}
   portrait={sidebar}
   eyebrow={eyebrow ?? 'Complimentary consultation'}

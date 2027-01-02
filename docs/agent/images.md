@@ -46,6 +46,10 @@ Each entry is a width. `buildLadder(width, sizes)` filters this down to entries 
 
 **Hotspot and crop.** Enable `hotspot: true` on every Sanity image field. Editors can then click to set the focal point, and the URL builder passes that hotspot to Sanity so crops at smaller sizes keep the right part of the image in frame. Faces, key visual elements, anything that matters when the image gets cropped down.
 
+**A crop changes the photo's shape (2027-01-01).** An editor who crops the sides off a square picture has made an upright one. `src/lib/photo-crop.ts` works out the size that is left (`croppedSize`) and where the focal point sits inside it (`focalPoint`, `objectPosition`); `photoRatio()`, `parseSanityAssetDimensions(ref, crop)` and `SanityImage` all read it, so the frame, the `width` and `height` attributes and the drawn picture agree. Pass the crop along with the reference whenever you need a picture's shape. `CoverCutout.astro`, `CoverHero.astro` and `src/lib/cinema-cover.ts` still read the raw focal point; no live page uses them.
+
+**Her Instagram copies.** `scripts/finish-pictures.mjs` holds the measured crop and focal point of every copy that needs one. An original she uploads starts with no crop, so nothing there needs undoing.
+
 ### Portrait orientation caps
 
 The journal inline image block detects orientation from the Sanity asset `_ref` (it encodes `{W}x{H}` in the filename) via `parseSanityAssetDimensions()`. When `height > width`:

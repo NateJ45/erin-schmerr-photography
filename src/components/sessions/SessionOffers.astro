@@ -75,6 +75,7 @@ const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
           </h3>
           {say(offer.line) && <p>{offer.line}</p>}
           {isHeld(offer) && <Gap id="held-sessions" />}
+          {!offer.photo?.asset && <Gap id="offer-photos" />}
           {from ? (
             <p class="sx-offer__from">
               {offer.fromLabel || 'Sessions from'} <b>{from}</b>
