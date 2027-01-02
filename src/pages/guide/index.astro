@@ -17,22 +17,16 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SplitOpener from '@/components/funnel/SplitOpener.astro';
 import GuideCapture from '@/components/funnel/GuideCapture.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { getAnswers, getSiteSettings } from '@/lib/queries';
+import { getAnswers, getGuidePhotos, getSiteSettings } from '@/lib/queries';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
 import { GUIDE, guideChapters, splitTurn } from '@/data/sitting-guide';
-import type { PortfolioPhoto } from '@/lib/portfolio';
 import { jewelClass } from '@/lib/jewel-cadence';
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
-import { getFeaturedStories } from '@/lib/storyQueries'; // scaffold: stories
 import '@/styles/page-guide.css';
 
 const siteSettings = await getSiteSettings();
-let covers: PortfolioPhoto[] = [];
-// scaffold: stories
-covers = (await getFeaturedStories(6)).map((s) => s.cover).filter((c): c is PortfolioPhoto => !!c);
-// scaffold:end
-const pic = (i: number) => (covers[i]?.asset ? (covers[i] as SanityImageObject) : null);
+// Her pictures for the guide (Booking page in the Studio, "The sitting guide").
+const photos = await getGuidePhotos();
 
 const title = 'The sitting guide';
 const description =
@@ -51,8 +45,7 @@ const email = siteSettings?.email as string | undefined;
 <BaseLayout {title} {description} {schemas} {siteSettings}>
   <div class="gd">
     <SplitOpener
-      image={pic(1) ?? pic(0)}
-      alt={(covers[1]?.alt ?? covers[0]?.alt ?? '') as string}
+      image={photos.cover}
       standIn="p05"
       eyebrow="A free guide"
       title="The sitting _guide_"
@@ -129,14 +122,16 @@ const email = siteSettings?.email as string | undefined;
           <span class="gd-say__by">Erin, in the guide</span>
         </blockquote>
         <div class="gd-say__photos">
-          {[
-            [pic(2), 'p07'],
-            [pic(3), 'p13'],
-          ].map(([p, standIn]) => (
+          {(
+            [
+              [photos.wear, 'p07'],
+              [photos.expect, 'p13'],
+            ] as const
+          ).map(([p, standIn]) => (
             <div class="gd-say__photo">
               <FamilyPhoto
-                image={p as SanityImageObject | null}
-                standIn={standIn as string}
+                image={p}
+                standIn={standIn}
                 width={560}
                 sizes="(min-width: 64rem) 17rem, 45vw"
               />

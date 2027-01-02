@@ -27,7 +27,18 @@ export const EMPTY = undefined;
 /** The values to expect when more than one version is about. */
 export const any = (...values) => ({ any: values });
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Keys in one order: Sanity does not give an object back in the order it was sent. */
+const sorted = (v) =>
+  Array.isArray(v)
+    ? v.map(sorted)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, sorted(v[k])]),
+        )
+      : v;
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 const isKey = (parent, step) => Array.isArray(parent) && typeof step === 'string';
 const into = (parent, step) =>
   isKey(parent, step) ? parent.find((x) => x?._key === step) : parent?.[step];

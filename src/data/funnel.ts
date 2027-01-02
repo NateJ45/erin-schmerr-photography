@@ -35,7 +35,7 @@ export const STEPS = [
 export const KIND_LINES: Record<BookingKind, string> = {
   family: 'Children, parents, grandparents, the whole table.',
   portrait: 'A portrait of you, for a milestone or for no reason at all.',
-  creative: 'Tests, comp cards, agency submissions and editorial work.',
+  creative: 'For models, artists and anyone with an idea.',
   other: 'Tell me the idea and we will find its shape together.',
 };
 

@@ -110,6 +110,22 @@ const SPECS = {
         }));
     },
   },
+  'offer-photos': {
+    page: 'Sessions page',
+    title: 'A photograph for each session, a family first',
+    why: 'The booking page shows the same ones. Until then Families shows a stock picture.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionOffers');
+      if (!s) return [];
+      return list(s.b.offers)
+        .filter((o) => !isHeld(o))
+        .map((o) => ({
+          ...SESSIONS,
+          field: `${s.path}.offers${at(o._key)}.photo`,
+          done: hasPhoto(o.photo),
+        }));
+    },
+  },
   'opening-photos': {
     page: 'Home page',
     title: 'Two family photographs for the opening',

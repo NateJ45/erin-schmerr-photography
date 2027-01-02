@@ -11,30 +11,20 @@
 // notes as ruled rows. A note that waits for one of her answers is left out. It closes on
 // the page's one sage panel and its one rose pill, "Reserve a complimentary consultation"
 // (rose because it books); it is the page's [data-final-cta], so the footer's own
-// consultation band steps aside. Photos: featured story covers, else labelled stand-ins
-// (src/lib/family-placeholders.ts). Styles in page-quiet.css (.q-*, .qr-*); print drops the
+// consultation band steps aside. Photos: hers, from the Booking page in the Studio, else
+// labelled stand-ins (src/lib/family-placeholders.ts). Styles in page-quiet.css (.q-*, .qr-*); print drops the
 // chrome and starts each chapter on a new page.
 import { BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import SanityImage from '@/components/SanityImage.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { getAnswers, getSiteSettings } from '@/lib/queries';
+import { getAnswers, getGuidePhotos, getSiteSettings } from '@/lib/queries';
 import { GUIDE, guideChapters } from '@/data/sitting-guide';
 import { STAND_IN_MINIS } from '@/lib/family-placeholders';
-import type { PortfolioPhoto } from '@/lib/portfolio';
-import type { SanityImageObject } from '@/lib/pageBuilder.types';
-import { getFeaturedStories } from '@/lib/storyQueries'; // scaffold: stories
 import '@/styles/page-quiet.css';
 
 const siteSettings = await getSiteSettings();
-let covers: PortfolioPhoto[] = [];
-// scaffold: stories
-covers = (await getFeaturedStories(6)).map((s) => s.cover).filter((c): c is PortfolioPhoto => !!c);
-// scaffold:end
-const pic = (i: number) =>
-  covers.length && covers[i % covers.length]?.asset
-    ? (covers[i % covers.length] as SanityImageObject)
-    : null;
+// Her pictures for the guide (Booking page in the Studio, "The sitting guide").
+const photos = await getGuidePhotos();
 const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
 const chapters = guideChapters(await getAnswers());
 ---
@@ -69,7 +59,6 @@ const chapters = guideChapters(await getAnswers());
       </nav>
 
       {chapters.map((c, i) => {
-        const p = pic(i);
         return (
           <section class="qr-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
             <span class="qr-ch__num" aria-hidden="true">
@@ -81,21 +70,12 @@ const chapters = guideChapters(await getAnswers());
             </h2>
             <p class="qr-ch__lede">{c.lede}</p>
             <div class="qr-ch__photo">
-              {p ? (
-                <SanityImage
-                  source={p}
-                  width={960}
-                  height={640}
-                  sizes="(min-width: 44rem) 40rem, 100vw"
-                  alt=""
-                />
-              ) : (
-                <FamilyPhoto
-                  standIn={standIns[i % standIns.length]}
-                  width={960}
-                  sizes="(min-width: 44rem) 40rem, 100vw"
-                />
-              )}
+              <FamilyPhoto
+                image={photos[c.id as keyof typeof photos]}
+                standIn={standIns[i % standIns.length]}
+                width={960}
+                sizes="(min-width: 44rem) 40rem, 100vw"
+              />
             </div>
             <ul class="qr-notes">
               {c.notes.map((n) => (

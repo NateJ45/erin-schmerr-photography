@@ -12,6 +12,12 @@
 // and the pages, the email and the invitation all read the same file. If she wants to edit it
 // herself, it moves to a singleton later.
 import { answerText, type AnswerKey, type Answers } from '../lib/answers.ts';
+import type { SanityImageObject } from '../lib/pageBuilder.types.ts';
+
+/** Its pictures: the front, and one a chapter (Booking page in the Studio, "The sitting guide"). */
+export type GuidePhotos = Partial<
+  Record<'cover' | 'wear' | 'prepare' | 'expect' | 'after', SanityImageObject | null>
+>;
 
 export interface GuideNote {
   heading: string;

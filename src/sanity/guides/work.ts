@@ -647,7 +647,7 @@ export const bookingGuides = (contactName: string): Guide[] => [
     category: 'Bookings',
     title: 'Change the Booking page',
     icon: 'contact',
-    lead: 'The words above the form, the sittings to pick from, and the thank-you.',
+    lead: 'The words above the form, the pictures, your answers, and the thank-you.',
     diy: 'self',
     checked: CHECKED,
     body: [
@@ -657,18 +657,19 @@ export const bookingGuides = (contactName: string): Guide[] => [
         head: ['To change', 'Open the tab', 'Look for'],
         rows: [
           ['The big line at the top', '`Hero`', '`Hero headline`'],
-          [
-            'The sittings people pick from',
-            '`Form intro + expectations`',
-            '`Sittings to choose from`',
-          ],
-          ['The portrait of you', '`Form intro + expectations`', '`Portrait beside the form`'],
+          ['How soon you reply, and other facts', '`Your answers`', 'The question you know'],
+          ['The portrait of you', '`The form and after`', '`Portrait beside the form`'],
           [
             'What it says after they send it',
-            '`Form intro + expectations`',
+            '`The form and after`',
             '`Thank-you note` and `Signature`',
           ],
+          ['The pictures in the sitting guide', '`The sitting guide`', 'The chapter'],
         ],
+      },
+      {
+        kind: 'p',
+        text: 'The four pictures people pick from are the ones on your Sessions page. Change them there, under `Sessions and prices`.',
       },
       { kind: 'p', text: 'Then press `Publish`.' },
       {

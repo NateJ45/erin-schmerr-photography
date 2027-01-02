@@ -11,6 +11,8 @@ import { buildableAddress } from './web-address';
 import type { PopupDoc } from './popup';
 import type { Answers } from './answers';
 import type { PricedOffer } from './sessions';
+import type { SessionPhotos } from './booking-photos';
+import type { GuidePhotos } from '../data/sitting-guide';
 
 // Common Portable Text + image projection shorthand
 export const IMAGE_PROJECTION = `{
@@ -61,7 +63,6 @@ const SECTION_ARMS = `
         whatToExpectEyebrow, whatToExpectHeadline, whatToExpectContent,
         postInquiryRoadmap[]{ title, body, timeEstimate },
         schedulingLink, schedulingLinkLabel, availabilityNote,
-        bookingSittings[]{ title, line, image${IMAGE_PROJECTION} },
         bookingPortrait${IMAGE_PROJECTION},
         bookingThanksNote, bookingSignature, answerReply, answerConsultation
       }
@@ -519,7 +520,6 @@ export async function getContactPage() {
     schedulingLink,
     schedulingLinkLabel,
     availabilityNote,
-    bookingSittings[]{ title, line, image${IMAGE_PROJECTION} },
     bookingPortrait${IMAGE_PROJECTION},
     bookingThanksNote,
     bookingSignature,
@@ -538,6 +538,37 @@ export async function getAnswers(): Promise<Answers> {
   const found = await sanityFetch<Answers>(
     `*[_type == "contactPage"][0]{
     answerReply, answerConsultation, answerSittingLength, answerHairMakeup, answerViewing
+  }`,
+    {},
+    null,
+  );
+  return found ?? {};
+}
+
+/** The sitting guide's pictures (Booking page, tab "The sitting guide"). */
+export async function getGuidePhotos(): Promise<GuidePhotos> {
+  const found = await sanityFetch<GuidePhotos>(
+    `*[_type == "contactPage"][0].guidePhotos{
+    cover${IMAGE_PROJECTION}, wear${IMAGE_PROJECTION}, prepare${IMAGE_PROJECTION},
+    expect${IMAGE_PROJECTION}, after${IMAGE_PROJECTION}
+  }`,
+    {},
+    null,
+  );
+  return found ?? {};
+}
+
+/**
+ * The Sessions page's pictures for the booking form's cards (src/lib/booking-photos.ts): each
+ * session's own, and the one at the page's close. Chosen once, on Sessions.
+ */
+export async function getSessionPhotos(): Promise<SessionPhotos> {
+  const found = await sanityFetch<SessionPhotos>(
+    `*[_id == "page-sessions"][0]{
+    "offers": pageBuilder[_type == "sessionOffers" && hidden != true].offers[]{
+      name, confirmed, photo${IMAGE_PROJECTION}
+    },
+    "close": pageBuilder[_type == "sessionsClose" && hidden != true][0].photo${IMAGE_PROJECTION}
   }`,
     {},
     null,

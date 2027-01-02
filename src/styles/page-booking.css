@@ -346,16 +346,6 @@
   line-height: 1;
   color: var(--color-background);
 }
-.bk-card__frame--empty {
-  display: grid;
-  place-items: center;
-}
-.bk-card__ph {
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  text-transform: none;
-  color: var(--bk-muted);
-}
 .bk-card__meta {
   display: grid;
   gap: 0.3rem;

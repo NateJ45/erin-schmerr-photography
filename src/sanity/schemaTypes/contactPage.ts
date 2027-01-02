@@ -6,6 +6,33 @@ import { sectionArrayOptions } from './sections';
 import { CONTACT_SECTION_TYPES } from './richSections';
 import { pageBuilderAuthoring } from '../pageBuilderAuthoring';
 
+/** A photograph with its description, the shape every picture field here takes. */
+const photoField = (name: string, title: string, description?: string) =>
+  defineField({
+    name,
+    title,
+    type: 'image',
+    description,
+    options: { hotspot: true },
+    fields: [
+      defineField({
+        name: 'alt',
+        title: 'Describe the photo',
+        type: 'string',
+        description: 'For people who cannot see it. Name who is in it.',
+        validation: (Rule) => Rule.max(160),
+      }),
+    ],
+  });
+
+/**
+ * Fields the page stopped reading when the booking request replaced the starter's contact form
+ * (2026-11-20). Typing in one changed nothing on the site, so the Studio no longer shows them
+ * (2027-01-01). Their data is untouched (rule 1): src/components/ContactForm.tsx, kept but not
+ * used, still knows them. Bring that form back and delete this.
+ */
+const UNREAD = { hidden: true } as const;
+
 export const contactPage = defineType({
   name: 'contactPage',
   title: 'Contact Page',
@@ -16,8 +43,8 @@ export const contactPage = defineType({
     { name: 'answers', title: 'Your answers' },
     { name: 'seo', title: 'SEO' },
     { name: 'hero', title: 'Hero' },
-    { name: 'form', title: 'Form intro + expectations' },
-    { name: 'scheduling', title: 'Scheduling' },
+    { name: 'form', title: 'The form and after' },
+    { name: 'guide', title: 'The sitting guide' },
     { name: 'pageBuilder', title: 'Page layout' },
   ],
   fields: [
@@ -162,6 +189,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'formProjectTypeOptions',
+      ...UNREAD,
       title: 'Project type dropdown options',
       type: 'array',
       group: 'form',
@@ -171,6 +199,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'formLocationOptions',
+      ...UNREAD,
       title: 'Location dropdown options',
       type: 'array',
       group: 'form',
@@ -180,6 +209,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'formBudgetOptions',
+      ...UNREAD,
       title: 'Budget dropdown options',
       type: 'array',
       group: 'form',
@@ -189,6 +219,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'formTimelineOptions',
+      ...UNREAD,
       title: 'Timeline dropdown options',
       type: 'array',
       group: 'form',
@@ -198,6 +229,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'formSourceOptions',
+      ...UNREAD,
       title: '"How did you hear about us?" dropdown options',
       type: 'array',
       group: 'form',
@@ -213,6 +245,7 @@ export const contactPage = defineType({
     // Shaping and caps: src/lib/custom-form-fields.ts.
     defineField({
       name: 'formFields',
+      ...UNREAD,
       title: 'Your own questions',
       type: 'array',
       group: 'form',
@@ -221,16 +254,12 @@ export const contactPage = defineType({
       of: [defineArrayMember({ type: 'formQuestion' })],
       validation: (Rule) => Rule.max(12),
     }),
-    // The booking request (2026-11-20, docs/agent/changelog.md): chapter I offers these sittings
-    // as photo cards. Leave it empty and the page shows labelled placeholders (her story covers
-    // as the pictures) until the real sittings are written here.
     defineField({
       name: 'bookingSittings',
+      ...UNREAD,
       title: 'Sittings to choose from',
       type: 'array',
       group: 'form',
-      description:
-        'The sittings a visitor picks from in chapter I of the booking form, each with a photo and one line. Two to four reads best. The form always adds "Not sure yet" at the end.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -267,7 +296,7 @@ export const contactPage = defineType({
       type: 'image',
       group: 'form',
       description:
-        'A portrait of you, held in view beside the booking form on a wide screen. Upright works best. Empty, the page uses the cover of your first featured story.',
+        'A portrait of you, held in view beside the booking form on a wide screen. Upright works best. The small pictures people pick from are the ones on your Sessions page.',
       options: { hotspot: true },
       fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
     }),
@@ -289,6 +318,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'whatToExpectEyebrow',
+      ...UNREAD,
       title: '"What to expect" eyebrow',
       type: 'string',
       group: 'form',
@@ -296,6 +326,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'whatToExpectHeadline',
+      ...UNREAD,
       title: '"What to expect" headline',
       type: 'string',
       group: 'form',
@@ -303,6 +334,7 @@ export const contactPage = defineType({
     }),
     defineField({
       name: 'whatToExpectContent',
+      ...UNREAD,
       title: '"What to expect" content',
       type: 'array',
       group: 'form',
@@ -370,23 +402,44 @@ export const contactPage = defineType({
 
     defineField({
       name: 'schedulingLink',
+      ...UNREAD,
       title: 'Scheduling link (Calendly)',
       type: 'url',
-      group: 'scheduling',
+      group: 'form',
     }),
     defineField({
       name: 'schedulingLinkLabel',
+      ...UNREAD,
       title: 'Scheduling link label',
       type: 'string',
-      group: 'scheduling',
+      group: 'form',
       initialValue: 'Schedule a 20-minute discovery call.',
     }),
     defineField({
       name: 'availabilityNote',
       title: 'Availability note override',
       type: 'string',
-      group: 'scheduling',
+      group: 'form',
       description: 'Optional override of siteSettings.availabilityStatus. Usually leave blank.',
+    }),
+
+    // The sitting guide's pictures (2027-01-01). Its words are code (src/data/sitting-guide.ts);
+    // its pictures were whichever stories came first, which put a Halloween living room beside
+    // "How to prepare". Empty, a chapter keeps a labelled stand-in.
+    defineField({
+      name: 'guidePhotos',
+      title: 'Pictures in the sitting guide',
+      type: 'object',
+      group: 'guide',
+      description: 'One for the front of the guide and one for each chapter. Upright works best.',
+      options: { columns: 2 },
+      fields: [
+        photoField('cover', 'The front'),
+        photoField('wear', 'I. What to wear'),
+        photoField('prepare', 'II. How to prepare'),
+        photoField('expect', 'III. What to expect'),
+        photoField('after', 'IV. After the sitting'),
+      ],
     }),
 
     // Every main page a page builder (card 190, ported from FBC Auburn). LEAVE THIS EMPTY and the
