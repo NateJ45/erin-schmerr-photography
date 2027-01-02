@@ -4,9 +4,9 @@
 // (DESIGN.md "Components"). The folder keeps the darkroom name from 2026-11-18.
 // =============================================================================
 // Everything here is DERIVED from content the site already shows (rule 15):
-//   - covers: the featured story covers, for the phone menu's photo frame. A page
-//     whose picture is already used (a press tear sheet for /press/, a story cover
-//     for /stories/) gets that picture.
+//   - pagePrints: for the phone menu's photo frame, the photograph each page opens with
+//     (Erin for /about/, a press tear sheet for /press/, a story cover for /stories/).
+//   - covers: the featured story covers, for a menu line with no picture of its own.
 //   - credits: the old end-credits footer's lists (the footer stopped drawing them
 //     on 2026-11-20; kept for reuse). "Starring" is every person credited on
 //     a story, "On location at" the stories' places and the venues credited on
@@ -22,6 +22,7 @@
 // draws tonal placeholder frames and leaves those credit lines out.
 // =============================================================================
 
+import { getMenuPhotos } from '@/lib/queries';
 import { urlFor } from '@/lib/sanity';
 import { collaboratorHref, type PortfolioPhoto } from '@/lib/portfolio';
 import { getStories } from '@/lib/storyQueries'; // scaffold: stories
@@ -127,6 +128,15 @@ async function load(): Promise<DarkroomData> {
 
   // A page's own picture where the site already shows one; the rest cycle the covers.
   const pagePrints: Record<string, ChromePrint> = {};
+  const own = await getMenuPhotos().catch(() => ({}) as Awaited<ReturnType<typeof getMenuPhotos>>);
+  for (const [href, photo] of [
+    ['/sessions/', own.sessions],
+    ['/#minis', own.minis],
+    ['/sessions/#wall-art', own.wall],
+    ['/about/', own.about],
+  ] as [string, PortfolioPhoto | null | undefined][]) {
+    if (photo?.asset) pagePrints[href] = print(photo, 320, 400);
+  }
   if (shown[0]) pagePrints['/stories/'] = covers[0];
   const archivePhoto = shown[1]?.photos?.[0] ?? shown[1]?.cover;
   if (archivePhoto) pagePrints['/archive/'] = print(archivePhoto, 320, 400, 1);

@@ -7,7 +7,8 @@ import AxeBuilder from '@axe-core/playwright';
 // Drives /styleguide/wayfinding/ (src/pages/styleguide/wayfinding.astro), the chrome with fixed
 // Site settings that switch all four pieces on. Pins: the phone menu's labelled groups (a dialog
 // still, each list named by its heading, the page you are on marked, the menu's own button not
-// repeated); the where-next rows (three, an unpublished Studio page never drawn); this site's
+// repeated) and its social links (the footer's own); the phone menu of a real page (the wordmark
+// stays where it was, all of it fits a small phone, passes axe); the where-next rows (three, an unpublished Studio page never drawn); this site's
 // footer (one stacked page list, a wordmark that fits a phone); the action bar (phones only, after the heading, gone
 // while the footer or the page's own link to the same place shows, above the safe area, passes axe,
 // fits 320px); and a page with nothing set (every real route of the starter) carrying none of it.
@@ -57,6 +58,45 @@ test.describe('wayfinding', () => {
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
   });
+
+  test('phone menu: the same social links as the footer', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(ROUTE, { waitUntil: 'load' });
+    const hrefs = (selector: string) =>
+      page.locator(selector).evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const inMenu = await hrefs('dialog[data-menu] .jw-info__block--follow a');
+    expect(inMenu).toHaveLength(2);
+    expect(inMenu).toEqual(await hrefs('#site-footer a.bqf-social'));
+  });
+
+  // The shared axe run opens pages and never their menus, so the menu of a real page is checked
+  // here: on a small phone, and on the same phone with the browser's own bars on the screen.
+  for (const height of [667, 553]) {
+    test(`phone menu of a real page, 375x${height}: nothing jumps and all of it fits`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/about/', { waitUntil: 'load' });
+      const before = await page.locator('.bq-header__brand .tate-mark').boundingBox();
+      await page.locator('[data-menu-open]').click();
+      const menu = page.getByRole('dialog', { name: 'Menu' });
+      await expect(menu).toBeVisible();
+
+      const after = await menu.locator('.tate-mark').boundingBox();
+      for (const side of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(after![side] - before![side]), side).toBeLessThanOrEqual(1);
+      }
+      await expect(menu.locator('.jw-menu__foot .jw-button')).toBeInViewport({ ratio: 1 });
+      const over = await menu
+        .locator('.mobile-menu__panel')
+        .evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]);
+      expect(Math.max(...over)).toBeLessThanOrEqual(0);
+
+      const axe = await new AxeBuilder({ page }).include('dialog[data-menu]').analyze();
+      expect(axe.violations).toEqual([]);
+    });
+  }
 
   test('phone menu: a tap works before the panel has risen', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });

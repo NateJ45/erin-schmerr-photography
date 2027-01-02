@@ -19,8 +19,8 @@
 // it (the italic swap is Radaville's, details.so/inspo/radaville-uugkpt); "Get in touch"
 // fills with wine from below; and a "Menu" button with a rolling label and a turning mark
 // opens the full-screen jewel menu (MobileNav.astro) at every width. Over the home page's
-// cinema the bar is see-through: paper words on the photo under a soft scrim, the paper
-// wordmark (logo-dark.svg) in place of the ink one. Once the opening frame has scrolled up
+// cinema the bar is see-through: paper words on the photo under a soft scrim, the same
+// wordmark in white instead of ink. Once the opening frame has scrolled up
 // under it the bar turns solid paper again (data-over, set by the script at the foot).
 //
 // Rule 4: every link is server-rendered here, dropdown groups are native <details>.
@@ -33,16 +33,15 @@
 // siteSettings is optional. Defaults render cleanly before Sanity is wired up.
 
 import { BOOK_LABEL } from '@/data/booking-label';
-import { getImage } from 'astro:assets';
 import { site } from '@/data/site';
 import MobileNav from './MobileNav.astro';
 import Wordmark from './Wordmark.astro';
 import { ChevronDown } from 'lucide-react';
-import logoDarkAsset from '@/assets/logo-dark.svg';
 import { publicPath } from '@/lib/page-path';
 import { mergePageSwitches } from '@/lib/page-switches';
 import { getNavPages } from '@/lib/queries';
 import { resolveSiteSettings, type RawChromeSettings } from '@/lib/siteSettings';
+import { resolveSocialLinks, type RawSocialSettings } from '@/lib/social-links';
 import { phoneMenuGroups } from '@/lib/wayfinding';
 import { placeBlockLines } from '@/lib/place-block';
 import { urlFor } from '@/lib/sanity';
@@ -50,24 +49,20 @@ import SearchButton from './search/SearchButton.astro';
 import SiteSearch from './search/SiteSearch.astro';
 import { getDarkroomData } from './darkroom/chrome-data';
 
-// The white outlined wordmark (scripts/build-wordmark.mjs), for the phone menu's dark ground.
-const logoDarkImg = await getImage({ src: logoDarkAsset });
-
 interface Props {
   siteSettings?:
-    | (RawChromeSettings & {
-        siteName?: string;
-        title?: string;
-        tagline?: string;
-        email?: string;
-        phone?: string;
-        socialInstagram?: string;
-        socialFacebook?: string;
-        availabilityStatus?: string;
-        serviceAreas?: (string | null)[] | null;
-        city?: string | null;
-        state?: string | null;
-      })
+    | (RawChromeSettings &
+        RawSocialSettings & {
+          siteName?: string;
+          title?: string;
+          tagline?: string;
+          email?: string;
+          phone?: string;
+          availabilityStatus?: string;
+          serviceAreas?: (string | null)[] | null;
+          city?: string | null;
+          state?: string | null;
+        })
     | null;
 }
 
@@ -110,15 +105,14 @@ const mobileNavSettings = siteSettings
       tagline: siteSettings.tagline,
       email: chrome.showEmail ? siteSettings.email : undefined,
       phone: siteSettings.phone,
-      socialInstagram: chrome.showSocials ? siteSettings.socialInstagram : undefined,
-      socialFacebook: chrome.showSocials ? siteSettings.socialFacebook : undefined,
+      socials: chrome.showSocials ? resolveSocialLinks(siteSettings) : [],
     }
   : null;
 
 // The menu from Sanity (Site settings > Navigation), plus pages switched into it (card 187).
 const NAV_ITEMS = mergePageSwitches(chrome.headerNav, [], await getNavPages()).nav;
 
-// The phone menu's photo frame: her featured story covers (read once per build).
+// The phone menu's photo frame: each page's own opening photograph (read once per build).
 const chromeData = await getDarkroomData();
 
 const pathname = publicPath(Astro.url.pathname);
@@ -259,7 +253,6 @@ function isGroupActive(items: { href: string }[]) {
         current={pathname}
         frames={chromeData.covers}
         pagePrints={chromeData.pagePrints}
-        logoSrc={logoDarkImg.src}
         place={placeLines}
       />
     </div>
