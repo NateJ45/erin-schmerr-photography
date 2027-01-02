@@ -221,9 +221,7 @@ export function parseSanityAssetDimensions(
   // the two-key reference this used to name. Only `_ref` / `_id` and the crop are read: a
   // crop set in the Studio is already in the address urlFor() builds, so the size follows it.
   source:
-    | { asset?: { _ref?: string; _id?: string } | null; crop?: PhotoCrop | null }
-    | null
-    | undefined,
+    { asset?: { _ref?: string; _id?: string } | null; crop?: PhotoCrop | null } | null | undefined,
 ): { width: number; height: number } | null {
   const ref = source?.asset?._ref ?? source?.asset?._id;
   if (!ref) return null;
