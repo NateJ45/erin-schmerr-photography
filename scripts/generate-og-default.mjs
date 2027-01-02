@@ -17,10 +17,7 @@ const card = {
   theme: OG_THEME,
 };
 const outPath = resolve(root, 'public/og-default.png');
-writeFileSync(
-  outPath,
-  await renderOgHtml(ogCardHtml(card), { type: 'png', theme: OG_THEME }),
-);
+writeFileSync(outPath, await renderOgHtml(ogCardHtml(card), { type: 'png', theme: OG_THEME }));
 const result = { outPath, width: 1200, height: 630 };
 
 // Not optional: the renderer holds one chromium open for the whole run and

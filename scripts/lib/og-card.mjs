@@ -41,12 +41,12 @@ const NAME = siteName();
 /** The card's HTML. Pure: the same request always gives the same HTML (and so the same hash). */
 export function cardHtml({ title, kicker, home = false, mark }) {
   return ogCardHtml({
-      wordmark: NAME || title,
-      tagline: NAME ? title : '',
-      kicker: home ? undefined : kicker,
-      mark,
-      theme: OG_THEME,
-    });
+    wordmark: NAME || title,
+    tagline: NAME ? title : '',
+    kicker: home ? undefined : kicker,
+    mark,
+    theme: OG_THEME,
+  });
 }
 
 /** Draw the HTML from cardHtml to an image buffer. */
