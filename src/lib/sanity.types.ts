@@ -2057,6 +2057,7 @@ export type SessionOffers = {
   heading?: string;
   intro?: string;
   offers?: Array<{
+    confirmed?: boolean;
     kicker?: string;
     name?: string;
     line?: string;
@@ -2064,6 +2065,7 @@ export type SessionOffers = {
     includes?: Array<string>;
     fromLabel?: string;
     from?: string;
+    tiersConfirmed?: boolean;
     tiers?: Array<{
       name?: string;
       line?: string;
@@ -2173,6 +2175,7 @@ export type HeirloomsSpec = {
     _key: string;
   }>;
   sizesHeading?: string;
+  sizesConfirmed?: boolean;
   sizes?: Array<{
     name?: string;
     dims?: string;
@@ -2209,6 +2212,7 @@ export type SessionExperience = {
     _type: 'image';
   };
   steps?: Array<{
+    confirmed?: boolean;
     title?: string;
     when?: string;
     body?: string;
@@ -3459,6 +3463,11 @@ export type ContactPage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  answerReply?: string;
+  answerConsultation?: string;
+  answerSittingLength?: string;
+  answerHairMakeup?: string;
+  answerViewing?: string;
   seoTitle?: string;
   seoDescription?: string;
   seoImage?: {

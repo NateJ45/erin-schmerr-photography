@@ -106,6 +106,17 @@
   gap: clamp(2rem, 5vw, 5rem);
   padding-block: var(--spacing-section-md) var(--spacing-section-lg);
 }
+/* No sizes to show yet: the pieces take the whole width, two across. */
+.sx-heir__detail--pieces {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 48rem) {
+  .sx-heir__detail--pieces > .e-lines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
 .sx-specs {
   display: flex;
   flex-wrap: wrap;

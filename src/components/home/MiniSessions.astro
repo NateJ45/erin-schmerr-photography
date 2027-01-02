@@ -4,11 +4,18 @@
 // photo tiles (after Jovana Rikalo's workshop tiles). Each tile is ONE link (2026-12-06) into the
 // request for that session (sessionBookingHref): a tall photo with a status chip in its corner
 // (Spots open in rose, Fully booked in ink, Waitlist in white; derived from bookingStatus,
-// rule 13), then the name, the date and what the click does. The photo eases in a little on hover. SELF_CONTAINED: plain cream ground (rule 9).
+// rule 13), then the name, the date and what the click does. The photo eases in a little on hover.
+//
+// A tile shows once it has a real date (2027-01-01). One with a date and no photograph draws the
+// date itself, large, never a stock picture of somebody else's mini. With no dated tile at all
+// the block becomes two lines and a quiet button: minis run a few dates a year, ask for the next.
+// SELF_CONTAINED: plain cream ground (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { sessionBookingHref } from '@/lib/booking-link';
 import { BOOK_LABEL } from '@/data/booking-label';
 import { STAND_IN_MINIS } from '@/lib/family-placeholders';
+import { inPreview, publicText, wordsFor } from '@/lib/public-words';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
 
@@ -34,39 +41,72 @@ const ACTION = {
   booked: 'Ask about the next date',
   list: 'Join the waitlist',
 } as const;
+
+const preview = inPreview(Astro.url);
+const say = wordsFor(Astro.url);
+const all = tiles ?? [];
+const shown = all.filter((t) => preview || publicText(t.when)).slice(0, 3);
+const waiting = !all.length || all.some((t) => !publicText(t.when) || !t.image?.asset);
 ---
 
-<section class="minis" id="minis" aria-labelledby={headingId}>
-  <h2 id={headingId} class="minis__title">
-    {heading}
-  </h2>
-  {intro && <p class="minis__intro">{intro}</p>}
-  <ul class="minis__tiles">
-    {(tiles ?? []).slice(0, 3).map((t, i) => {
-      const status = t.bookingStatus ?? 'list';
-      const href = sessionBookingHref(t.title);
-      return (
-        <li class="minis__tile">
-          <a class="minis__link" href={href}>
-            <div class="minis__ph">
-              <FamilyPhoto
-                image={t.image}
-                standIn={STAND_IN_MINIS[i % STAND_IN_MINIS.length]}
-                width={520}
-                sizes="(min-width: 48rem) 30vw, 100vw"
-              />
-              <span class="minis__tag" data-status={status}>
-                {CHIP[status]}
+{shown.length > 0 ? (
+  <section class="minis" id="minis" aria-labelledby={headingId}>
+    <h2 id={headingId} class="minis__title">
+      {heading}
+    </h2>
+    {say(intro) && <p class="minis__intro">{intro}</p>}
+    {waiting && <Gap id="mini-dates" />}
+    <ul class="minis__tiles" data-count={shown.length}>
+      {shown.map((t, i) => {
+        const status = t.bookingStatus ?? 'list';
+        const title = say(t.title) ?? 'Mini session';
+        return (
+          <li class="minis__tile">
+            <a class="minis__link" href={sessionBookingHref(title)}>
+              <div class:list={['minis__ph', !t.image?.asset && !preview && 'minis__ph--date']}>
+                {t.image?.asset || preview ? (
+                  <FamilyPhoto
+                    image={t.image}
+                    standIn={STAND_IN_MINIS[i % STAND_IN_MINIS.length]}
+                    width={520}
+                    sizes="(min-width: 48rem) 30vw, 100vw"
+                  />
+                ) : (
+                  <span class="minis__date" aria-hidden="true">
+                    {t.when}
+                  </span>
+                )}
+                <span class="minis__tag" data-status={status}>
+                  {CHIP[status]}
+                </span>
+              </div>
+              <h3>{title}</h3>
+              {say(t.when) && <p>{t.when}</p>}
+              <span class="minis__act" data-status={status}>
+                {ACTION[status]}
               </span>
-            </div>
-            <h3>{t.title}</h3>
-            {t.when && <p>{t.when}</p>}
-            <span class="minis__act" data-status={status}>
-              {ACTION[status]}
-            </span>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
-</section>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+) : (
+  <section class="minis minis--none" id="minis" aria-labelledby={headingId}>
+    <div class="minis__none split mx-auto max-w-content px-m">
+      <h2 id={headingId} class="minis__title">
+        {heading}
+        <span class="minis__pen">a few dates a year</span>
+      </h2>
+      <div class="minis__next">
+        <p class="minis__intro">
+          {say(intro) ?? 'I run mini sessions on a few dates a year.'} The next ones will be here as
+          soon as they are set.
+        </p>
+        <a class="fam-pill fam-pill--ghost" href={sessionBookingHref('Mini session')}>
+          Ask about the next dates
+        </a>
+      </div>
+    </div>
+  </section>
+)}

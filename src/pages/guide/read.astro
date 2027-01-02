@@ -8,7 +8,7 @@
 // Direction E (2026-12-02, PR E; replaced the 2026-11-20 magazine feature): a quiet page.
 // A cream masthead (Marcellus title, a few words in the pen script, the dek, the chapter list),
 // then one reading column: each chapter's number, title and lede, one photograph, and its
-// notes as ruled rows. Notes only she can confirm say "To confirm:" (no italic). It closes on
+// notes as ruled rows. A note that waits for one of her answers is left out. It closes on
 // the page's one sage panel and its one rose pill, "Reserve a complimentary consultation"
 // (rose because it books); it is the page's [data-final-cta], so the footer's own
 // consultation band steps aside. Photos: featured story covers, else labelled stand-ins
@@ -18,8 +18,8 @@ import { BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
-import { getSiteSettings } from '@/lib/queries';
-import { GUIDE } from '@/data/sitting-guide';
+import { getAnswers, getSiteSettings } from '@/lib/queries';
+import { GUIDE, guideChapters } from '@/data/sitting-guide';
 import { STAND_IN_MINIS } from '@/lib/family-placeholders';
 import type { PortfolioPhoto } from '@/lib/portfolio';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
@@ -36,6 +36,7 @@ const pic = (i: number) =>
     ? (covers[i % covers.length] as SanityImageObject)
     : null;
 const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
+const chapters = guideChapters(await getAnswers());
 ---
 
 <BaseLayout
@@ -56,7 +57,7 @@ const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
     <div class="q-col">
       <nav aria-label="Chapters">
         <ol class="qr-toc">
-          {GUIDE.chapters.map((c) => (
+          {chapters.map((c) => (
             <li>
               <a href={`#${c.id}`}>
                 <span>{c.numeral}</span>
@@ -67,7 +68,7 @@ const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
         </ol>
       </nav>
 
-      {GUIDE.chapters.map((c, i) => {
+      {chapters.map((c, i) => {
         const p = pic(i);
         return (
           <section class="qr-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
@@ -98,7 +99,7 @@ const standIns = [...STAND_IN_MINIS, 'p12', 'p07'];
             </div>
             <ul class="qr-notes">
               {c.notes.map((n) => (
-                <li class:list={['qr-note', n.placeholder && 'qr-note--ph']}>
+                <li class="qr-note">
                   <h3 class="qr-note__heading">{n.heading}</h3>
                   <p class="qr-note__body">{n.body}</p>
                 </li>

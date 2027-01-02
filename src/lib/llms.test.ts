@@ -94,6 +94,32 @@ test('llms-full.txt: the words inlined, placeholder answers left out', () => {
   assert.doesNotMatch(full, /placeholder|Studio Starter|example\.com/i);
 });
 
+test('llms-full.txt says no more than the Sessions page does', () => {
+  const full = buildLlmsFull({
+    ...data,
+    sessionsSections: [
+      {
+        _type: 'sessionExperience',
+        heading: 'The experience',
+        steps: [
+          { title: 'The consultation', body: 'We talk first.' },
+          { title: 'Hair and makeup', body: 'A chair before the camera.', confirmed: false },
+          { title: 'The viewing', body: 'Placeholder: how it goes.' },
+        ],
+      },
+      {
+        _type: 'sessionTeam',
+        heading: 'The team',
+        members: [{ person: { name: 'Stylist name' } }],
+      },
+      { _type: 'richTextSection', heading: 'A hidden block', hidden: true },
+    ],
+  });
+  assert.ok(full.includes('- The consultation: We talk first.'));
+  assert.match(full, /^- The viewing$/m);
+  assert.doesNotMatch(full, /Hair and makeup|The team|A hidden block|placeholder/i);
+});
+
 test('realText skips the starter and seed stand-ins', () => {
   for (const v of [
     'About Studio Starter - replace this title',

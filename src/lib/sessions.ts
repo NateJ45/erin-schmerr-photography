@@ -5,6 +5,7 @@
 // sessions.test.ts. Every string is stega-cleaned before it is compared, so the
 // draft preview takes the same branch as the live page.
 import { stegaClean } from '@sanity/client/stega';
+import { publicText } from './public-words.ts';
 
 const clean = (v: unknown): string => (typeof v === 'string' ? stegaClean(v).trim() : '');
 
@@ -103,3 +104,29 @@ export function signatureIndex(steps: { signature?: boolean | null }[] | null | 
 export function roman(n: number): string {
   return ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
 }
+
+/** An offer on the Sessions page, as far as its price goes. */
+export interface PricedOffer {
+  name?: string | null;
+  from?: string | null;
+  confirmed?: boolean | null;
+}
+
+/**
+ * What a session starts at, looked up by its name, so the price is typed once (on the Sessions
+ * page) and the home page's row says the same. Empty until it is typed; never a figure from code.
+ */
+export function priceFor(
+  offers: readonly PricedOffer[] | null | undefined,
+  name: string | null | undefined,
+): string {
+  const wanted = clean(name).toLowerCase();
+  const offer = wanted
+    ? (offers ?? []).find((o) => o?.confirmed !== false && clean(o?.name).toLowerCase() === wanted)
+    : undefined;
+  return publicText(offer?.from) ? figure(offer?.from) : '';
+}
+
+/** "from $450", without saying "from" twice when she typed it herself. */
+export const fromPrice = (price: string): string =>
+  !price || /^from\b/i.test(price) ? price : `from ${price}`;

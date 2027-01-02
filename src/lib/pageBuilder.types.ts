@@ -431,6 +431,9 @@ export interface ContactFormSettings {
   bookingPortrait?: SanityImageObject | null;
   bookingThanksNote?: string | null;
   bookingSignature?: string | null;
+  /** Her answers (src/lib/answers.ts): each empty until she types it. */
+  answerReply?: string | null;
+  answerConsultation?: string | null;
 }
 /** contactFormSection: the contact form and its sidebar. */
 export interface ProjectedContactFormSection {
@@ -705,6 +708,8 @@ export interface ProjectedSessionExperienceSection {
         body?: string;
         photo?: SanityImageObject | null;
         signature?: boolean;
+        /** "This step is right". Off: the Studio's preview only (public-words.ts). */
+        confirmed?: boolean;
       }[]
     | null;
   signatureLabel?: string;
@@ -727,6 +732,8 @@ export interface ProjectedHeirloomsSpecSection {
       }[]
     | null;
   sizesHeading?: string;
+  /** false: waiting for Erin, so left off the public page (public-words.ts). */
+  sizesConfirmed?: boolean;
   sizes?:
     | {
         _key: string;
@@ -776,6 +783,9 @@ export interface ProjectedSessionOffersSection {
   offers?:
     | {
         _key: string;
+        /** false: waiting for Erin, so left off the public page (public-words.ts). */
+        confirmed?: boolean;
+        tiersConfirmed?: boolean;
         kicker?: string;
         name?: string;
         line?: string;

@@ -1,10 +1,13 @@
 // scaffold-file: sessions
 // Safe to edit by hand
-// The Sessions page as it is meant to be composed, in fixed placeholder data,
-// for /styleguide/sessions/ (and its Playwright spec). Every line of copy
-// reads as a placeholder for the photographer's own words, and no money figure
-// appears anywhere: "Investment from" is left empty on purpose, so the row
-// stays hidden, exactly as it does on the live page until she types one in.
+// The Sessions page as it is meant to be composed, in fixed sample data, for
+// /styleguide/sessions/ (and its Playwright spec). No money figure appears
+// anywhere: the one price reads "your price".
+//
+// ONE of each unfinished thing is in here on purpose, so the spec can prove a
+// visitor never sees it (src/lib/public-words.ts): an offer and a step switched
+// off, prices left empty, a paper still to be named, a teammate with no name, a
+// question with no answer.
 //
 // The photos are the dataset's licence-free placeholder images (placeholder-*
 // assets, already public in the snapshot), referenced by asset id only.
@@ -43,8 +46,7 @@ export const SESSIONS_FIXTURE = [
     eyebrow: 'Sessions',
     line: 'Every sitting begins with a story.',
     turn: 'a story',
-    intro:
-      'Placeholder: a sentence or two on what a sitting with you feels like and who it is for.',
+    intro: 'A sentence or two on what a sitting feels like, and who it is for.',
     photo: photo(PORTRAIT[0], ph),
   },
   {
@@ -52,17 +54,18 @@ export const SESSIONS_FIXTURE = [
     _key: 'fx-experience',
     eyebrow: 'How it goes',
     heading: 'The experience',
-    intro: 'Placeholder: one line on how long it takes from the first call to the wall.',
+    intro: 'One line, from the first conversation to the wall.',
     photo: photo(PORTRAIT[3], ph),
     signatureLabel: 'The signature moment',
     steps: [
-      ['consult', 'First', 'The consultation call', 'Placeholder: how the first call goes.'],
-      ['style', 'Before the day', 'Style guide and wardrobe', 'Placeholder: planning the look.'],
-      ['hair', 'On the day', 'Hair and makeup', 'Placeholder: the chair before the camera.'],
-      ['sitting', '', 'The sitting', 'Placeholder: what the day is like.'],
-      ['reveal', 'When they are ready', 'The reveal', 'Placeholder: the big screen.'],
-      ['delivery', 'Last', 'Framed art, delivered', 'Placeholder: when the art arrives.'],
+      ['consult', 'First', 'The consultation', 'How the first conversation goes.'],
+      ['style', 'Before the day', 'Style guide and wardrobe', 'How the look is planned.'],
+      ['hair', 'On the day', 'Hair and makeup', 'A step that is switched off.'],
+      ['sitting', '', 'The sitting', 'What the day is like.'],
+      ['reveal', 'When they are ready', 'The viewing', 'How you look at them together.'],
+      ['delivery', 'Last', 'Made to keep', 'What the portraits become.'],
     ].map(([k, when, title, body], i) => ({
+      confirmed: k !== 'hair',
       _key: k,
       _type: 'experienceStep',
       when,
@@ -77,7 +80,7 @@ export const SESSIONS_FIXTURE = [
     _key: 'fx-offers',
     eyebrow: 'Sessions',
     heading: 'Three ways in',
-    intro: 'Placeholder: one line on choosing where to begin.',
+    intro: 'One line on choosing where to begin.',
     featuredLabel: 'Most chosen',
     askLabel: 'Ask about this session',
     offers: [
@@ -86,24 +89,24 @@ export const SESSIONS_FIXTURE = [
         _type: 'sessionOffer',
         kicker: 'For families and couples',
         name: 'Portrait and family',
-        line: 'Placeholder: an heirloom sitting, finished as wall art and albums.',
+        line: 'An heirloom sitting, finished as wall art and albums.',
         photo: photo(PORTRAIT[1], ph),
-        includes: ['The consultation call', 'Hair and makeup', 'Your reveal, in person'],
+        includes: ['The consultation', 'A style guide', 'Your viewing, in person'],
         fromLabel: 'Sessions from',
-        from: '',
+        from: 'your price',
       },
       {
         _key: 'creative',
         _type: 'sessionOffer',
         kicker: 'For models, artists and brands',
         name: 'Creative',
-        line: 'Placeholder: editorial and conceptual work, in three tiers.',
+        line: 'Editorial and conceptual work, in three tiers.',
         photo: photo(PORTRAIT[2], ph),
         from: '',
         tiers: [
-          ['test', 'Test', 'Placeholder: one focused look.', false],
-          ['editorial', 'Editorial', 'Placeholder: a whole story, made to be published.', true],
-          ['commission', 'Fine-art commission', 'Placeholder: a piece built from nothing.', false],
+          ['one', 'One look', 'One focused look.', false],
+          ['editorial', 'Editorial', 'A whole story, made to be published.', true],
+          ['commission', 'Fine-art commission', 'A piece built from nothing.', false],
         ].map(([k, name, line, featured]) => ({
           _key: k as string,
           _type: 'offerTier',
@@ -125,10 +128,18 @@ export const SESSIONS_FIXTURE = [
         _type: 'sessionOffer',
         kicker: 'For new faces',
         name: 'Digitals',
-        line: 'Placeholder: the simple pictures an agency asks for.',
+        line: 'The simple pictures an agency asks for.',
         photo: photo(PORTRAIT[4], ph),
         includes: ['Natural light', 'Front, profile and full length'],
-        from: '',
+        from: '$[price]',
+      },
+      {
+        _key: 'held',
+        _type: 'sessionOffer',
+        confirmed: false,
+        name: 'Not offered yet',
+        line: 'An offer that is switched off.',
+        from: 'your price',
       },
     ],
   },
@@ -137,13 +148,13 @@ export const SESSIONS_FIXTURE = [
     _key: 'fx-note',
     heading: 'A note on investment',
     body: [
-      para('n1', 'Placeholder: a warm paragraph on how you think about the investment.'),
-      para('n2', 'Placeholder: a second paragraph on what it includes and how to ask.'),
+      para('n1', 'A warm paragraph on how you think about the investment.'),
+      para('n2', 'A second paragraph on what it includes and how to ask.'),
     ],
-    signature: 'Placeholder',
+    signature: 'Erin',
     range: '',
     fee: '',
-    feeNote: 'Placeholder: what the session fee covers.',
+    feeNote: 'What the session fee covers.',
     financingNote: 'Placeholder: a line on payment plans.',
   },
   {
@@ -151,7 +162,7 @@ export const SESSIONS_FIXTURE = [
     _key: 'fx-heirlooms',
     eyebrow: 'Made to be handed down',
     heading: 'Heirlooms',
-    intro: 'Placeholder: a sentence on why the work is printed.',
+    intro: 'A sentence on why the work is printed.',
     sizes: [
       ['mini', 'Mini', 8, 10],
       ['classic', 'Classic', 16, 20],
@@ -162,7 +173,7 @@ export const SESSIONS_FIXTURE = [
       _type: 'wallSize',
       name,
       dims: `${width} x ${height} in`,
-      feeling: 'Placeholder: how it feels on a wall.',
+      feeling: 'How it feels on a wall.',
       width,
       height,
     })),
@@ -172,11 +183,11 @@ export const SESSIONS_FIXTURE = [
         _type: 'heirloomPiece',
         kind: 'Wall art',
         name: 'The framed portrait',
-        body: 'Placeholder: what the piece is and who makes it.',
+        body: 'What the piece is and who makes it.',
         specs: [
           { _key: 'p', _type: 'heirloomSpec', label: 'Paper', value: 'Placeholder' },
-          { _key: 's', _type: 'heirloomSpec', label: 'Frame', value: 'Placeholder' },
-          { _key: 'f', _type: 'heirloomSpec', label: 'Finish', value: 'Placeholder' },
+          { _key: 's', _type: 'heirloomSpec', label: 'Frame', value: 'A sample frame' },
+          { _key: 'f', _type: 'heirloomSpec', label: 'Finish', value: 'A sample finish' },
         ],
         photos: [{ _key: 'a', ...photo(PORTRAIT[5], ph) }],
       },
@@ -185,17 +196,17 @@ export const SESSIONS_FIXTURE = [
         _type: 'heirloomPiece',
         kind: 'Album',
         name: 'The heirloom album',
-        body: 'Placeholder: what the album is, and how it is bound.',
+        body: 'What the album is, and how it is bound.',
         specs: [
           { _key: 'p', _type: 'heirloomSpec', label: 'Pages', value: 'Placeholder' },
-          { _key: 's', _type: 'heirloomSpec', label: 'Size', value: 'Placeholder' },
+          { _key: 's', _type: 'heirloomSpec', label: 'Size', value: 'A sample size' },
         ],
         photos: [{ _key: 'a', ...photo(PORTRAIT[1], ph) }],
       },
     ],
     walls: [
-      { _key: 'w1', ...photo(LANDSCAPE[0], ph), caption: 'Placeholder: a client’s wall' },
-      { _key: 'w2', ...photo(PORTRAIT[2], ph), caption: 'Placeholder: a client’s wall' },
+      { _key: 'w1', ...photo(LANDSCAPE[0], ph), caption: 'A client’s wall' },
+      { _key: 'w2', ...photo(PORTRAIT[2], ph), caption: 'A client’s wall' },
     ],
   },
   {
@@ -203,17 +214,17 @@ export const SESSIONS_FIXTURE = [
     _key: 'fx-team',
     eyebrow: 'Credits',
     heading: 'The team',
-    intro: 'Placeholder: a line on the people beside you.',
+    intro: 'A line on the people beside you.',
     members: [
-      ['hair', 'Hair', 'Hair stylist name'],
-      ['makeup', 'Makeup', 'Makeup artist name'],
+      ['hair', 'Hair', 'Sample Person'],
+      ['makeup', 'Makeup', 'Another Person'],
       ['styling', 'Styling', 'Stylist name'],
     ].map(([k, role, name]) => ({
       _key: k,
       _type: 'teamMember',
       role,
       person: { name },
-      line: 'Placeholder: a line about them.',
+      line: 'A line about them.',
     })),
   },
   {
@@ -229,18 +240,14 @@ export const SESSIONS_FIXTURE = [
       _key: k,
       _type: 'sessionWorry',
       worry,
-      reply: 'Placeholder: your answer, in a sentence or two.',
+      reply: 'Your answer, in a sentence or two.',
     })),
     heading: 'Questions',
     items: [
-      ['wear', 'What should I wear?', 'Placeholder: your guidance on wardrobe and styling.'],
-      [
-        'where',
-        'Where do sittings happen?',
-        'Placeholder: studio, outdoors, or a place you choose.',
-      ],
+      ['wear', 'What should I wear?', 'Your guidance on wardrobe and styling.'],
+      ['where', 'Where do sittings happen?', 'Outdoors, or a place you choose.'],
       ['long', 'How long until I see my portraits?', 'Placeholder: how many days or weeks.'],
-      ['book', 'How do I book?', 'Placeholder: send a message and we find a date.'],
+      ['book', 'How do I book?', 'Send a message and we find a date.'],
     ].map(([k, question, answer]) => ({
       _key: k,
       _type: 'sessionQuestion',
@@ -256,7 +263,7 @@ export const SESSIONS_FIXTURE = [
     word: 'Begin',
     photo: photo(PORTRAIT[3], ph),
     heading: 'Book a complimentary consultation',
-    body: 'Placeholder: a sentence inviting them to tell you who the portrait is for.',
+    body: 'A sentence inviting them to tell you who the portrait is for.',
     cta: { _type: 'ctaBlock', label: 'Book a consultation', href: '/contact/' },
     replyNote: 'Placeholder: how soon you reply.',
   },

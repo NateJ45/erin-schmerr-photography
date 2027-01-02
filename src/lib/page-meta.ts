@@ -14,9 +14,9 @@
 
 import { site } from '../data/site.ts';
 
-/** Words only the starter's or the seed's stand-in text uses. */
+/** Words only stand-in text uses: the starter's, the seed's, and the gaps left for Erin ("$[price]"). */
 export const PLACEHOLDER_TEXT =
-  /studio starter|studio journal|replace (this|it|me)\b|\(replace me\)|goes here|example\.(com|org)|lorem ipsum|^placeholder\b|placeholder (post|story|text)/i;
+  /studio starter|studio journal|replace (this|it|me)\b|\(replace me\)|goes here|example\.(com|org)|lorem ipsum|^placeholder\b|placeholder:|placeholder (post|story|text|quote)|\[(price|date|place|name|month|number|town)[^\]]*\]|^(client|stylist|hair stylist|makeup artist) name$/i;
 
 /** The value as a trimmed string when it is real text, else null. */
 export function realText(value: unknown): string | null {

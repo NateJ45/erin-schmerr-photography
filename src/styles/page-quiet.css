@@ -383,12 +383,6 @@ button.fam-pill {
   line-height: 1.7;
   color: var(--muted-foreground);
 }
-/* A note only Erin can confirm: says so in words, never in italic. */
-.qr-note--ph .qr-note__body::before {
-  content: 'To confirm: ';
-  font-weight: 600;
-  color: var(--foreground);
-}
 /* The close: the page's one sage panel and its one rose pill (it books). */
 .qr-close {
   margin-top: clamp(3rem, 7vw, 5rem);

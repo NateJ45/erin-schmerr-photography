@@ -9,6 +9,8 @@
 import { sanityFetch } from './sanity';
 import { buildableAddress } from './web-address';
 import type { PopupDoc } from './popup';
+import type { Answers } from './answers';
+import type { PricedOffer } from './sessions';
 
 // Common Portable Text + image projection shorthand
 export const IMAGE_PROJECTION = `{
@@ -61,7 +63,7 @@ const SECTION_ARMS = `
         schedulingLink, schedulingLinkLabel, availabilityNote,
         bookingSittings[]{ title, line, image${IMAGE_PROJECTION} },
         bookingPortrait${IMAGE_PROJECTION},
-        bookingThanksNote, bookingSignature
+        bookingThanksNote, bookingSignature, answerReply, answerConsultation
       }
     },
     // The form builder (card 194): the form's words only. The recipient's NAME is looked up for
@@ -520,10 +522,37 @@ export async function getContactPage() {
     bookingSittings[]{ title, line, image${IMAGE_PROJECTION} },
     bookingPortrait${IMAGE_PROJECTION},
     bookingThanksNote,
-    bookingSignature
+    bookingSignature,
+    answerReply, answerConsultation
   }`,
     {},
     null,
+  );
+}
+
+/**
+ * The five facts only Erin knows, typed once on the Booking page ("Your answers") and read by
+ * the sitting guide and the Sessions page (src/lib/answers.ts). Each is null until she types it.
+ */
+export async function getAnswers(): Promise<Answers> {
+  const found = await sanityFetch<Answers>(
+    `*[_type == "contactPage"][0]{
+    answerReply, answerConsultation, answerSittingLength, answerHairMakeup, answerViewing
+  }`,
+    {},
+    null,
+  );
+  return found ?? {};
+}
+
+/** What each session starts at, from the Sessions page's offers, for the home page's rows. */
+export async function getSessionPrices(): Promise<PricedOffer[]> {
+  return sanityFetch<PricedOffer>(
+    `*[_id == "page-sessions"][0].pageBuilder[_type == "sessionOffers" && hidden != true].offers[]{
+    name, from, confirmed
+  }`,
+    {},
+    [],
   );
 }
 

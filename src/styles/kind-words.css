@@ -71,6 +71,18 @@
   }
 }
 
+/* No portrait: the words take its column too. */
+.kw__row--words {
+  grid-template-areas: 'num' 'words';
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 48rem) {
+  .kw__row--words {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-areas: 'num words';
+  }
+}
+
 .kw__flag {
   margin: 0 0 1rem;
   color: var(--secondary-accent);

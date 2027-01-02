@@ -27,7 +27,7 @@ export const testimonial = defineType({
       validation: (Rule) => Rule.required(),
     }),
     // The Kind words block (kindWordsSection.ts, 2026-11-20) sets this under the name in small
-    // capitals, and shows a placeholder line over any quote not ticked Confirmed.
+    // capitals, and leaves out any quote not ticked Confirmed.
     defineField({
       name: 'sessionType',
       title: 'Kind of sitting (optional)',
@@ -41,7 +41,7 @@ export const testimonial = defineType({
       type: 'boolean',
       initialValue: false,
       description:
-        'Tick once these are the client\'s own words and they are happy to be quoted. Until then the site marks the quote "Placeholder".',
+        "Tick once these are the client's own words and they are happy to be quoted. Until then the website does not show the quote.",
       options: { canvasApp: { exclude: true } },
     }),
     defineField({

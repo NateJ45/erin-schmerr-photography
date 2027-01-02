@@ -4,17 +4,21 @@
 // Page-builder block `kindQuote` (kindWordsSection.ts, 2026-12-02): one family's words,
 // centred in Marcellus, with who and where under it in the rose handwriting face (direction E).
 // The words come from a Testimonial document (the one picked, or the first featured, then
-// newest; src/lib/kind-words.ts). One not ticked Confirmed carries the placeholder line above
-// it, so a stand-in never passes for a client. SELF_CONTAINED: plain cream ground (rule 9).
+// newest; src/lib/kind-words.ts). Until one is ticked Confirmed the public page has no quote at
+// all (2027-01-01); the Studio's preview shows the unconfirmed one with a line saying so.
+// SELF_CONTAINED: plain cream ground (rule 9).
 import { sanityFetch } from '@/lib/sanity';
 import {
+  confirmedQuotes,
   isPlaceholderQuote,
   kindWordsEntries,
   KIND_WORDS_PLACEHOLDER,
   type KindWordsDoc,
 } from '@/lib/kind-words';
+import Gap from '@/components/Gap.astro';
 import SanityImage from '@/components/SanityImage.astro';
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
+import { inPreview } from '@/lib/public-words';
 import '@/styles/home-families.css';
 
 // An optional photo (2026-12-06) sits beside the words on the shared .split grammar, the
@@ -32,32 +36,42 @@ const docs = await sanityFetch<KindWordsDoc>(
   {},
   [],
 );
-const entry = kindWordsEntries(docs, quote?._ref ? [quote] : null)[0];
-const text = entry?.quote?.trim() || 'Placeholder: a family in their own words.';
-const who = entry?.attribution?.trim() || 'Placeholder: a family in [town]';
+const preview = inPreview(Astro.url);
+// The one picked, if it is confirmed; else any confirmed quote; else (preview only) a stand-in.
+const picked = kindWordsEntries(docs, quote?._ref ? [quote] : null);
+const entry =
+  confirmedQuotes(picked)[0] ??
+  confirmedQuotes(kindWordsEntries(docs, null))[0] ??
+  (preview ? picked[0] : undefined);
+const text = entry?.quote?.trim() ?? '';
+const who = entry?.attribution?.trim();
 const placeholder = entry ? isPlaceholderQuote(entry) : true;
 ---
 
-<section class:list={['kq', hasPhoto && 'kq--photo']} aria-labelledby={headingId}>
-  <h2 id={headingId} class="sr-only">
-    Kind words
-  </h2>
-  {placeholder && entry && <p class="kq__marker">{KIND_WORDS_PLACEHOLDER}</p>}
-  <div class:list={[hasPhoto && 'split split--media-first kq__split']}>
-    {hasPhoto && photo && (
-      <div class="kq__ph">
-        <SanityImage
-          source={photo}
-          width={520}
-          sizes="(min-width: 64rem) 36vw, 90vw"
-          quality={70}
-          class="fam-photo"
-        />
-      </div>
-    )}
-    <figure>
-      <blockquote>{text.replace(/^["“]|["”]$/g, '')}</blockquote>
-      <figcaption>{who}</figcaption>
-    </figure>
-  </div>
-</section>
+{!entry && <Gap id="kind-words" />}
+{entry && (
+  <section class:list={['kq', hasPhoto && 'kq--photo']} aria-labelledby={headingId}>
+    <h2 id={headingId} class="sr-only">
+      Kind words
+    </h2>
+    {placeholder && <p class="kq__marker">{KIND_WORDS_PLACEHOLDER}</p>}
+    {placeholder && <Gap id="kind-words" />}
+    <div class:list={[hasPhoto && 'split split--media-first kq__split']}>
+      {hasPhoto && photo && (
+        <div class="kq__ph">
+          <SanityImage
+            source={photo}
+            width={520}
+            sizes="(min-width: 64rem) 36vw, 90vw"
+            quality={70}
+            class="fam-photo"
+          />
+        </div>
+      )}
+      <figure>
+        <blockquote>{text.replace(/^["“]|["”]$/g, '')}</blockquote>
+        {who && <figcaption>{who}</figcaption>}
+      </figure>
+    </div>
+  </section>
+)}

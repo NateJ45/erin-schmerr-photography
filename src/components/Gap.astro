@@ -1,0 +1,51 @@
+---
+// Safe to edit by hand
+// A gap that waits for Erin, drawn in the Studio's Live preview ONLY (2027-01-01). The public
+// page leaves the line or the block out; here its place is marked, in the same words as the
+// list on the Studio Home (src/lib/still-needed.ts). Clicking it opens the block it sits in,
+// like anything else in the preview. A test keeps every id here on that list.
+import { needTitle, type NeedId } from '@/lib/still-needed';
+import { inPreview } from '@/lib/public-words';
+
+interface Props {
+  id: NeedId;
+  /** 'li' inside a list, 'span' inside a sentence. */
+  as?: 'p' | 'li' | 'span' | 'div';
+}
+
+const { id, as: Tag = 'p' } = Astro.props;
+const show = inPreview(Astro.url);
+---
+
+{show && (
+  <Tag class="gap" data-gap={id}>
+    <b>Still needed</b> {needTitle(id)}
+  </Tag>
+)}
+
+<style>
+  /* Its own ground and ink, so it reads over a photograph, on cream and on the sage panel. */
+  .gap {
+    display: block;
+    width: fit-content;
+    max-width: 46ch;
+    margin: 0.75rem 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px dashed #8a7c6c;
+    background: #fbf8f3;
+    color: #2a2420;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-align: left;
+    text-shadow: none;
+    text-transform: none;
+  }
+  .gap b {
+    display: block;
+    color: #5d534b;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+</style>

@@ -3,7 +3,12 @@
 // Pins the Kind words block's choice and order of quotes, and its placeholder rule.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { isPlaceholderQuote, kindWordsEntries, KIND_WORDS_MAX } from './kind-words.ts';
+import {
+  confirmedQuotes,
+  isPlaceholderQuote,
+  kindWordsEntries,
+  KIND_WORDS_MAX,
+} from './kind-words.ts';
 
 const doc = (id: string, extra: Record<string, unknown> = {}) => ({
   _id: id,
@@ -49,6 +54,14 @@ describe('isPlaceholderQuote', () => {
     assert.equal(isPlaceholderQuote({ quote: 'Real words', confirmed: false }), true);
     assert.equal(isPlaceholderQuote({ quote: 'Real words' }), true);
     assert.equal(isPlaceholderQuote({ quote: 'Real words', confirmed: true }), false);
+  });
+
+  it('a visitor reads confirmed quotes and nothing else', () => {
+    const docs = [doc('a', { confirmed: true }), doc('b'), doc('c', { confirmed: false })];
+    assert.deepEqual(
+      confirmedQuotes(docs).map((d) => d._id),
+      ['a'],
+    );
   });
 
   it('stays a placeholder while the words are still the seeded stand-in', () => {

@@ -7,7 +7,7 @@
 // writes), rendered through the real SectionRenderer, so the page can be seen
 // and tested before the photographer's own words and photos are typed into the
 // Studio. tests/sessions.spec.ts drives it (rewritten for phase 2,
-// 2026-11-20). Placeholder copy only; no money figure. noindex, out of the sitemap
+// 2026-11-20). Sample copy only; no money figure. noindex, out of the sitemap
 // ('/styleguide' is filtered in astro.config.mjs) and under a reserved slug,
 // like the other walls.
 
@@ -19,7 +19,7 @@ import { SESSIONS_FIXTURE } from '@/lib/sessions-fixture';
 
 <BaseLayout
   title={`Sessions page, fixed data | ${site.name}`}
-  description="The Sessions page in placeholder data. Not for visitors."
+  description="The Sessions page in sample data. Not for visitors."
   noindex
 >
   <SectionRenderer sections={SESSIONS_FIXTURE} idPrefix="sx" />

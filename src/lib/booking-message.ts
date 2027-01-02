@@ -28,7 +28,7 @@ export const isKind = (v: unknown): v is BookingKind =>
 /** The fixed choices offered as chips. Free text everywhere else. */
 export const BOOKING_CHOICES = {
   included: ['Parents', 'Children', 'Grandparents', 'Brothers and sisters', 'A pet'],
-  setting: ['In the studio', 'On location', 'Not sure yet'],
+  setting: ['Outdoors', 'At our home', 'Not sure yet'],
   wall: ['One large piece', 'A small group', 'An album', 'Not sure yet'],
   agency: ['New face', 'Signed with an agency', 'Freelance'],
   goal: ['Agency submission', 'Comp card', 'Brand or campaign', 'Something else'],
@@ -46,7 +46,7 @@ interface Question {
 export const BOOKING_QUESTIONS: readonly Question[] = [
   { name: 'childrenAges', label: 'Children’s ages', kinds: ['family'], max: 120 },
   { name: 'included', label: 'Who is included', kinds: ['family'], max: 200 },
-  { name: 'setting', label: 'Studio or location', kinds: ['family'], max: 60 },
+  { name: 'setting', label: 'Outdoors or at home', kinds: ['family'], max: 60 },
   { name: 'hang', label: 'Where the portraits will hang', kinds: ['family'], max: 200 },
   { name: 'occasion', label: 'The occasion', kinds: ['portrait'], max: 200 },
   { name: 'wall', label: 'On the wall', kinds: ['portrait'], max: 60 },

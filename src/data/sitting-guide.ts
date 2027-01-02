@@ -3,20 +3,22 @@
 // what to expect, the lead magnet offered on /guide/ and read in full on /guide/read/.
 //
 // DRAFT COPY IN ERIN'S VOICE, written for her to approve or rewrite. Nothing here is copied
-// from another photographer. Every line that states a fact only she can confirm (what is
-// included, how long a sitting runs, when the portraits are seen) is a `placeholder: true`
-// note, which the pages print visibly as "Placeholder:" until she supplies it (docs/PENDING.md,
-// "The sitting guide"). No prices or figures, ever (they live in Sanity only).
+// from another photographer. A fact only she knows (how long a session runs, hair and makeup,
+// when the photographs are seen) is never written here: the note names the `answer` she types
+// in the Studio (src/lib/answers.ts), and with no answer the note leaves itself out. Read the
+// guide through guideChapters(), never GUIDE.chapters alone. No prices or figures, ever.
 //
 // It is code rather than a Studio document on purpose for now: one long piece, edited rarely,
 // and the pages, the email and the invitation all read the same file. If she wants to edit it
 // herself, it moves to a singleton later.
+import { answerText, type AnswerKey, type Answers } from '../lib/answers.ts';
 
 export interface GuideNote {
   heading: string;
+  /** The words. Empty when the note is only her answer. */
   body: string;
-  /** A fact only Erin can confirm: printed as a labelled placeholder. */
-  placeholder?: boolean;
+  /** Her own answer, added after the words once she has typed it. */
+  answer?: AnswerKey;
 }
 
 export interface GuideChapter {
@@ -46,29 +48,28 @@ export const GUIDE = {
       lede: 'Start from a feeling, not an outfit, and let the clothes follow.',
       notes: [
         {
-          heading: 'Begin with the story',
-          body: 'Tell me the decade, the film or the book you keep coming back to, and we will build the clothes from there. A 1950s kitchen asks for something very different from a fairy-tale wood.',
+          heading: 'For a family, a palette',
+          body: 'Choose two or three quiet colors and let each person wear their own version of them. Nobody needs to match, and the portrait looks calmer when nobody does.',
         },
         {
           heading: 'Texture over logos',
           body: 'Wool, lace, linen, velvet and soft old cotton all photograph beautifully. Big logos, neon and busy little prints pull the eye away from your face.',
         },
         {
-          heading: 'For a family, a palette',
-          body: 'Choose two or three quiet colours and let each person wear their own version of them. Nobody needs to match, and the portrait looks calmer when nobody does.',
-        },
-        {
           heading: 'Fit before new',
           body: 'Something that fits well and lets you move will always look better than something bought for the day and worn once.',
         },
         {
-          heading: 'Bring choices',
-          body: 'Bring two or three options, on hangers if you can, and we will choose together when you arrive.',
+          heading: 'If you have a story in mind',
+          body: 'Tell me the decade, the film or the book you keep coming back to, and we will build the clothes from there. A 1950s kitchen asks for something very different from a fairy-tale wood.',
         },
         {
-          heading: 'Borrowing pieces',
-          body: 'Placeholder: whether I keep pieces you can borrow for a sitting, and what they are.',
-          placeholder: true,
+          heading: 'Keep a few choices',
+          body: 'Have two or three options ready, on hangers if you can, and we will choose together before we start.',
+        },
+        {
+          heading: 'Borrowing something',
+          body: 'I have a few vintage pieces of my own. If you are picturing a decade and have nothing to wear for it, ask me.',
         },
       ],
     },
@@ -80,21 +81,17 @@ export const GUIDE = {
       lede: 'A little looking, a good night’s sleep, and nothing new on your skin.',
       notes: [
         {
+          heading: 'For little ones',
+          body: 'Plan around naps, feed everyone well beforehand, and bring one small comfort along. A child who has eaten and slept is the easiest person in the world to photograph.',
+        },
+        {
           heading: 'Collect what moves you',
           body: 'Save a handful of pictures that make you feel something: paintings, film stills, a photograph of your grandmother. They tell me more than any description could.',
         },
-        {
-          heading: 'Hair and makeup',
-          body: 'Placeholder: whether hair and makeup is part of the sitting, and who does it.',
-          placeholder: true,
-        },
-        {
-          heading: 'For little ones',
-          body: 'Plan around naps, feed everyone well beforehand, and bring one small comfort from home. A child who has eaten and slept is the easiest person in the world to photograph.',
-        },
+        { heading: 'Hair and makeup', body: '', answer: 'answerHairMakeup' },
         {
           heading: 'If you dislike the camera',
-          body: 'Most people tell me they hate having their picture taken. You do not need to know how to pose: I guide you the whole way, one small change at a time.',
+          body: 'Plenty of people do. You do not need to know how to pose: I guide you the whole way, one small change at a time.',
         },
         {
           heading: 'The night before',
@@ -110,17 +107,13 @@ export const GUIDE = {
       lede: 'Unhurried, quiet, and a little like playing dress-up.',
       notes: [
         {
-          heading: 'Arriving',
-          body: 'We start slowly. We look at your clothes together, talk through the plan once more, and only then pick up the camera.',
+          heading: 'Before the camera comes out',
+          body: 'We start slowly. We look at your clothes together and talk through the plan once more, and only then do I pick up the camera.',
         },
-        {
-          heading: 'How long it takes',
-          body: 'Placeholder: how long a sitting usually runs.',
-          placeholder: true,
-        },
+        { heading: 'How long it takes', body: '', answer: 'answerSittingLength' },
         {
           heading: 'Light and place',
-          body: 'Whether we are in the studio or out on location, we choose the place and the hour for the light. It matters more than anything else in the frame.',
+          body: 'Whether we are outdoors or in your home, we choose the place and the hour for the light. It matters more than anything else in the frame.',
         },
         {
           heading: 'Being guided',
@@ -137,8 +130,8 @@ export const GUIDE = {
       notes: [
         {
           heading: 'Seeing your portraits',
-          body: 'Placeholder: when and how you see your portraits for the first time, and how soon after the sitting.',
-          placeholder: true,
+          body: 'We meet to look at them together, and you choose the ones for your walls and your album.',
+          answer: 'answerViewing',
         },
         {
           heading: 'Made to be kept',
@@ -152,6 +145,18 @@ export const GUIDE = {
     },
   ] satisfies GuideChapter[],
 };
+
+/** The guide as a visitor reads it: her answers in place, and a note with no words left out. */
+export function guideChapters(answers: Answers | null | undefined): GuideChapter[] {
+  return (GUIDE.chapters as GuideChapter[]).map((c) => ({
+    ...c,
+    notes: c.notes.flatMap((n) => {
+      const said = n.answer ? answerText(answers, n.answer) : undefined;
+      const body = [n.body, said].filter(Boolean).join(' ');
+      return body ? [{ heading: n.heading, body }] : [];
+    }),
+  }));
+}
 
 /** "What to wear" with its turn word in the display italic: [before, turn, after]. */
 export function splitTurn(title: string, turn: string): [string, string, string] {

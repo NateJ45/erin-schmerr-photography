@@ -16,7 +16,8 @@
 // =============================================================================
 
 import type { KitConfig } from './kit/types';
-import { genericRules, unconfirmedRule } from '../lib/studio-checkup';
+import { genericRules } from '../lib/studio-checkup';
+import { stillNeededRule } from '../lib/still-needed';
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { addressRules } from '../lib/studio-checkup-addresses';
 import { RESERVED_SLUGS } from '../lib/reservedSlugs';
@@ -134,9 +135,10 @@ export const kitConfig: KitConfig = {
         seoTypes: SEO_TYPES,
         altExemptFields: ['logo', 'favicon', 'icon', 'logoImage', 'seoImage'],
       }),
-      // Flags text marked "to be confirmed" or "[confirm]" and unticked
-      // `confirmed` boxes. Harmless when nothing carries them.
-      unconfirmedRule(),
+      // Everything only Erin can supply: prices, dates, her own photographs in place of the
+      // stock ones, and each "is this right?" box still switched off. The same list as Home's
+      // "Still needed from you", so this stands in for the kit's unconfirmedRule().
+      stillNeededRule(),
       // Links, headings, long Google text, pages nobody can reach, private
       // pages (PORTS.md card 122). The site's addresses are in page-addresses.ts.
       ...qualityRules({

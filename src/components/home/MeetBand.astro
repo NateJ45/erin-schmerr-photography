@@ -5,8 +5,10 @@
 // sentence in Marcellus and two short paragraphs in Karla, then a rose button (booking) and an
 // outlined one. Uses the site's shared split (.split--media-first, rule 17).
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from './FamilyPhoto.astro';
 import { ctaHref } from '@/lib/cta-href';
+import { wordsFor } from '@/lib/public-words';
 import { isBookingHref } from '@/lib/booking-href';
 import type { ProjectedCtaBlock, SanityImageObject } from '@/lib/pageBuilder.types';
 import '@/styles/home-families.css';
@@ -30,7 +32,8 @@ const {
   secondaryCta,
   headingId = 'meet',
 } = Astro.props;
-const body = (paragraphs ?? []).filter((p) => p?.trim());
+const say = wordsFor(Astro.url);
+const body = (paragraphs ?? []).filter((p) => say(p));
 ---
 
 <section class="meet" id="meet" aria-labelledby={headingId}>
@@ -45,7 +48,8 @@ const body = (paragraphs ?? []).filter((p) => p?.trim());
       <figcaption id={headingId}>{label}</figcaption>
     </figure>
     <div class="meet__text">
-      {lead && <p class="meet__lead">{lead}</p>}
+      {!portrait?.asset && <Gap id="meet-photo" />}
+      {say(lead) && <p class="meet__lead">{lead}</p>}
       {body.map((p) => (
         <p>{p}</p>
       ))}

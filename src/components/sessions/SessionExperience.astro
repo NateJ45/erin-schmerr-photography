@@ -12,8 +12,10 @@
 // The block's own `photo` opens the page beside the opener's (SessionsOpening's `partner`), so
 // it is not repeated here unless no step has a photo.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import type { ProjectedSessionExperienceSection } from '@/lib/pageBuilder.types';
+import { inPreview, isHeld, shownTo, wordsFor } from '@/lib/public-words';
 import { signatureIndex } from '@/lib/sessions';
 import '@/styles/page-sessions.css';
 
@@ -28,7 +30,9 @@ const {
   signatureLabel = 'The signature moment',
   headingId = 'session-experience',
 } = Astro.props;
-const rows = (steps ?? []).filter((s) => s?.title);
+const say = wordsFor(Astro.url);
+// A step whose box is switched off waits for Erin: in the preview only (public-words.ts).
+const rows = shownTo(steps, inPreview(Astro.url)).filter((s) => say(s?.title));
 const sig = signatureIndex(rows);
 const pad = (n: number) => String(n).padStart(2, '0');
 const lead =
@@ -59,7 +63,7 @@ const lead =
             </>
           )}
         </h2>
-        {intro && <p class="sx-exp__intro">{intro}</p>}
+        {say(intro) && <p class="sx-exp__intro">{intro}</p>}
         <ol class="e-lines e-lines--cream sx-exp__steps">
           {rows.map((s, i) => (
             <li>
@@ -76,8 +80,9 @@ const lead =
                     </>
                   )}
                 </b>
-                {s.when && <small>{s.when}</small>}
-                {s.body && <p>{s.body}</p>}
+                {say(s.when) && <small>{s.when}</small>}
+                {say(s.body) && <p>{s.body}</p>}
+                {isHeld(s) && <Gap id="hair-makeup" />}
               </div>
             </li>
           ))}

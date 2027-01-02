@@ -5,10 +5,13 @@
 // PR B; DESIGN.md "Sessions page"). On the shared split: the heading and intro, then each
 // collaborator as one line between hairlines: the role as a small label, the name in Marcellus
 // (a link to their site or Instagram when there is one), their line under it. The block's
-// photo, when set, sits under the intro.
+// photo, when set, sits under the intro. A person appears once their real name is in
+// (2027-01-01): "Hair stylist name" is the Studio preview's business only.
 // SELF_CONTAINED: plain cream ground. No colour field (rule 9).
+import Gap from '@/components/Gap.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import type { ProjectedSessionTeamSection } from '@/lib/pageBuilder.types';
+import { publicText, wordsFor } from '@/lib/public-words';
 import '@/styles/page-sessions.css';
 
 type Props = Omit<ProjectedSessionTeamSection, '_type' | '_key'> & { headingId?: string };
@@ -21,7 +24,9 @@ const {
   members,
   headingId = 'session-team',
 } = Astro.props;
-const people = (members ?? []).filter((m) => m?.person?.name);
+const say = wordsFor(Astro.url);
+const people = (members ?? []).filter((m) => say(m?.person?.name));
+const unnamed = (members ?? []).some((m) => !publicText(m?.person?.name));
 const linkOf = (p: { url?: string; instagram?: string } | null | undefined) =>
   p?.url || (p?.instagram ? `https://www.instagram.com/${p.instagram}/` : '');
 ---
@@ -34,7 +39,8 @@ const linkOf = (p: { url?: string; instagram?: string } | null | undefined) =>
         <h2 id={headingId} class="e-title">
           {heading}
         </h2>
-        {intro && <p class="sx-team__intro">{intro}</p>}
+        {say(intro) && <p class="sx-team__intro">{intro}</p>}
+        {unnamed && <Gap id="team" />}
         {photo?.asset && (
           <figure class="sx-team__photo">
             <FamilyPhoto
@@ -63,7 +69,7 @@ const linkOf = (p: { url?: string; instagram?: string } | null | undefined) =>
                     m.person?.name
                   )}
                 </b>
-                {m.line && <p>{m.line}</p>}
+                {say(m.line) && <p>{m.line}</p>}
               </div>
             </li>
           );

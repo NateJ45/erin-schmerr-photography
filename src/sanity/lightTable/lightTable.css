@@ -444,3 +444,80 @@
 .ashp__bigicon {
   border-radius: 0 !important;
 }
+
+/* ---------- Home: still needed from her ---------- */
+
+.lt-needed {
+  gap: 0;
+}
+.lt-needed__count,
+.lt-needed__left {
+  flex: none;
+  font: 600 13px/1.4 var(--si-body);
+  color: var(--si-muted);
+}
+.lt-needed__line {
+  margin: 8px 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--si-muted);
+}
+.lt-needed__page {
+  border-top: 1px solid var(--si-rule);
+}
+.lt-needed__page > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font: 600 15px/1.3 var(--si-body);
+  color: var(--si-ink);
+  cursor: pointer;
+  list-style: none;
+}
+.lt-needed__page > summary::-webkit-details-marker {
+  display: none;
+}
+/* A thin plus that turns to a minus, as on the website's questions. */
+.lt-needed__page > summary::before {
+  content: '';
+  order: 1;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 13px 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 13px no-repeat;
+}
+.lt-needed__page[open] > summary::before {
+  background: linear-gradient(currentColor, currentColor) center / 13px 1.5px no-repeat;
+}
+.lt-needed__page > summary > :first-child {
+  flex: 1;
+}
+.lt-needed__page .lt-list {
+  padding-bottom: 12px;
+}
+.lt-needed__page .lt-list li {
+  padding: 0;
+}
+.lt-needed__row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.lt-needed__row:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lt-needed__go {
+  flex: none;
+  font: 600 13px/1.2 var(--si-body);
+  color: var(--si-accent);
+}
