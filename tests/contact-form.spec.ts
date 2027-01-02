@@ -401,6 +401,17 @@ test.describe('Consultation request under reduced motion', () => {
           .analyze();
         expect(violations.map((v) => `${where}: ${v.id} ${v.nodes[0].target}`)).toEqual([]);
       };
+      /** How far along they are ("Chapter II of IV", or the rail) stands clear of the header. */
+      const inSight = () =>
+        expect
+          .poll(() =>
+            page.evaluate(() => {
+              const line = document.querySelector('[data-bk-progress]')!.getBoundingClientRect();
+              const header = document.querySelector('.site-header')!.getBoundingClientRect();
+              return line.top >= header.bottom && line.bottom <= innerHeight;
+            }),
+          )
+          .toBe(true);
       await expect(visibleChapters(page)).toHaveCount(1);
       await clean('chapter I');
 
@@ -413,14 +424,17 @@ test.describe('Consultation request under reduced motion', () => {
       await next.click();
 
       await expect(label).toHaveText('Chapter II of IV');
+      await inSight();
       await expect(visibleChapters(page)).toHaveCount(1);
       await expect(form.locator('[data-bk-chapter="1"] [data-bk-chapter-heading]')).toBeFocused();
       await expect(branch(page, 'family')).toBeVisible();
       await expect(branch(page, 'creative')).toBeHidden();
       await clean('chapter II');
       await form.locator('[data-bk-chapter="1"] [data-bk-next]').click();
+      await inSight();
       await clean('chapter III');
       await form.locator('[data-bk-chapter="2"] [data-bk-next]').click();
+      await inSight();
 
       // Send with nothing filled in: each line under its own box, the first one focused.
       await form.locator('[data-bk-send]').click();

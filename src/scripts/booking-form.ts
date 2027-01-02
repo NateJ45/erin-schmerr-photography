@@ -198,9 +198,12 @@ function init(): void {
     });
     if (moveFocus) {
       const heading = chapters[index].querySelector<HTMLElement>('[data-bk-chapter-heading]');
-      // Bring the chapter's top into view (native scroll, rule 5), then focus its heading.
+      // Bring the chapter's top into view (native scroll, rule 5), then focus its heading. The
+      // sticky header covers the top of the window, so "in view" starts under it: the page's own
+      // scroll padding (globals.css). Measured from 0, "Chapter III of IV" stayed hidden there.
+      const room = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const top = form!.getBoundingClientRect().top;
-      if (top < 0) form!.scrollIntoView({ behavior: 'instant', block: 'start' });
+      if (top < room) form!.scrollIntoView({ behavior: 'instant', block: 'start' });
       heading?.focus({ preventScroll: true });
     }
   }
