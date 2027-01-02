@@ -18,6 +18,11 @@ import {
   socialUrlWarning,
 } from '../../lib/social-links';
 
+/** One photograph of the share card's pair. No alt text: the card is one picture, and a shared
+    link carries the page's title beside it. */
+const sharePhoto = (name: string, title: string) =>
+  defineField({ name, title, type: 'image', options: { hotspot: true } });
+
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Site Settings',
@@ -555,6 +560,26 @@ export const siteSettings = defineType({
       options: { accept: 'image/svg+xml,image/png,image/webp,image/jpeg' },
       components: { input: IconImageInput },
       validation: (Rule) => Rule.custom((v) => checkIcon(v as never).error ?? true),
+    }),
+
+    // The pair on the site's share card (2027-01-02), drawn while the site builds by
+    // scripts/lib/og-card.mjs. A story shows its own first two instead.
+    defineField({
+      name: 'sharePhotos',
+      title: 'The two photographs on a shared link',
+      type: 'object',
+      group: 'identity',
+      description:
+        'When somebody sends your website to a friend, the message shows a card: your name beside these two photographs. Upright photographs of people work best. Put the stronger one on the left, because some apps show only the middle of the card. A link to a story shows that story’s own first two photographs instead.',
+      options: { columns: 2 },
+      fields: [sharePhoto('shareLeft', 'On the left'), sharePhoto('shareRight', 'On the right')],
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          const pair = value as Record<'shareLeft' | 'shareRight', { asset?: unknown }> | undefined;
+          return Boolean(pair?.shareLeft?.asset) === Boolean(pair?.shareRight?.asset)
+            ? true
+            : 'Choose both. With only one, the card shows your name on its own.';
+        }).warning(),
     }),
 
     defineField({

@@ -112,6 +112,10 @@ export const careGuides = (contactName: string): Guide[] => [
         ],
       },
       {
+        kind: 'p',
+        text: 'When somebody sends a link to a friend, the message shows a card with your name and two photographs. A story shows its own first two. Every other page shows the pair you choose in `Site settings`, under `The two photographs on a shared link`.',
+      },
+      {
         kind: 'fold',
         title: 'Google shows something else',
         body: [

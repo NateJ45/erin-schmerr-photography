@@ -13,7 +13,7 @@
 // So existing content keeps rendering with no migration; scripts/main-pages-builder.mjs seeds
 // the Page layout when the editor should be able to rearrange the page.
 
-import { BOOK_HEADLINE, BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
+import { BOOK_HEADLINE, BOOK_HEADLINE_PLAIN, BOOK_LABEL } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionRenderer from '@/components/SectionRenderer.astro';
 import { getContactPage, getSiteSettings } from '@/lib/queries';
@@ -58,7 +58,14 @@ const schemas = [
 ];
 ---
 
-<BaseLayout {title} {description} {schemas} {siteSettings} seoImage={page?.seoImage}>
+<BaseLayout
+  {title}
+  {description}
+  {schemas}
+  {siteSettings}
+  seoImage={page?.seoImage}
+  ogCard={{ title: BOOK_LABEL }}
+>
   {sections ? (
     <SectionRenderer {sections} idPrefix="contact" />
   ) : (

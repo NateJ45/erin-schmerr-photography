@@ -1196,6 +1196,22 @@ export type SiteSettings = {
     crop?: SanityImageCrop;
     _type: 'image';
   };
+  sharePhotos?: {
+    shareLeft?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: 'image';
+    };
+    shareRight?: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: 'image';
+    };
+  };
   availabilityStatus?: string;
   serviceAreas?: Array<string>;
   travelFees?: Array<{
