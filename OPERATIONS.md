@@ -574,6 +574,7 @@ The items below apply to any project built on this starter. Replace the angle-br
 
 **Pre-flight validation:**
 
+- [ ] Search engines: there is nothing to switch on. `public/_headers` sends `X-Robots-Tag: noindex` on the workers.dev review address, because it shows stand-in photographs under her name. The rule goes by host, so her own domain never gets it. Check on the day: `curl -s -D - -o /dev/null https://<her domain>/` prints no `x-robots-tag` line.
 - [ ] Lighthouse: Performance 95+, Accessibility 100, Best Practices 100, SEO 100 on the deployed Cloudflare URL
 - [ ] Contact form test submission reaches the correct inbox
 - [ ] All external links open in a new tab with correct `rel` attributes

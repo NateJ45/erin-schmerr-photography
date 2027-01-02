@@ -103,3 +103,13 @@
 
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Search engines stay out of the review address (2027-01-02). Until her own domain is live, the
+# site runs on erin-schmerr-photography.nathanjnixon86.workers.dev with licence-free stand-in
+# photographs where hers will go, under her name. This rule goes by HOST: her own domain never
+# carries it, so nothing has to be remembered on launch day. robots.txt goes on saying Allow,
+# because a crawler has to be let in to read this line. Keep it after launch as well: the review
+# address should never turn up beside the real one. tests/review-address.spec.ts reads it from
+# the finished build.
+https://:host.nathanjnixon86.workers.dev/*
+  X-Robots-Tag: noindex

@@ -175,6 +175,13 @@ apply to responses the Worker generates itself, so the SSR routes (`/preview/**`
   fullscreen and encrypted media are not listed, so embedded video players keep working.
   `interest-cohort` is left out on purpose: Chrome logs an "unrecognized feature" error for it.
 
+**The review address is hidden from search engines (2027-01-02).** `X-Robots-Tag: noindex` goes out
+on `https://:host.nathanjnixon86.workers.dev/*`, and only there: until her own domain is live the site
+shows licence-free stand-in photographs under her name. The rule matches by host, so there is nothing
+to undo at launch. `robots.txt` still says Allow, because a crawler has to be let in to read the
+header. `tests/review-address.spec.ts` checks the finished build. The pages the Worker writes itself
+(`/preview/**`) do not pass through `_headers`; the preview sends its own noindex.
+
 **Caching (card 159).** `/_astro/*` is a year, immutable (the names carry a content hash).
 `/og/*`, `/favicon.svg`, `/favicon.ico` and `/apple-touch-icon.png` get a day plus a week of
 `stale-while-revalidate`: their names are fixed, so never mark them immutable. A font or texture the
