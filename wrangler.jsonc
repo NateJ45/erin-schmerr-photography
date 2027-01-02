@@ -10,10 +10,10 @@
   "name": "erin-schmerr-photography",
 
   // ── The contact endpoint's bindings (src/pages/api/contact.ts) ────────────
-  // COMMENTED OUT ON PURPOSE, and they stay that way in the template. A fresh
-  // clone must build and deploy with no Cloudflare resources of its own, and an
-  // active binding with a placeholder id fails the deploy for anyone who has not
-  // created the database yet. A fork uncomments them; this repo never does.
+  // THIS SITE (2027-01-02): the database is on, so every request is stored and
+  // listed in the Studio. The email is NOT: it waits for the domain (steps 3 and
+  // 4 below, docs/PENDING.md). Until then each row reads notified = 0, which is
+  // expected, and the visitor gets the thank-you because the message is kept.
   //
   // THE SIX STEPS THAT ACTUALLY WORKED, in order, on stonesteps-50k on
   // 2026-09-18. They are written out because this comment used to say Email
@@ -73,9 +73,13 @@
   // Apply it the same way you run it:
   //   npx wrangler d1 migrations apply <db> --local -c dist/server/wrangler.json
   //
-  // "d1_databases": [
-  //   { "binding": "CONTACT_DB", "database_name": "<site>-contact", "database_id": "<id>" }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "CONTACT_DB",
+      "database_name": "erin-schmerr-photography-contact",
+      "database_id": "5a1c4112-0a51-42f0-a16e-2482dbc02769",
+    },
+  ],
   //
   // Email Sending needs the Workers Paid plan. Sends to a VERIFIED DESTINATION
   // address are free and do not count against the monthly quota, which is
