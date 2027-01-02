@@ -77,9 +77,9 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: minmax(0, 1fr);
   gap: 6px;
-  /* Tall enough to fill most of a laptop screen, never taller than a portrait pair. */
-  height: min(70svh, 56vw);
-  min-height: 300px;
+  /* As tall as leaves room for the header, the title and its line on the first screen, never
+     taller than a portrait pair, and never a strip on a short screen. */
+  height: clamp(24rem, 100svh - 24.25rem, 56vw);
   background: #cbb9a3; /* the ground under the photos while they load */
 }
 .e-open__pair > .fam-photo {
@@ -87,7 +87,7 @@
   min-height: 0;
 }
 .e-open__words {
-  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(1.75rem, 3vw, 2.75rem);
   padding-bottom: var(--spacing-section-md);
 }
 .e-open__title {
@@ -128,18 +128,6 @@
   /* The panel's own fixed pair (sage, sage ink), so no palette column can split them. */
   background: #dfe7df;
   color: #2f4a40;
-}
-.e-ps--flip {
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr) var(--page-edge);
-}
-.e-ps--flip .e-ps__panel {
-  grid-column: 2;
-  order: 2;
-  padding-right: 0;
-  padding-left: clamp(28px, 4vw, 56px);
-}
-.e-ps--flip .e-ps__stream {
-  grid-column: 1;
 }
 .e-ps__panel {
   position: sticky;
@@ -214,12 +202,10 @@
   padding: clamp(20px, 3vw, 40px) clamp(14px, 2.5vw, 34px);
 }
 @media (max-width: 54rem) {
-  .e-ps,
-  .e-ps--flip {
+  .e-ps {
     grid-template-columns: 1fr;
   }
-  .e-ps .e-ps__panel,
-  .e-ps--flip .e-ps__panel {
+  .e-ps .e-ps__panel {
     position: static;
     grid-column: 1;
     order: 0;
@@ -282,6 +268,20 @@
 }
 .e-lines--cream p {
   color: var(--muted-foreground);
+}
+/* The same lines side by side, each under its own hairline. */
+@media (min-width: 64rem) {
+  .e-lines--across {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    column-gap: clamp(1.25rem, 2.2vw, 2.25rem);
+    border-top: 0;
+  }
+  .e-lines--across > li {
+    align-content: start;
+    border-top: 1px solid rgb(47 74 64 / 0.3);
+    border-bottom: 0;
+  }
 }
 .e-lines__mark {
   display: inline-block;

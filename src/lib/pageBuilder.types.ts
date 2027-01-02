@@ -772,7 +772,7 @@ export interface ProjectedSessionQuestionsSection {
   items?: { _key: string; question?: string; answer?: PortableTextBlock[] | null }[] | null;
   cta?: ProjectedCtaBlock | null;
 }
-/** sessionOffers: one chapter per kind of client, with optional tiers (SessionOffers.astro). */
+/** sessionOffers: the kinds of session side by side, with optional tiers (SessionOffers.astro). */
 export interface ProjectedSessionOffersSection {
   _type: 'sessionOffers';
   _key: string;
@@ -819,7 +819,7 @@ export interface ProjectedSessionTeamSection {
       }[]
     | null;
 }
-/** sessionsClose: a huge knockout word beside the booking ask (SessionsClose.astro). */
+/** sessionsClose: the booking ask beside a photograph (SessionsClose.astro). */
 export interface ProjectedSessionsCloseSection {
   _type: 'sessionsClose';
   _key: string;

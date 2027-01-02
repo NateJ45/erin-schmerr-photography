@@ -7,26 +7,76 @@
    inner-e.css; this file holds what is the Sessions page's own. Rose is for booking pills only
    (cta.css); everything here is cream, ink and the one sage. */
 
-/* ── The ways in (sessionOffers) ─────────────────────────────────────────────────────────── */
+/* ── The sessions side by side (sessionOffers) ───────────────────────────────────────────── */
 
+/* The page's text bands stand on the sessions' own columns: three, this far apart. */
+.sx-offers,
+.sx-note,
+.sx-faq {
+  --sx-gap: clamp(1.25rem, 2.2vw, 2.25rem);
+}
+.sx-offers {
+  padding-block: var(--spacing-section-md) var(--spacing-section-lg);
+  background: #dfe7df;
+  color: #2f4a40;
+}
+.sx-offers :is(.e-label, .e-title) {
+  color: inherit;
+}
 .sx-offers__head {
-  padding-block: var(--spacing-section-lg) var(--spacing-section-md);
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
 }
 .sx-offers__intro {
   max-width: 52ch;
-  margin: 1rem 0 0;
-  color: var(--muted-foreground);
+  margin: 0.75rem 0 0;
   font-size: 1.06rem;
   line-height: 1.6;
 }
-/* A hairline of cream between two sessions' sage. */
-.sx-offer + .sx-offer {
-  border-top: 6px solid var(--background);
+.sx-offers__row {
+  display: grid;
+  gap: clamp(3rem, 7vw, 4rem) var(--sx-gap);
+}
+.sx-offer {
+  display: grid;
+  align-content: start;
+  scroll-margin-top: 1rem;
+}
+.sx-offer__pic {
+  aspect-ratio: 1;
+  margin-inline: calc(6px - var(--spacing-m, 1.25rem)); /* on a phone, to the edge of the screen */
+  background: #cbb9a3;
+}
+.sx-offer__pic > .fam-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sx-offer__head {
+  padding-top: 1.1rem;
 }
 .sx-offer__name {
-  font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 2.9vw, 2.8rem);
+  line-height: 1.1;
+  color: inherit;
+}
+.sx-offer__for {
+  margin-top: 0.3rem;
+  text-wrap: balance;
+}
+.sx-offer__line p {
+  max-width: 42ch;
+  margin: 0.6rem 0 0;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.sx-offer__ask {
+  padding-top: 1.25rem;
 }
 .sx-offer__from {
+  margin: 0 0 0.85rem;
   font-size: 0.95rem;
 }
 .sx-offer__from b {
@@ -35,19 +85,77 @@
   font-size: 1.35rem;
   white-space: nowrap;
 }
-.sx-offer__more-label {
-  color: #2f4a40;
+.sx-offer__more {
+  padding-top: 1.75rem;
 }
-.sx-offer__includes {
+.sx-offer__list {
   margin: 0.6rem 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid rgb(47 74 64 / 0.3);
 }
-.sx-offer__includes li {
+.sx-offer__list li {
   padding: 0.6rem 0;
   border-bottom: 1px solid rgb(47 74 64 / 0.3);
   line-height: 1.5;
+}
+/* A creative session's two ways into the work itself: the same rows, as links. */
+.sx-offer__see li {
+  padding: 0;
+}
+.sx-offer__see .sx-textlink {
+  color: inherit;
+}
+@media (min-width: 48rem) {
+  .sx-offer {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+    column-gap: var(--sx-gap);
+  }
+  .sx-offer__pic {
+    grid-row: 1 / -1;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+    margin-inline: 0;
+  }
+  .sx-offer > :not(.sx-offer__pic) {
+    grid-column: 2;
+  }
+  .sx-offer__head {
+    padding-top: 0;
+  }
+}
+@media (min-width: 64rem) {
+  .sx-offers__row {
+    grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  }
+  /* Like beside like: every session's parts share the row's own lines. */
+  .sx-offer {
+    grid-row: span 5;
+    grid-template: subgrid / minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .sx-offer__pic {
+    grid-row: auto;
+  }
+  .sx-offer > :not(.sx-offer__pic) {
+    grid-column: 1;
+  }
+  .sx-offer__head {
+    padding-top: 1.1rem;
+  }
+  /* A session with no price yet keeps its pill beside the others'. */
+  .sx-offer__ask {
+    align-self: end;
+  }
+}
+
+/* A session's tiers, side by side under the row. */
+.sx-tiered {
+  margin-top: var(--spacing-section-md);
+}
+.sx-tiered .e-lines {
+  margin-top: 0.6rem;
 }
 .sx-tier__rows {
   display: grid;
@@ -396,9 +504,32 @@ html.motion .sx-frame {
 
 /* ── A note on investment (investmentNote) ───────────────────────────────────────────────── */
 
+.sx-note {
+  padding-block: var(--spacing-section-md);
+}
+.sx-note__in {
+  display: grid;
+  gap: 1rem var(--sx-gap);
+}
 .sx-note__sign {
   margin-top: 0.75rem;
   font-size: 2.4rem;
+}
+/* The heading in the first of the sessions' columns, her words in the other two. */
+@media (min-width: 64rem) {
+  .sx-note__in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .sx-note__words {
+    columns: 2;
+    column-gap: var(--sx-gap);
+  }
+  .sx-note__words p {
+    break-inside: avoid;
+  }
+  .sx-note .sx-ledger {
+    column-span: all;
+  }
 }
 .sx-ledger {
   margin: 1.5rem 0 0;
@@ -461,11 +592,68 @@ html.motion .sx-frame {
 
 /* ── Questions (sessionQuestions) ────────────────────────────────────────────────────────── */
 
+.sx-faq {
+  padding-block: var(--spacing-section-md);
+}
 .sx-worries {
   margin-bottom: var(--spacing-section-md);
 }
+.sx-worries__list {
+  display: grid;
+  gap: 0 var(--sx-gap);
+  margin: clamp(1.25rem, 2.2vw, 2rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-worries__list li {
+  padding: 1rem 0 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.sx-worries__list h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+  line-height: 1.25;
+}
+.sx-worries__list p {
+  max-width: 44ch;
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.sx-faq__in {
+  display: grid;
+  gap: 1.25rem var(--sx-gap);
+}
 .sx-faq__book {
-  margin: 1.5rem 0 0;
+  margin: 0.5rem 0 0;
+}
+/* Two stacks of questions, so one that opens moves only its own. */
+.sx-faq__lists {
+  display: grid;
+  gap: 0 var(--sx-gap);
+  align-items: start;
+}
+.sx-faq__lists .e-qa + .e-qa {
+  border-top: 0;
+}
+@media (min-width: 48rem) {
+  .sx-worries__list {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+  .sx-faq__lists--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sx-faq__lists .e-qa + .e-qa {
+    border-top: 1px solid var(--border);
+  }
+}
+@media (min-width: 64rem) {
+  .sx-faq__in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
 }
 .sx-textlink {
   /* A 44px target with the text's own look (2026-12-06). */
@@ -486,14 +674,37 @@ html.motion .sx-frame {
   outline-offset: 3px;
 }
 
-/* A creative session's two ways into the work itself, under its booking pill. */
-.sx-offer__see {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
+/* ── The close (sessionsClose) with its photograph: words, then the picture ──────────────── */
+
+.sx-close__pic {
+  display: none; /* on a phone the ask stands alone, right above the footer */
 }
-.sx-offer__see .sx-textlink {
-  color: inherit; /* the panel's ink */
+@media (min-width: 48rem) {
+  .sx-close--photo {
+    padding-block: var(--spacing-section-md) var(--spacing-section-lg);
+    text-align: left;
+  }
+  .sx-close--photo .e-close__inner {
+    align-self: center;
+    max-width: none;
+    margin: 0;
+  }
+  .sx-close--photo p {
+    margin-inline: 0;
+  }
+  .sx-close__in {
+    grid-template-columns: minmax(0, var(--split-text)) minmax(0, var(--split-media));
+  }
+  .sx-close__pic {
+    display: block;
+    aspect-ratio: 4 / 5;
+    background: #cbb9a3;
+  }
+  .sx-close__pic > .fam-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 /* ── The sittings (sessionSittings, not on the page today) ───────────────────────────────── */

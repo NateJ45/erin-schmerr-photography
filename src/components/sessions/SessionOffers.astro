@@ -1,23 +1,23 @@
 ---
 // scaffold-file: sessions
 // Safe to edit by hand
-// Page-builder block `sessionOffers` (sessionSections.ts): the ways in, in direction E
-// (2026-12-02, PR B; DESIGN.md "Sessions page"), laid out like the home's SessionScroll. The
-// heading and intro sit on the cream ground; then each session is a PanelStream: a sticky sage
-// panel with its kicker, name, line, "Sessions from $[price]" and a rose "Book this session"
-// pill, beside that session's photograph with what it includes (or its tiers) under it. The
-// panels alternate sides. Below 54rem each panel sits on top of its photograph.
+// Page-builder block `sessionOffers` (sessionSections.ts): the sessions side by side on the page's
+// one sage band (DESIGN.md "Sessions page"). Somebody choosing compares, so from 64rem they stand
+// in one row with like beside like: the photograph, the name and who it is for, a line, the price
+// and the booking pill, what it includes. On a phone they follow one another, and on a tablet each
+// has its photograph at its left. (Until 2027-01-02 each took a screen of its own, 3,000px for
+// three.) A session's tiers, when it has any, stand under the row, side by side too.
 //
 // Each session has a place of its own on the page, named after it (/sessions/#families), and the
-// home's rows open there (2027-01-02). A creative session also leads to the work itself: the
-// stories, and the archive by decade.
+// home's rows open there. A creative session also leads to the work itself: the stories, and the
+// archive by decade.
 //
 // A price left empty in the Studio has no line at all (2027-01-01), and neither does a tier's.
 // An offer whose "I offer this" is switched off, and tiers whose "right" box is, show in the
 // Studio's preview only (src/lib/public-words.ts).
-// SELF_CONTAINED: cream heading, sage panels. No colour field (rule 9).
+// SELF_CONTAINED: a sage band. No colour field (rule 9).
 import Gap from '@/components/Gap.astro';
-import PanelStream from '@/components/shared/PanelStream.astro';
+import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
 import type { ProjectedSessionOffersSection } from '@/lib/pageBuilder.types';
 import { inPreview, isHeld, publicLines, publicText, shownTo, wordsFor } from '@/lib/public-words';
 import { figure, sessionAnchor } from '@/lib/sessions';
@@ -39,128 +39,151 @@ const {
 } = Astro.props;
 const preview = inPreview(Astro.url);
 const say = wordsFor(Astro.url);
-const list = shownTo(offers, preview).filter((o) => say(o?.name));
 const price = (v: string | undefined) => (publicText(v) ? figure(v) : '');
+const shown = shownTo(offers, preview).filter((o) => say(o?.name));
 // Two sessions with one name: the first has the place, as an id can be on a page only once.
-const anchors = list.map((o) => sessionAnchor(o.name));
-const anchorAt = (i: number) => (anchors.indexOf(anchors[i]) === i ? anchors[i] : undefined);
+const anchors = shown.map((o) => sessionAnchor(o.name));
+const list = shown.map((offer, i) => {
+  const tiersHeld = isHeld(offer, 'tiersConfirmed');
+  return {
+    offer,
+    id: `${headingId}-o${i + 1}`,
+    anchor: (anchors.indexOf(anchors[i]) === i && anchors[i]) || undefined,
+    standIn: STAND_IN_OFFERS[i % STAND_IN_OFFERS.length],
+    from: price(offer.from),
+    includes: publicLines(offer.includes),
+    tiersHeld,
+    tiers: tiersHeld && !preview ? [] : (offer.tiers ?? []).filter((t) => say(t?.name)),
+    tierRows: (offer.tierRows ?? []).filter((r) => say(r?.label)),
+  };
+});
+const across = list.length === 4 ? 4 : Math.min(list.length, 3);
 ---
 
 {list.length > 0 && (
   <section class="sx-offers" aria-labelledby={headingId}>
-    <header class="sx-offers__head mx-auto max-w-content px-m">
-      {eyebrow && <p class="e-label">{eyebrow}</p>}
-      <h2 id={headingId} class="e-title">
-        {heading}
-      </h2>
-      {say(intro) && <p class="sx-offers__intro">{intro}</p>}
-    </header>
-    {list.map((offer, i) => {
-      const id = `${headingId}-o${i + 1}`;
-      const includes = publicLines(offer.includes);
-      const tiersHeld = isHeld(offer, 'tiersConfirmed');
-      const tiers = tiersHeld && !preview ? [] : (offer.tiers ?? []).filter((t) => say(t?.name));
-      const tierRows = (offer.tierRows ?? []).filter((r) => say(r?.label));
-      const from = price(offer.from);
-      return (
-        <PanelStream
-          class="sx-offer"
-          id={anchorAt(i) || undefined}
-          flip={i % 2 === 1}
-          headingId={id}
-          streamLabel={`${offer.name}, photographs`}
-          frames={[
-            {
-              key: `${id}-photo`,
-              image: offer.photo,
-              standIn: STAND_IN_OFFERS[i % STAND_IN_OFFERS.length],
-            },
-          ]}
-        >
-          {offer.kicker && <p class="e-label">{offer.kicker}</p>}
-          <h3 id={id} class="e-title sx-offer__name">
-            {offer.name}
-          </h3>
-          {say(offer.line) && <p>{offer.line}</p>}
-          {isHeld(offer) && <Gap id="held-sessions" />}
-          {!offer.photo?.asset && <Gap id="offer-photos" />}
-          {from ? (
-            <p class="sx-offer__from">
-              {offer.fromLabel || 'Sessions from'} <b>{from}</b>
-            </p>
-          ) : (
-            <Gap id="prices" />
-          )}
-          <a class="fam-pill" href={sessionBookingHref(offer.name)}>
-            {askLabel}
-            <span class="sr-only">: {offer.name}</span>
-          </a>
-          {/* scaffold: stories */}
-          {kindForSession(offer.name) === 'creative' && (
-            <p class="sx-offer__see">
-              <a class="sx-textlink" href="/stories/">
-                See the stories
+    <div class="mx-auto max-w-content px-m">
+      <header class="sx-offers__head">
+        {eyebrow && <p class="e-label">{eyebrow}</p>}
+        <h2 id={headingId} class="e-title">
+          {heading}
+        </h2>
+        {say(intro) && <p class="sx-offers__intro">{intro}</p>}
+      </header>
+      <div class="sx-offers__row" style={`--across: ${across}`}>
+        {list.map(({ offer, id, anchor, standIn, from, includes }) => (
+          <section class="sx-offer" id={anchor} aria-labelledby={id}>
+            <div class="sx-offer__pic">
+              <FamilyPhoto
+                image={offer.photo}
+                standIn={standIn}
+                width={760}
+                sizes="(min-width: 64rem) 32vw, (min-width: 48rem) 40vw, 96vw"
+              />
+            </div>
+            <div class="sx-offer__head">
+              <h3 id={id} class="sx-offer__name">
+                {offer.name}
+              </h3>
+              {offer.kicker && <p class="e-label sx-offer__for">{offer.kicker}</p>}
+            </div>
+            <div class="sx-offer__line">
+              {say(offer.line) && <p>{offer.line}</p>}
+              {isHeld(offer) && <Gap id="held-sessions" />}
+              {!offer.photo?.asset && <Gap id="offer-photos" />}
+            </div>
+            <div class="sx-offer__ask">
+              {from ? (
+                <p class="sx-offer__from">
+                  {offer.fromLabel || 'Sessions from'} <b>{from}</b>
+                </p>
+              ) : (
+                <Gap id="prices" />
+              )}
+              <a class="fam-pill" href={sessionBookingHref(offer.name)}>
+                {askLabel}
+                <span class="sr-only">: {offer.name}</span>
               </a>
-              <a class="sx-textlink" href="/archive/">
-                Browse by decade
-              </a>
-            </p>
-          )}
-          {/* scaffold:end */}
-          {(includes.length > 0 || tiers.length > 0) && (
-            <div slot="after" class="sx-offer__more">
+            </div>
+            <div class="sx-offer__more">
               {includes.length > 0 && (
                 <>
-                  <p class="e-label sx-offer__more-label">What it includes</p>
-                  <ul class="sx-offer__includes">
+                  <p class="e-label">What it includes</p>
+                  <ul class="sx-offer__list">
                     {includes.map((x) => (
                       <li>{x}</li>
                     ))}
                   </ul>
                 </>
               )}
-              {tiersHeld && <Gap id="creative-details" />}
-              {tiers.length > 0 && (
-                <ol class="e-lines sx-tiers">
-                  {tiers.map((t, ti) => (
+              {/* scaffold: stories */}
+              {kindForSession(offer.name) === 'creative' && (
+                <>
+                  <p class="e-label">The work so far</p>
+                  <ul class="sx-offer__list sx-offer__see">
                     <li>
-                      <span class="e-lines__n" aria-hidden="true">
-                        {String(ti + 1).padStart(2, '0')}
-                      </span>
-                      <div>
-                        <b>
-                          {t.name}
-                          {t.featured && (
-                            <>
-                              {' '}
-                              <span class="e-lines__mark">{featuredLabel}</span>
-                            </>
-                          )}
-                        </b>
-                        {price(t.from) && <small>From {price(t.from)}</small>}
-                        {say(t.line) && <p>{t.line}</p>}
-                        {tierRows.length > 0 && (
-                          <dl class="sx-tier__rows">
-                            {tierRows.map((r) => {
-                              const v = (r.values ?? [])[ti];
-                              return say(v) ? (
-                                <div>
-                                  <dt>{r.label}</dt>
-                                  <dd>{v}</dd>
-                                </div>
-                              ) : null;
-                            })}
-                          </dl>
-                        )}
-                      </div>
+                      <a class="sx-textlink" href="/stories/">
+                        See the stories
+                      </a>
                     </li>
-                  ))}
-                </ol>
+                    <li>
+                      <a class="sx-textlink" href="/archive/">
+                        Browse by decade
+                      </a>
+                    </li>
+                  </ul>
+                </>
               )}
+              {/* scaffold:end */}
             </div>
-          )}
-        </PanelStream>
-      );
-    })}
+          </section>
+        ))}
+      </div>
+      {list.map(({ offer, tiers, tiersHeld, tierRows }) =>
+        tiers.length > 0 || (tiersHeld && preview) ? (
+          <div class="sx-tiered">
+            <p class="e-label">{offer.name}: what you can choose</p>
+            {tiersHeld && <Gap id="creative-details" />}
+            {tiers.length > 0 && (
+              <ol class="e-lines e-lines--across sx-tiers">
+                {tiers.map((t, ti) => (
+                  <li>
+                    <span class="e-lines__n" aria-hidden="true">
+                      {String(ti + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <b>
+                        {t.name}
+                        {t.featured && (
+                          <>
+                            {' '}
+                            <span class="e-lines__mark">{featuredLabel}</span>
+                          </>
+                        )}
+                      </b>
+                      {price(t.from) && <small>From {price(t.from)}</small>}
+                      {say(t.line) && <p>{t.line}</p>}
+                      {tierRows.length > 0 && (
+                        <dl class="sx-tier__rows">
+                          {tierRows.map((r) => {
+                            const v = (r.values ?? [])[ti];
+                            return say(v) ? (
+                              <div>
+                                <dt>{r.label}</dt>
+                                <dd>{v}</dd>
+                              </div>
+                            ) : null;
+                          })}
+                        </dl>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        ) : null,
+      )}
+    </div>
   </section>
 )}
