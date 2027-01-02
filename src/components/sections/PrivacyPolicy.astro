@@ -47,14 +47,22 @@ const typedText = Array.isArray(body) ? plainText(body) : typeof body === 'strin
 const hasSanityBody =
   (Array.isArray(body) ? body.length > 0 : Boolean(body)) && !PLACEHOLDER_TEXT.test(typedText);
 
+// The newsletter is only mentioned while the sign-up box is on (Site settings > Newsletter).
+const hasNewsletter = siteSettings?.newsletter?.enabled === true;
+
 // The built-in policy's sections, for the contents rail (ids match the headings below).
+const ROMAN = ['I.', 'II.', 'III.', 'IV.', 'V.', 'VI.'];
 const CONTENTS = [
-  { id: 'privacy-collected', n: 'I.', title: 'What gets collected' },
-  { id: 'privacy-never', n: 'II.', title: "What doesn't happen" },
-  { id: 'privacy-measured', n: 'III.', title: 'How traffic is measured' },
-  { id: 'privacy-unsubscribe', n: 'IV.', title: 'Unsubscribing from the newsletter' },
-  { id: 'privacy-requests', n: 'V.', title: 'Questions or data requests' },
-];
+  { id: 'privacy-collected', title: 'What gets collected' },
+  { id: 'privacy-kept', title: 'Where it is kept' },
+  { id: 'privacy-never', title: "What doesn't happen" },
+  { id: 'privacy-measured', title: 'How traffic is measured' },
+  ...(hasNewsletter
+    ? [{ id: 'privacy-unsubscribe', title: 'Unsubscribing from the newsletter' }]
+    : []),
+  { id: 'privacy-requests', title: 'Questions or data requests' },
+].map((section, i) => ({ ...section, n: ROMAN[i] }));
+const numeral = (id: string) => CONTENTS.find((section) => section.id === id)?.n;
 ---
 
 {/* The label has to differ from the page's heading ("Privacy Policy"), which names the page.
@@ -101,26 +109,52 @@ const CONTENTS = [
         <div class="pq-policy__part">
           <h2 id="privacy-collected">
             <span class="pq-policy__n" aria-hidden="true">
-              I.
+              {numeral('privacy-collected')}
             </span>
             What gets collected
           </h2>
           <p>
-            When you fill out the contact form on this site, you share your name, email address, and
-            whatever details you include in your message. That information is used only to respond
-            to you and to help plan your session. Nothing else.
+            When you send me a request from the booking page, you share your name, your email
+            address and whatever you tell me about the sitting. I use it to answer you and to plan
+            your session. Nothing else.
           </p>
           <p>
-            If you subscribe to the newsletter, your email address goes to the email marketing
-            provider so occasional news and updates can reach you. It is not shared with anyone
-            else.
+            Your request is stored with the time it arrived, the country it came from and the kind
+            of browser you used. Those help to tell a real request from spam.
+          </p>
+          <p>
+            While you are filling in the form, your answers stay in your own browser. They are
+            cleared when you send them or close the tab.
+          </p>
+          {hasNewsletter && (
+            <p>
+              If you subscribe to the newsletter, your email address is stored in the same place as
+              the requests and used only to send it to you.
+            </p>
+          )}
+        </div>
+
+        <div class="pq-policy__part">
+          <h2 id="privacy-kept">
+            <span class="pq-policy__n" aria-hidden="true">
+              {numeral('privacy-kept')}
+            </span>
+            Where it is kept
+          </h2>
+          <p>
+            Your request is stored in this website's own private message list, so it cannot get lost
+            in an inbox. The list is kept with Cloudflare, the company that hosts the website.
+          </p>
+          <p>
+            It is never public. Only I, and the person who looks after this website for me, can open
+            it. Ask me to delete yours and I will.
           </p>
         </div>
 
         <div class="pq-policy__part">
           <h2 id="privacy-never">
             <span class="pq-policy__n" aria-hidden="true">
-              II.
+              {numeral('privacy-never')}
             </span>
             What doesn't happen
           </h2>
@@ -139,7 +173,7 @@ const CONTENTS = [
         <div class="pq-policy__part">
           <h2 id="privacy-measured">
             <span class="pq-policy__n" aria-hidden="true">
-              III.
+              {numeral('privacy-measured')}
             </span>
             How traffic is measured
           </h2>
@@ -170,23 +204,26 @@ const CONTENTS = [
           )}
         </div>
 
-        <div class="pq-policy__part">
-          <h2 id="privacy-unsubscribe">
-            <span class="pq-policy__n" aria-hidden="true">
-              IV.
-            </span>
-            Unsubscribing from the newsletter
-          </h2>
-          <p>
-            Every email includes an unsubscribe link at the bottom. Click it and you're off the list
-            right away. If it ever gives you trouble, write to me and I will take you off by hand.
-          </p>
-        </div>
+        {hasNewsletter && (
+          <div class="pq-policy__part">
+            <h2 id="privacy-unsubscribe">
+              <span class="pq-policy__n" aria-hidden="true">
+                {numeral('privacy-unsubscribe')}
+              </span>
+              Unsubscribing from the newsletter
+            </h2>
+            <p>
+              Every email includes an unsubscribe link at the bottom. Click it and you're off the
+              list right away. If it ever gives you trouble, write to me and I will take you off by
+              hand.
+            </p>
+          </div>
+        )}
 
         <div class="pq-policy__part">
           <h2 id="privacy-requests">
             <span class="pq-policy__n" aria-hidden="true">
-              V.
+              {numeral('privacy-requests')}
             </span>
             Questions or data requests
           </h2>

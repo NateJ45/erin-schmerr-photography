@@ -535,6 +535,12 @@ export const bookingGuides = (contactName: string): Guide[] => [
         text: 'The Studio keeps the list. It does not send your reply or keep a copy of it.',
       },
       {
+        kind: 'callout',
+        tone: 'primary',
+        title: 'No email comes yet.',
+        text: 'Until the website has its own address, a new request does not reach your inbox. Look here, or under "Waiting for you" on Home.',
+      },
+      {
         kind: 'fold',
         fix: true,
         title: 'Requests says forms are not set up yet',
