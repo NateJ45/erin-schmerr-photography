@@ -77,6 +77,83 @@
   }
 }
 
+/* ---------- /stories/: the archive's decades, under the head ----------- */
+
+.ed-doors {
+  display: grid;
+  gap: 1rem 2.5rem;
+  max-width: var(--ed-col);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 2.4vw, 2rem) var(--ed-gutter) clamp(1.75rem, 3vw, 2.75rem);
+}
+.ed-doors__lead {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ed-doors__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ed-door {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.2vw, 1.1rem);
+  color: inherit;
+  text-decoration: none;
+}
+.ed-door__pic {
+  flex: none;
+  width: clamp(3.5rem, 2.75rem + 4.5vw, 6.5rem);
+  overflow: hidden;
+  background: #e9e2d6;
+}
+.ed-door__pic img {
+  transition: transform 0.9s var(--ease-focus, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.ed-door__words {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.ed-door__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.1;
+}
+.ed-door__count {
+  font-size: 0.85rem;
+  color: var(--color-muted-foreground);
+}
+@media (hover: hover) {
+  .ed-door:hover .ed-door__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  html.motion .ed-door:hover .ed-door__pic img {
+    transform: scale(1.05);
+  }
+}
+.ed-door:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+@media (min-width: 64rem) {
+  .ed-doors {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .ed-doors__list {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  }
+}
+
 /* ---------- /stories/: covers in pairs -------------------------------- */
 
 .ed-covers {

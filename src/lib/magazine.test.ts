@@ -1,7 +1,7 @@
 // scaffold-file: stories
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { byDecade, pairUp, plateNo, storyPen, streamRows } from './magazine.ts';
+import { byDecade, decadeDoors, pairUp, plateNo, storyPen, streamRows } from './magazine.ts';
 
 // A photo of a given shape: the ratio is read from the asset id, as photoRatio() does.
 const photo = (n: number, w: number, h: number) => ({
@@ -64,6 +64,46 @@ describe('byDecade', () => {
         [1960, ['a', 'd']],
         [null, ['b']],
       ],
+    );
+  });
+});
+
+describe('decadeDoors', () => {
+  const photo = (storySlug: string, decade: number | null, isCover = false) => ({
+    storySlug,
+    decade,
+    isCover,
+  });
+  it('is one door a decade: its count, and the cover of its last story', () => {
+    const doors = decadeDoors([
+      photo('halloween', 1950, true),
+      photo('halloween', 1950),
+      photo('sleepy-hollow', 2020, true),
+      photo('undated', null, true),
+      photo('pink', 1960, true),
+      photo('look', 1960, true),
+      photo('look', 1960),
+      photo('alley', 2020, true),
+    ]);
+    assert.deepEqual(
+      doors.map((d) => [d.name, d.href, d.count, d.photo.storySlug, d.photo.isCover]),
+      [
+        // The page's first two stories lend a photo that is not their cover.
+        ['1950s', '/archive/#archive-1950', 2, 'halloween', false],
+        ['1960s', '/archive/#archive-1960', 3, 'look', true],
+        ['2020s', '/archive/#archive-2020', 2, 'alley', true],
+      ],
+    );
+  });
+  it('is empty when there is nothing to choose between', () => {
+    assert.deepEqual(decadeDoors([photo('a', 1960, true), photo('b', null, true)]), []);
+    assert.deepEqual(decadeDoors([]), []);
+  });
+  it('draws the only photo there is, cover or not', () => {
+    const doors = decadeDoors([photo('a', 1960, true), photo('b', 1970, true)]);
+    assert.deepEqual(
+      doors.map((d) => d.photo.storySlug),
+      ['a', 'b'],
     );
   });
 });

@@ -13,7 +13,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import FocusImage from '@/components/portfolio/FocusImage.astro';
 import { getSiteSettings } from '@/lib/queries';
 import { getArchivePhotos } from '@/lib/storyQueries';
-import { byDecade } from '@/lib/magazine';
+import { byDecade, decadeId } from '@/lib/magazine';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
 import '@/styles/magazine.css';
@@ -24,7 +24,7 @@ const placeholder = photos.length > 0 && photos.every((p) => !p.asset);
 let running = 0;
 const decades = byDecade(photos).map((group) => ({
   label: group.decade === null ? 'undated' : `the ${group.decade}s`,
-  id: `archive-${group.decade ?? 'undated'}`,
+  id: decadeId(group.decade),
   items: group.items.map((photo) => ({ photo, index: running++ })),
 }));
 

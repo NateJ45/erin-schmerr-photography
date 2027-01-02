@@ -9,6 +9,7 @@
 // it ran in, if any.
 //
 //   ┌ sage panel: "Stories" (count), a line in her voice ─────────────────┐
+//   │ every photograph, by decade: four small doors into /archive/        │
 //   ├──────────────────────────────┬──────────────────────────────────────┤
 //   │ cover 4:5                    │ cover 4:5                            │
 //   │ Title (Marcellus)            │ Title                                │
@@ -22,17 +23,20 @@
 // Each cover carries transition:name `story-cover-<slug>`, which the story page's opener
 // cover shares, so the cover grows into the story (Astro's router).
 import FocusImage from '@/components/portfolio/FocusImage.astro';
+import DecadeDoors from './DecadeDoors.astro';
 import { storyPen } from '@/lib/magazine';
-import type { Story } from '@/lib/storyQueries';
+import type { ArchivePhoto, Story } from '@/lib/storyQueries';
 import '@/styles/magazine.css';
 
 interface Props {
   stories: Story[];
+  /** Every photo in the archive, for the decades under the head. */
+  photos?: ArchivePhoto[];
   /** True when every story is a built-in placeholder (no Sanity data). */
   placeholder?: boolean;
 }
 
-const { stories, placeholder = false } = Astro.props;
+const { stories, photos = [], placeholder = false } = Astro.props;
 
 const items = stories.map((story, index) => ({
   story,
@@ -56,6 +60,8 @@ const items = stories.map((story, index) => ({
       <p class="ed-head__note">Placeholder stories, shown until the first one is added.</p>
     )}
   </header>
+
+  <DecadeDoors {photos} />
 
   <ul class="ed-covers" role="list">
     {items.map((item) => (

@@ -90,6 +90,8 @@ export interface Story {
 export interface ArchivePhoto extends PortfolioPhoto {
   storyTitle: string;
   storySlug: string;
+  /** The story's own cover, which /stories/ already shows large. */
+  isCover?: boolean;
   /** The story's decade (storyDecade(): the look's decade, else when it was made). */
   decade: number | null;
 }
@@ -139,7 +141,8 @@ export const PLACEHOLDER_STORIES: Story[] = ORDINALS.map((word, i) => ({
   title: `Placeholder story ${word}`,
   slug: `placeholder-story-${word}`,
   dek: 'A short line about this story. Replace it in the Studio.',
-  date: `2026-0${i + 2}-15`,
+  // The last one is from another decade, so the rows of decades show without any data too.
+  date: i < 3 ? `2026-0${i + 2}-15` : '2019-05-15',
   location: 'Location name',
   featured: true,
   cover: placeholderPhoto(i * 5, `Placeholder cover for story ${word}`),
@@ -193,7 +196,13 @@ export async function getArchivePhotos(): Promise<ArchivePhoto[]> {
       const id = p.asset?._id ?? `${s._id}:${p._key}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      out.push({ ...p, storyTitle: s.title, storySlug: s.slug, decade: storyDecade(s) });
+      out.push({
+        ...p,
+        storyTitle: s.title,
+        storySlug: s.slug,
+        decade: storyDecade(s),
+        isCover: p === s.cover,
+      });
     }
   }
   return out;

@@ -4,7 +4,8 @@
 //   - a story: an opener pair whose cover shares the /stories/ transition name; the sage panel
 //     is sticky beside the photos at 1280 and follows them, static, at 375;
 //   - /press/: one ruled list, each entry a cover beside its title, with the year anchors;
-//   - /archive/: square photos under pen-script decade labels.
+//   - /archive/: square photos under pen-script decade labels; the decades at the top of
+//     /stories/ lead into it.
 // CI reads the committed snapshot (ci/sanity-snapshot.ndjson.gz), so the first story is
 // whatever the snapshot holds; nothing here names a story.
 import { test, expect, type Page } from '@playwright/test';
@@ -100,6 +101,31 @@ test('/press/ is one ruled list: cover beside title, with year anchors', async (
   const words = await first.locator('.ed-press__words').boundingBox();
   expect(pic && words && words.x).toBeGreaterThan((pic?.x ?? 0) + (pic?.width ?? 0) - 1);
   await expect(first.locator('.ed-press__title')).not.toBeEmpty();
+});
+
+test('the decades at the top of /stories/ open their own part of the archive', async ({ page }) => {
+  await page.goto('/stories/');
+  const doors = page.locator('.ed-door');
+  const seen = await doors.evaluateAll((links) =>
+    links.map((link) => ({
+      href: link.getAttribute('href') ?? '',
+      name: link.querySelector('.ed-door__name')?.textContent?.trim() ?? '',
+      count: parseInt(link.querySelector('.ed-door__count')?.textContent ?? '', 10),
+    })),
+  );
+  expect(seen.length).toBeGreaterThan(1);
+  await doors.last().click();
+  await expect(page).toHaveURL(/\/archive\/#archive-\d{4}$/);
+  for (const { href, name, count } of seen) {
+    const label = page.locator(href.replace('/archive/', ''));
+    await expect(label).toHaveText(`the ${name}`);
+    await expect(
+      page.locator('.ed-decade', { has: label }).locator('.ed-squares__link'),
+    ).toHaveCount(count);
+  }
+  // It landed on the one that was pressed, and the header does not cover it.
+  const landed = page.locator(seen[seen.length - 1].href.replace('/archive/', ''));
+  await expect(landed).toBeInViewport();
 });
 
 test('/archive/ is square photos under pen-script decade labels', async ({ page }) => {

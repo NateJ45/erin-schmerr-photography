@@ -3,16 +3,21 @@
 // Safe to edit by hand
 // /stories/: every story as covers in pairs, side by side (StoriesContents.astro;
 // direction E, 2026-12-02, replaced the 2026-11-20 contents page and its List / Grid
-// toggle), in the Studio's drag order (Portfolio > Stories). With no Sanity data it shows
+// toggle), in the Studio's drag order (Portfolio > Stories), under the archive's decades
+// (DecadeDoors.astro). With no Sanity data it shows
 // the placeholder stories from src/lib/storyQueries.ts, and says so.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import StoriesContents from '@/components/magazine/StoriesContents.astro';
 import { getSiteSettings } from '@/lib/queries';
-import { getStories } from '@/lib/storyQueries';
+import { getArchivePhotos, getStories } from '@/lib/storyQueries';
 import { breadcrumbSchema } from '@/lib/schemas';
 import { site } from '@/data/site';
 
-const [stories, siteSettings] = await Promise.all([getStories(), getSiteSettings()]);
+const [stories, photos, siteSettings] = await Promise.all([
+  getStories(),
+  getArchivePhotos(),
+  getSiteSettings(),
+]);
 const placeholder = stories.every((s) => s.isPlaceholder);
 
 const schemas = [
@@ -30,5 +35,5 @@ const schemas = [
   {siteSettings}
   ogCard={{ kicker: 'Stories' }}
 >
-  <StoriesContents {stories} {placeholder} />
+  <StoriesContents {stories} {photos} {placeholder} />
 </BaseLayout>
