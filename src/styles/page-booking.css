@@ -221,6 +221,8 @@
 }
 .bk__step {
   display: grid;
+  /* No wider than its quarter of the rail, so the last name below can hang to the left of it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   padding-top: 0.6rem;
   border-top: 1px solid var(--bk-rule);
@@ -258,7 +260,7 @@
   display: block;
 }
 .bk__step-name {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 @media (width < 40rem) {
@@ -528,8 +530,6 @@
 }
 .bk__optional {
   color: var(--bk-muted);
-  letter-spacing: 0.08em;
-  text-transform: none;
 }
 .bk__optional[hidden] {
   display: none;
@@ -581,14 +581,12 @@
 .bk__error[hidden] {
   display: none;
 }
-.bk__alert {
-  padding: 0.9rem 1rem;
-  border-left: 2px solid var(--color-destructive);
-  background: var(--bk-soft);
-  color: var(--bk-ink);
+/* "That did not send." opens under the button (DidNotSend.astro). */
+.bk__trouble {
+  margin-top: 1.5rem;
 }
-.bk__alert[hidden] {
-  display: none;
+.bk__trouble:not(:has([data-dns-said]:not([hidden]))) {
+  margin-top: 0;
 }
 
 /* The honeypot: out of sight and out of the tab order. */
@@ -703,10 +701,9 @@
 .bk__failed {
   display: none;
   margin-bottom: 2rem;
-  padding: 1rem 1.1rem;
-  border-left: 2px solid var(--color-destructive);
-  background: var(--bk-soft);
-  color: var(--bk-ink);
+  /* The page jumps here: clear of the header that stays at the top. */
+  scroll-margin-top: 7rem;
+  outline: none;
 }
 .bk__failed:target {
   display: block;

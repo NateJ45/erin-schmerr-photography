@@ -25,6 +25,7 @@ import {
   type MiniBlock,
 } from '../../lib/studio-covers';
 import { timeAgo, type StudioTarget } from '../../lib/studio-kit';
+import { unanswered } from '../../lib/requests-waiting';
 import type { MessageListItem } from '../../lib/studio-messages';
 import { useStudioLink } from '../kit/shared';
 import { useQueue } from '../interface/home/useQueue';
@@ -187,7 +188,7 @@ function WaitingRead() {
     let live = true;
     void studioApi<{ messages?: MessageListItem[] }>(client, '/api/studio/messages/').then((r) => {
       if (!live) return;
-      setInbox(r.body.ok ? (r.body.messages ?? []).filter((m) => m.status === 'new') : 'off');
+      setInbox(r.body.ok ? unanswered(r.body.messages ?? []) : 'off');
     });
     return () => {
       live = false;
@@ -202,7 +203,8 @@ function WaitingRead() {
       </p>
     );
   }
-  // Who and what is in "Needs you" below; this says how many, how long, and takes her there.
+  // How many, who has waited longest, and the way there. "Needs you" below lists the ones an
+  // email went out for; until the email is set up, this card is where a request shows on Home.
   const oldest = inbox.reduce((a, m) => (m.receivedAt < a.receivedAt ? m : a));
   return (
     <section className="asu-card lt-waiting" style={place(-4)} aria-label="Waiting for you">

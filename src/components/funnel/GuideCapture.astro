@@ -5,7 +5,7 @@
 //   - JavaScript: src/scripts/guide-capture.ts posts JSON to /api/guide/ and turns the form
 //     into its answer in place: "It is yours", the link to read the guide now, and "a copy is
 //     on its way" ONLY when the route says an email really went out. Then `generate_lead`
-//     (form_name "sitting_guide").
+//     (form_name "sitting_guide"). When it cannot go, the guide is still one tap away.
 //   - No JavaScript: a plain POST to /api/guide/, which answers with a redirect to
 //     /guide/#guide-sent, #guide-ready or #guide-failed; /guide/ shows the matching panel with
 //     `:target` (GuidePage's own markup). Nothing typed travels in the address.
@@ -71,9 +71,16 @@ const { id, location, variant = 'full', label = 'Send me the guide' } = Astro.pr
         </button>
       </div>
       <p class="gc__error" id={`${id}-error`} data-gc-error hidden></p>
+      {/* A live region that is always there, so the line is announced when it appears. */}
+      <div role="alert">
+        <p class="gc__failed" data-gc-failed hidden>
+          That did not send, but the guide is yours all the same.{' '}
+          <a href={GUIDE.readPath}>Read it now</a>
+        </p>
+      </div>
     </div>
     <p class="gc__note" id={`${id}-note`}>
-      One email with the link. You join no list, and I never share your address.
+      You can read it right away. You join no list, and I never share your address.
     </p>
   </form>
 

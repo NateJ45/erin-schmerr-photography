@@ -8,9 +8,11 @@
 //   - Where next rows: three rows at the top of the footer (About drops out on /about/).
 //   - Footer style "compact": the brand row on top, the groups two by two on phones.
 //   - A phone action bar for every page.
+//   - "That did not send.": the way out when a form could not go (DidNotSend.astro).
 // A long page, so the bar's "past the heading" rule can be met. noindex, out of the sitemap
 // (astro.config.mjs filters '/styleguide') and under a reserved slug.
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import DidNotSend from '@/components/funnel/DidNotSend.astro';
 import { site } from '@/data/site';
 
 const settings = {
@@ -85,5 +87,14 @@ const settings = {
         The page's own link to where the bar goes
       </a>
     </p>
+    <h2 class="text-2xl">The way out when a form could not go</h2>
+    <DidNotSend
+      open
+      email="hello@example.com"
+      links={[
+        { platform: 'Instagram', url: 'https://www.instagram.com/example/' },
+        { platform: 'Facebook', url: 'https://www.facebook.com/example/' },
+      ]}
+    />
   </div>
 </BaseLayout>

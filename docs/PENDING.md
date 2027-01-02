@@ -150,6 +150,14 @@ domain and their mail.
 
 ## Known gaps, deliberately open
 
+### 39. For the starter: a request whose email never went counts as waiting (opened 2027-01-02)
+
+`statusFor()` in `src/lib/studio-messages.ts` starts such a request as "Needs a person", because nobody has seen it anywhere else. But the shared Home queue (`src/sanity/interface/home/Home.tsx`), the number in the menu (`shell/shellData.ts`) and the bell (`src/lib/studio-notifications.ts`) count only "New", so on a site with the database and no mailer all three say nobody is waiting. This site's own card on Home counts both (`src/lib/requests-waiting.ts`). For a starter card: count both in all three. The files are PORTABLE, so they are not changed here.
+
+### 38. For the starter: two sentences a visitor cannot act on (opened 2027-01-02)
+
+`src/lib/contact-transport.ts` answers a dropped connection with "This form is not connected yet. Please get in touch directly.", because a build with no Worker and a phone with no signal look the same to it. `src/pages/api/contact.ts` answers a failed store and send with "Please email us directly.", which is no help on a site that shows no address. Here the booking form never prints either (it passes its own fallback and picks its own words, `src/scripts/booking-form.ts`). For a card in the starter: return WHY it failed (`unreachable` or `refused`) next to the sentence, so each site says what happened and offers what it has. Both files are PORTABLE, so they are not changed here. The same goes for two more things built here: the phone bar that steps aside while the page's own link to the same place shows (`ActionBar.astro`, card 191), and the last step's name on a phone.
+
 ### 37. Families-first reskin to direction E (opened 2026-12-02; built 2026-12-02)
 
 Picked in `docs/design-directions/2026-12-02-tate-families/README.md` (Decision, Carry forward); the system is `DESIGN.md` "Side by Side".

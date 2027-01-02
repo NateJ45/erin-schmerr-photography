@@ -2,7 +2,8 @@
 // The sitting guide's email capture (src/components/funnel/GuideCapture.astro). Vanilla
 // TypeScript, no dependency. Posts JSON to /api/guide/ and turns the form into its answer in
 // place; without JavaScript the form posts itself and /guide/ shows the answer (`:target`).
-// "A copy is on its way" is shown only when the route says an email really went out.
+// "A copy is on its way" is shown only when the route says an email really went out. When the
+// request cannot go at all, the guide is offered anyway: it is a page anyone may read.
 import { track } from '@/lib/track';
 
 const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -14,6 +15,7 @@ function wire(root: HTMLElement): void {
   const done = root.querySelector<HTMLElement>('[data-gc-done]');
   const emailedLine = root.querySelector<HTMLElement>('[data-gc-emailed]');
   const error = root.querySelector<HTMLElement>('[data-gc-error]');
+  const failed = root.querySelector<HTMLElement>('[data-gc-failed]');
   const send = root.querySelector<HTMLButtonElement>('[data-gc-send]');
   if (!form || !done) return;
 
@@ -23,7 +25,9 @@ function wire(root: HTMLElement): void {
   const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
   const label = send?.textContent ?? '';
 
+  /** A problem with the address itself, under the box; `null` clears everything. */
   const say = (message: string | null) => {
+    if (failed) failed.hidden = true;
     if (error) {
       error.textContent = message ?? '';
       error.hidden = !message;
@@ -80,9 +84,10 @@ function wire(root: HTMLElement): void {
         done.focus();
         return;
       }
-      say(body.errors?.email ?? body.error ?? 'That did not work. Please try again in a minute.');
+      if (body.errors?.email) say(body.errors.email);
+      else if (failed) failed.hidden = false;
     } catch {
-      say('That did not send. Please check your connection and try again.');
+      if (failed) failed.hidden = false;
     } finally {
       sending = false;
       form.setAttribute('aria-busy', 'false');

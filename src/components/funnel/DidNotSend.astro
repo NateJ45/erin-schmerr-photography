@@ -1,0 +1,135 @@
+---
+// Safe to edit by hand
+// "That did not send." (2027-01-02, after two first-time visitors tried the site): what a person
+// reads when a form could not go. It says what happened, that their answers are still there, and
+// gives a real way out: her Instagram and Facebook, and her email once it is typed in Site
+// settings. It sits right under the button they pressed, which the script turns into "Try again",
+// so it holds no button of its own.
+//
+// Two uses, one markup:
+//   - with JavaScript: hidden until src/scripts/did-not-send.ts opens it with its sentence. The
+//     outer element is a live region that is always there, so a screen reader hears it appear.
+//   - `open`: shown as it is, for the no-JavaScript answer (`#booking-failed:target`) and the
+//     fixture on /styleguide/wayfinding/.
+// The words are NOT_SENT in src/data/funnel.ts.
+import { ArrowUpRight } from 'lucide-react';
+import { NOT_SENT } from '@/data/funnel';
+import { socialLabel, type SocialLink } from '@/lib/social-links';
+
+interface Props {
+  /** Her own pages elsewhere (Site settings, "Social links"). */
+  links?: SocialLink[];
+  email?: string | null;
+  /** The sentence under the title; the script writes its own. */
+  line?: string;
+  open?: boolean;
+}
+
+const { links = [], email, line = NOT_SENT.broke, open = false } = Astro.props;
+---
+
+<div class:list={['dns', { 'dns--ways': links.length > 0 || email }]} data-dns>
+  <div role={open ? undefined : 'alert'}>
+    <div class="dns__said" data-dns-said hidden={!open}>
+      <p class="dns__title font-display">{NOT_SENT.title}</p>
+      <p class="dns__line" data-dns-line>
+        {line}
+      </p>
+    </div>
+  </div>
+  {(links.length > 0 || email) && (
+    <div class="dns__ways" data-dns-ways hidden={!open}>
+      <p class="dns__or">{NOT_SENT.wayOut}</p>
+      <ul class="dns__list">
+        {links.map((link) => (
+          <li>
+            <a class="dns__link" href={link.url} target="_blank" rel="noopener noreferrer">
+              {socialLabel(link)}
+              <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+        {email && (
+          <li>
+            <a class="dns__link" href={`mailto:${email}`}>
+              {email}
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+  )}
+</div>
+
+<style>
+  .dns {
+    color: var(--color-foreground);
+  }
+  .dns__said {
+    padding: 1.25rem 1.5rem 1.5rem;
+    background: var(--color-muted);
+  }
+  .dns--ways .dns__said {
+    padding-bottom: 0;
+  }
+  .dns__title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .dns__line {
+    max-width: 46ch;
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .dns__ways {
+    padding: 1rem 1.5rem 1.5rem;
+    background: var(--color-muted);
+  }
+  .dns__or {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--color-muted-foreground);
+  }
+  .dns__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dns__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--color-foreground);
+    border-radius: var(--radius-pill);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  /* Only where a pointer hovers: on a phone the last tapped pill would stay dark. */
+  @media (hover: hover) {
+    .dns__link:hover {
+      background: var(--color-foreground);
+      color: var(--color-background);
+    }
+  }
+  .dns__link:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  .dns [hidden] {
+    display: none;
+  }
+</style>
