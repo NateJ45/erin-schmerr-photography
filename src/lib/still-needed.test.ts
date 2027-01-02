@@ -83,6 +83,25 @@ describe('still-needed', () => {
     assert.equal(need([tile('Saturday, Sharon Woods', photo)], 'mini-dates')!.done, true);
   });
 
+  it('asks about hair and makeup until the answer is in and no step waits for it', () => {
+    const contact = (answer?: string): NeedDoc => ({
+      _id: 'contactPage',
+      _type: 'contactPage',
+      answerHairMakeup: answer,
+    });
+    const steps = (confirmed: boolean): NeedDoc => ({
+      _id: 'page-sessions',
+      _type: 'page',
+      pageBuilder: [
+        { _type: 'sessionExperience', _key: 'x', steps: [{ _key: 'h', title: 'Hair', confirmed }] },
+      ],
+    });
+    const waiting = need([contact('Yes, if you like.'), steps(false)], 'hair-makeup')!;
+    assert.deepEqual([waiting.have, waiting.of], [1, 2]);
+    assert.equal(waiting.target.field, 'pageBuilder[_key=="x"].steps[_key=="h"].confirmed');
+    assert.equal(need([contact('Yes, if you like.'), steps(true)], 'hair-makeup')!.done, true);
+  });
+
   it('one confirmed quote is enough, and drafts do not count', () => {
     const quote = (over: object): NeedDoc => ({
       _id: 't1',

@@ -1,6 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { answered, inPreview, isHeld, publicLines, publicText, shownTo } from './public-words.ts';
+import {
+  answered,
+  inPreview,
+  isHeld,
+  publicLines,
+  publicText,
+  shownTo,
+  wordsFor,
+} from './public-words.ts';
 
 const block = (text: string) => [{ _type: 'block', children: [{ _type: 'span', text }] }];
 
@@ -78,5 +86,16 @@ describe('inPreview', () => {
   it('is the preview route only', () => {
     assert.equal(inPreview({ pathname: '/preview/sessions/' }), true);
     assert.equal(inPreview({ pathname: '/sessions/' }), false);
+  });
+});
+
+describe('wordsFor', () => {
+  it('prints finished words in public, and whatever is stored in the preview', () => {
+    const visitor = wordsFor({ pathname: '/sessions/' });
+    const preview = wordsFor({ pathname: '/preview/sessions/' });
+    assert.equal(visitor('Placeholder: how it goes.'), undefined);
+    assert.equal(preview('Placeholder: how it goes.'), 'Placeholder: how it goes.');
+    assert.equal(visitor('We talk first.'), 'We talk first.');
+    assert.equal(preview('   '), undefined);
   });
 });

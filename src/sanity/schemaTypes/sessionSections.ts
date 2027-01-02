@@ -288,6 +288,13 @@ export const sessionExperience = defineType({
           title: 'Step',
           fields: [
             defineField({
+              name: 'confirmed',
+              title: 'This step is right',
+              type: 'boolean',
+              initialValue: true,
+              description: 'Switched off, visitors do not see it. The preview still does.',
+            }),
+            defineField({
               name: 'title',
               title: 'Title',
               type: 'string',
@@ -318,10 +325,19 @@ export const sessionExperience = defineType({
             }),
           ],
           preview: {
-            select: { title: 'title', subtitle: 'when', media: 'photo', signature: 'signature' },
-            prepare: ({ title, subtitle, media, signature }) => ({
+            select: {
+              title: 'title',
+              subtitle: 'when',
+              media: 'photo',
+              signature: 'signature',
+              confirmed: 'confirmed',
+            },
+            prepare: ({ title, subtitle, media, signature, confirmed }) => ({
               title,
-              subtitle: [signature ? 'Signature moment' : '', subtitle].filter(Boolean).join(' · '),
+              subtitle:
+                confirmed === false
+                  ? 'Not on the website yet'
+                  : [signature ? 'Signature moment' : '', subtitle].filter(Boolean).join(' · '),
               media,
             }),
           },

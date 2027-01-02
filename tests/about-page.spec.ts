@@ -54,7 +54,8 @@ test.describe('JavaScript off', () => {
     await expect(page.locator('.about-process')).toHaveCount(0);
     // The one-line press contents, one quote and the booking link.
     await expect(page.locator('.press-contents')).toHaveCount(0);
-    await expect(page.locator('.kq blockquote')).toHaveCount(1);
+    // A quote only when a client has said yes to it (src/lib/kind-words.ts): none so far.
+    await expect(page.locator('.kq blockquote')).toHaveCount(0);
     await expect(page.locator('.signed-close a')).toHaveAttribute('href', /\/$/);
   });
 

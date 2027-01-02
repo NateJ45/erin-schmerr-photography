@@ -4,10 +4,11 @@
 //   - the pager picks a pair for both halves and marks it aria-current; Pause shows only with motion;
 //   - reduced motion and JavaScript off show the first pair at rest;
 //   - the sage panel is sticky beside the session at 1280 and static above it at 375;
-//   - each mini tile names its status;
+//   - with no mini dates the block is one line and a quiet button; with dates, each tile names
+//     its status (on /styleguide/sections/);
 //   - nothing scrolls sideways at 320px.
 // CI renders DEFAULT_HOME_SECTIONS from the committed snapshot (no homePage there), so these
-// read the stand-in photos and placeholder copy, never anything Erin types.
+// read the stand-in photos and the drafted copy, never anything Erin types.
 import { test, expect } from '@playwright/test';
 
 test('one h1, shown, and the first pair is visible and eager', async ({ page }) => {
@@ -69,8 +70,19 @@ test('the sage panel is sticky at 1280 and static at 375', async ({ page }) => {
   await expect(panel).toHaveCSS('position', 'static');
 });
 
-test('each mini tile is one link with one status chip', async ({ page }) => {
+test('with no mini dates: one line and a button that asks for the next', async ({ page }) => {
   await page.goto('/');
+  const minis = page.locator('#minis');
+  await expect(minis.locator('.minis__tile')).toHaveCount(0);
+  await expect(minis.getByRole('heading', { level: 2 })).toBeVisible();
+  const ask = minis.getByRole('link', { name: 'Ask about the next dates' });
+  await expect(ask).toHaveAttribute('href', /^\/contact\/\?topic=family&about=Mini/);
+  // Not a booking yet, so not rose (DESIGN.md: rose is for booking only).
+  await expect(ask).not.toHaveCSS('background-color', 'rgb(168, 67, 79)');
+});
+
+test('each mini tile is one link with one status chip', async ({ page }) => {
+  await page.goto('/styleguide/sections/');
   const tags = page.locator('.minis__tag');
   await expect(tags).toHaveText(['Fully booked', 'Spots open', 'Waitlist']);
   const links = page.locator('a.minis__link');

@@ -213,8 +213,18 @@ const SPECS = {
   'hair-makeup': {
     page: 'Booking and the guide',
     title: 'Whether hair and makeup is part of a session',
-    why: 'Until then the site does not mention it.',
-    parts: answer('answerHairMakeup'),
+    why: 'Until then the site does not mention it, and a step about it waits on the Sessions page.',
+    parts: (docs) => {
+      const s = block(docs, 'page-sessions', 'sessionExperience');
+      const held = list(s?.b.steps)
+        .filter((step) => isHeld(step))
+        .map((step) => ({
+          ...SESSIONS,
+          field: `${s!.path}.steps${at(step._key)}.confirmed`,
+          done: false,
+        }));
+      return [...answer('answerHairMakeup')(docs), ...held];
+    },
   },
   'viewing-wait': {
     page: 'Booking and the guide',

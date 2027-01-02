@@ -63,8 +63,8 @@ function StillNeededRead() {
         </span>
       </header>
       <p className="lt-needed__line">
-        Only you can supply these. Visitors never see the gaps: the website leaves each one out
-        until it is in.
+        Only you can supply these. Until one is in, the website leaves its words out and shows a
+        stock picture in place of a missing photo.
       </p>
       {pages.map((page, i) => {
         const rows = left.filter((n) => n.page === page);

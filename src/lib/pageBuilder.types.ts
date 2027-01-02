@@ -708,6 +708,8 @@ export interface ProjectedSessionExperienceSection {
         body?: string;
         photo?: SanityImageObject | null;
         signature?: boolean;
+        /** "This step is right". Off: the Studio's preview only (public-words.ts). */
+        confirmed?: boolean;
       }[]
     | null;
   signatureLabel?: string;

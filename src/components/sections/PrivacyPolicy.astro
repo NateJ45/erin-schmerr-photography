@@ -23,7 +23,7 @@ import { eventsConfig } from '@/config/events';
 import { eventsSentence } from '@/lib/event-kinds';
 import { site } from '@/data/site';
 import { formatDate } from '@/lib/format-date';
-import { PLACEHOLDER_TEXT, plainText } from '@/lib/page-meta';
+import { PLACEHOLDER_TEXT, plainText, realText } from '@/lib/page-meta';
 import type { PortableTextBlock } from '@portabletext/types';
 import '@/styles/portfolio.css';
 import '@/styles/page-quiet.css';
@@ -36,8 +36,9 @@ const { lastUpdated: rawDate, body } = Astro.props;
 const siteSettings = await getSiteSettings();
 const lastUpdated = formatDate(rawDate ?? undefined);
 
-// Contact email for the built-in copy
-const contactEmail = siteSettings?.email ?? `hello@${site.domain}`;
+// Her address, from Site settings. With none typed the built-in copy sends people to the booking
+// page: it used to print "hello@" and the site's own domain, an inbox nobody has (2027-01-01).
+const contactEmail = realText(siteSettings?.email);
 
 // Whether to use the typed policy text. The starter's seeded policy ("Studio Starter",
 // hello@example.com, "Replace this address ...") counts as no text: the built-in policy below
@@ -178,7 +179,7 @@ const CONTENTS = [
           </h2>
           <p>
             Every email includes an unsubscribe link at the bottom. Click it and you're off the list
-            right away. If you run into any trouble, email directly and it'll be handled promptly.
+            right away. If it ever gives you trouble, write to me and I will take you off by hand.
           </p>
         </div>
 
@@ -189,19 +190,26 @@ const CONTENTS = [
             </span>
             Questions or data requests
           </h2>
-          <p>
-            If you have questions about how your information is handled, or want your data removed,
-            reach out at{' '}
-            <a href={`mailto:${contactEmail}`} class="[overflow-wrap:anywhere]">
-              {contactEmail}
-            </a>
-            . You'll hear back within a few business days.
-          </p>
+          {contactEmail ? (
+            <p>
+              If you have questions about how your information is handled, or want it removed, write
+              to me at{' '}
+              <a href={`mailto:${contactEmail}`} class="[overflow-wrap:anywhere]">
+                {contactEmail}
+              </a>
+              .
+            </p>
+          ) : (
+            <p>
+              If you have questions about how your information is handled, or want it removed, write
+              to me through the <a href="/contact/">booking page</a> and say so in your message.
+            </p>
+          )}
         </div>
 
         <p class="pq-policy__reviewed">
-          This policy was last reviewed in May 2026 and will be updated if anything meaningful
-          changes about how this site handles your data.
+          This policy is updated whenever something meaningful changes about how this site handles
+          your information.
         </p>
       </div>
     )}

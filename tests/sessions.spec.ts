@@ -1,13 +1,15 @@
 // scaffold-file: sessions
 // Site-specific: the Sessions page in direction E (2026-12-02, PR B of the inner-page rebuild;
 // DESIGN.md "Inner pages rebuilt in E's idiom"), driven on /styleguide/sessions/, which renders
-// the blocks through the real SectionRenderer in fixed placeholder data
+// the blocks through the real SectionRenderer in fixed sample data
 // (src/lib/sessions-fixture.ts, the order scripts/set-sessions.mjs writes):
 //   - one h1 (the opening line) with its turn ("a story") as the pen-script tail, no italic,
 //     under two photos side by side;
 //   - the offers: three sticky sage panels, each named by its heading, each with a rose
-//     "book" pill to the contact page and "$[price]" while the figure is empty; the creative
-//     offer's tiers are numbered lines with the same rows, one "Most chosen";
+//     "book" pill to the contact page; the creative offer's tiers are numbered lines with the
+//     same rows, one "Most chosen";
+//   - what is unfinished is not there (src/lib/public-words.ts): a price with no figure, a step
+//     and an offer switched off, a paper, a teammate and an answer still to come;
 //   - the panel holds still beside its photo at 1280 and stacks above it at 375;
 //   - the questions are a hairline accordion of native <details> that open without JS;
 //   - the close is one rose pill, the page's [data-final-cta];
@@ -55,9 +57,11 @@ test('the offers: three sage panels, tiers on the same rows, one most chosen', a
       /^\/contact\/\?topic=(family|portrait|creative)&about=.+/,
     );
     await expect(pill).toHaveCSS('background-color', ROSE);
-    // No figure typed yet: the placeholder, never a made-up price.
-    await expect(offer.locator('.sx-offer__from')).toContainText('$[price]');
   }
+  // A price line only where one is typed: never a stand-in, never a made-up figure.
+  await expect(offers.nth(0).locator('.sx-offer__from')).toContainText('your price');
+  await expect(offers.nth(1).locator('.sx-offer__from')).toHaveCount(0);
+  await expect(offers.nth(2).locator('.sx-offer__from')).toHaveCount(0);
   const tiers = page.locator('.sx-tiers > li');
   await expect(tiers).toHaveCount(3);
   for (const tier of await tiers.all()) {
@@ -76,6 +80,22 @@ test('the offers: three sage panels, tiers on the same rows, one most chosen', a
     /^\/contact\/\?topic=creative&about=/,
   );
   expect(await page.locator('main').innerText()).not.toMatch(/\$\s?\d/);
+});
+
+test('a visitor never sees what is unfinished', async ({ page }) => {
+  await open(page);
+  const main = page.locator('main');
+  for (const gone of [
+    'Hair and makeup',
+    'Not offered yet',
+    'Stylist name',
+    'How long until I see',
+  ]) {
+    await expect(main).not.toContainText(gone);
+  }
+  await expect(main).not.toContainText(/placeholder|\[price\]/i);
+  await expect(page.locator('.sx-heir__detail dt')).toHaveText(['Frame', 'Finish', 'Size']);
+  await expect(page.locator('.gap')).toHaveCount(0);
 });
 
 test('the close is the one rose ask', async ({ page }) => {
@@ -133,7 +153,7 @@ test.describe('JavaScript off', () => {
 
   test('the steps are a plain list and the questions still open', async ({ page }) => {
     await page.goto(PATH, { waitUntil: 'load' });
-    await expect(page.locator('.sx-exp .e-lines > li')).toHaveCount(6);
+    await expect(page.locator('.sx-exp .e-lines > li')).toHaveCount(5);
     const first = page.locator('.e-qa details').first();
     await expect(first).not.toHaveAttribute('open', '');
     await first.locator('summary').click();
