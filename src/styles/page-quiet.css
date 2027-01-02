@@ -10,7 +10,7 @@
    Pages:
      src/pages/privacy.astro          .q-head, then .pq-policy (sections/PrivacyPolicy.astro)
      src/pages/404.astro              .nf: the words beside one photo pair (stand-ins)
-     src/pages/guide/read.astro       .qr: the sitting guide as one long reading column
+     src/pages/guide/read.astro       the masthead only; the rest is page-guide-read.css
      src/pages/newsletter/[...issue]  .qn: the archive list and an issue
      src/pages/email/[state].astro    the newsletter's landing notes
    No italic anywhere (the turned word is plain ink), display leading at least 1.05, titles
@@ -113,8 +113,7 @@ button.fam-pill {
   background: #e8dfd3;
 }
 /* FamilyPhoto fills its box (the home sets this in home-families.css, not loaded here). */
-.nf__pair .fam-photo,
-.qr-ch__photo .fam-photo {
+.nf__pair .fam-photo {
   display: block;
   width: 100%;
   height: 100%;
@@ -293,117 +292,6 @@ button.fam-pill {
   font-style: normal;
 }
 
-/* ── The sitting guide's read view ──────────────────────────────────────────────────────── */
-
-.qr-toc {
-  margin: 2rem 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-.qr-toc a {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding-block: 0.6rem;
-  border-bottom: 1px solid var(--border);
-  color: var(--foreground);
-  text-decoration: none;
-}
-.qr-toc a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.qr-toc a:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 2px;
-}
-.qr-toc span {
-  min-width: 2rem;
-  font-family: var(--font-display);
-  color: var(--secondary-accent);
-}
-.qr-ch {
-  padding-top: clamp(3rem, 7vw, 5rem);
-  scroll-margin-top: 5rem;
-}
-.qr-ch__num {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  color: var(--secondary-accent);
-}
-.qr-ch__title {
-  margin: 0.25rem 0 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
-  line-height: 1.1;
-  color: var(--foreground);
-  text-wrap: balance;
-}
-.qr-ch__lede {
-  margin: 1rem 0 0;
-  font-size: 1.125rem;
-  line-height: 1.65;
-  color: var(--muted-foreground);
-}
-.qr-ch__photo {
-  margin: 1.75rem 0 0;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  background: #e8dfd3;
-}
-.qr-ch__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.qr-notes {
-  margin: 1.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.qr-note {
-  padding-block: 1.1rem;
-  border-top: 1px solid var(--border);
-}
-.qr-note__heading {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.3rem;
-  line-height: 1.2;
-  color: var(--foreground);
-}
-.qr-note__body {
-  margin: 0.4rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  color: var(--muted-foreground);
-}
-/* The close: the page's one sage panel and its one rose pill (it books). */
-.qr-close {
-  margin-top: clamp(3rem, 7vw, 5rem);
-  padding: clamp(1.75rem, 4vw, 2.75rem);
-  background: var(--jewel-magenta, #dfe7df);
-  color: #2f4a40;
-}
-.qr-close .q-title {
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
-  color: #2f4a40;
-}
-.qr-close .q-pen {
-  color: #2f4a40;
-}
-.qr-close p {
-  margin: 1rem 0 0;
-  max-width: 38ch;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-}
-
 /* ── The newsletter archive and an issue ────────────────────────────────────────────────── */
 
 .qn-back {
@@ -482,16 +370,9 @@ button.fam-pill {
 }
 
 @media print {
-  .qr-toc,
   .q-pills,
   .q-ways,
   .nf__pair {
     display: none;
-  }
-  .qr-ch {
-    break-before: page;
-  }
-  .qr-ch__photo {
-    max-height: 12rem;
   }
 }

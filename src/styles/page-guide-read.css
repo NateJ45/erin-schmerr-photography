@@ -1,0 +1,332 @@
+/* Safe to edit by hand
+   =============================================================================
+   page-guide-read.css - the sitting guide itself (/guide/read/)
+   =============================================================================
+   A small book on the quiet pages' masthead (page-quiet.css, .q-*). Every part stands on the
+   shared .split: words in the wide track on one left edge, the picture in the narrow one.
+     .qr-head    the title beside the contents
+     .qr-ch      a chapter: its head, its photograph, its notes
+     .qr-day     what to have ready, as a list to tick
+     .qr-close   the page's one sage panel, across the page
+   From 64rem a chapter's photograph holds still under the header while the notes go by. Below
+   that it sits between the chapter's first words and its notes.
+   ============================================================================= */
+
+.qr {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-bottom: 0;
+}
+
+/* ---- The title and the contents -------------------------------------------------------- */
+@media (width >= 64rem) {
+  .qr-head {
+    align-items: end;
+  }
+}
+.qr-head .q-lede {
+  max-width: 36ch;
+  text-wrap: balance;
+}
+/* Under a chapter's title the pen words need more than .q-pen's 0.7em to read. */
+.qr-day .q-pen,
+.qr-close .q-pen {
+  font-size: 0.95em;
+}
+.qr-print {
+  margin-top: 1.75rem;
+}
+@media (scripting: none) {
+  .qr-print {
+    display: none;
+  }
+}
+.qr-toc {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.qr-toc a {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.qr-toc a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.qr-toc a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.qr-toc__num,
+.qr-ch__num {
+  color: var(--secondary-accent);
+}
+
+/* ---- A chapter -------------------------------------------------------------------------- */
+.qr-ch {
+  grid-template-areas:
+    'head'
+    'photo'
+    'notes';
+  row-gap: 1.75rem;
+  padding-top: clamp(3.5rem, 7vw, 6rem);
+  scroll-margin-top: 3rem;
+}
+.qr-ch__head {
+  grid-area: head;
+}
+.qr-ch__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  line-height: 1.1;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+/* The same numeral and title as the contents, set large. */
+.qr-ch__num {
+  margin-right: 0.5em;
+}
+.qr-ch__lede {
+  margin: 0.9rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+  text-wrap: balance;
+}
+.qr-ch__photo {
+  grid-area: photo;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e8dfd3;
+}
+.qr-ch__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (width >= 64rem) {
+  .qr-ch {
+    grid-template-areas:
+      'head photo'
+      'notes photo';
+    /* The photograph spans both rows; they take their own height, not its. */
+    grid-template-rows: auto 1fr;
+  }
+  .qr-ch__photo {
+    position: sticky;
+    top: 6.5rem;
+    align-self: start;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    /* Never taller than the window under the header, so all of it stays in view. */
+    max-height: calc(100svh - 8rem);
+  }
+}
+
+/* The notes: what it is about, then the words, once the list itself has room for both. */
+.qr-notes {
+  grid-area: notes;
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qr-note {
+  display: grid;
+  gap: 0.4rem 1.5rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+@container (min-width: 34rem) {
+  .qr-note {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 12fr);
+    align-items: baseline;
+  }
+}
+.qr-note__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.qr-note__body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* ---- On the day -------------------------------------------------------------------------- */
+.qr-day {
+  row-gap: 1.75rem;
+  padding-top: clamp(3.5rem, 7vw, 6rem);
+  padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  scroll-margin-top: 3rem;
+}
+.qr-ticks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.qr-ticks label {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.qr-ticks input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1.5px solid var(--secondary-accent);
+  border-radius: 0;
+  background: var(--color-card);
+  cursor: pointer;
+}
+.qr-ticks input::after {
+  content: '';
+  width: 0.8rem;
+  height: 0.42rem;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  opacity: 0;
+  transform: translateY(-0.12rem) rotate(-45deg);
+}
+.qr-ticks input:checked {
+  background: var(--secondary-accent);
+}
+.qr-ticks input:checked::after {
+  opacity: 1;
+}
+.qr-ticks input:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+.qr-ticks input:checked + span {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+/* A box with our own tick in it loses both in forced colors: the browser's own instead. */
+@media (forced-colors: active) {
+  .qr-ticks input {
+    appearance: auto;
+  }
+}
+
+/* ---- The close: the page's one sage panel and its one rose pill (it books) ---------------- */
+.qr-close {
+  padding-block: var(--spacing-section-md);
+  background: var(--jewel-magenta, #dfe7df);
+  color: #2f4a40;
+}
+.qr-close .q-title {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  color: #2f4a40;
+}
+.qr-close .q-pen {
+  color: #2f4a40;
+}
+.qr-close p {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.qr-close .q-pills {
+  margin-top: 1.5rem;
+}
+
+/* ---- On paper: three sheets, a chapter never cut in two, each photograph beside its words,
+   and the list with boxes to tick. The sizes are paper's own. --------------------------------- */
+@media print {
+  .qr {
+    padding-top: 0;
+  }
+  .qr-toc,
+  .qr-print,
+  .qr-close {
+    display: none;
+  }
+  .qr-head .q-title {
+    font-size: 30pt;
+  }
+  .qr-head .q-lede {
+    margin-top: 0.6rem;
+    max-width: none;
+    font-size: 11.5pt;
+  }
+  .qr-ch {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    grid-template-areas:
+      'head photo'
+      'notes photo';
+    grid-template-rows: auto 1fr;
+    gap: 0.7rem 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    break-inside: avoid;
+  }
+  .qr-ch__title {
+    font-size: 20pt;
+  }
+  .qr-ch__lede {
+    margin-top: 0.3rem;
+    font-size: 11.5pt;
+  }
+  .qr-ch__photo {
+    position: static;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+  }
+  .qr-note {
+    gap: 0.15rem;
+    padding-block: 0.6rem;
+  }
+  .qr-note__heading {
+    font-size: 12.5pt;
+  }
+  .qr-note__body,
+  .qr-ticks label {
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+  .qr-day {
+    row-gap: 0.9rem;
+    margin-top: 1.5rem;
+    padding-block: 1.5rem;
+    break-inside: avoid;
+  }
+  .qr-ticks label {
+    min-height: 0;
+    padding-block: 0.5rem;
+  }
+}

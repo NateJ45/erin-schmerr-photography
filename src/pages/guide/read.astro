@@ -5,15 +5,19 @@
 // astro.config.mjs) so the preview at /guide/ is what people find, but not locked: anyone
 // with the link can read it, print it or pass it on, which is the point of a guide.
 //
-// Direction E (2026-12-02, PR E; replaced the 2026-11-20 magazine feature): a quiet page.
-// A cream masthead (Marcellus title, a few words in the pen script, the dek, the chapter list),
-// then one reading column: each chapter's number, title and lede, one photograph, and its
-// notes as ruled rows. A note that waits for one of her answers is left out. It closes on
-// the page's one sage panel and its one rose pill, "Reserve a complimentary consultation"
-// (rose because it books); it is the page's [data-final-cta], so the footer's own
-// consultation band steps aside. Photos: hers, from the Booking page in the Studio, else
-// labelled stand-ins (src/lib/family-placeholders.ts). Styles in page-quiet.css (.q-*, .qr-*); print drops the
-// chrome and starts each chapter on a new page.
+// A small book across the whole page (2027-01-02; it was one reading column down the left half
+// of a computer screen for 7,000px). On the shared .split:
+//   1. the title beside the contents, set like a book's;
+//   2. each chapter's words in the wide track, always on the same left edge, and its photograph
+//      in the narrow one, holding still while the notes go by (.fo's way, on /contact/);
+//   3. "On the day": what to have ready, as a list to tick;
+//   4. the close, the page's one sage panel and its one rose pill (rose because it books). It is
+//      the page's [data-final-cta], so the footer's own consultation band steps aside.
+// A note that waits for one of her answers is left out. Photos: hers, from the Booking page in
+// the Studio, else labelled stand-ins (src/lib/family-placeholders.ts). The words are in
+// src/data/sitting-guide.ts, the styles in page-guide-read.css on the quiet pages' masthead
+// (page-quiet.css, .q-*). On paper: three sheets, no chapter cut in two, and the list
+// with boxes to tick. "Print it" is only there when JavaScript is.
 import { BOOK_HEADLINE_PLAIN } from '@/data/booking-label';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import FamilyPhoto from '@/components/home/FamilyPhoto.astro';
@@ -21,11 +25,13 @@ import { getAnswers, getGuidePhotos, getSiteSettings } from '@/lib/queries';
 import { GUIDE, guideChapters } from '@/data/sitting-guide';
 import { STAND_IN_GUIDE } from '@/lib/family-placeholders';
 import '@/styles/page-quiet.css';
+import '@/styles/page-guide-read.css';
 
 const siteSettings = await getSiteSettings();
 // Her pictures for the guide (Booking page in the Studio, "The sitting guide").
 const photos = await getGuidePhotos();
 const chapters = guideChapters(await getAnswers());
+const { day } = GUIDE;
 ---
 
 <BaseLayout
@@ -34,75 +40,122 @@ const chapters = guideChapters(await getAnswers());
   {siteSettings}
   noindex
 >
-  <article class="q-page mx-auto max-w-content px-m">
-    <header class="q-head">
-      <h1 class="q-title">
-        The sitting guide
-        <span class="q-pen">read it at your own pace</span>
-      </h1>
-      <p class="q-lede">{GUIDE.dek}</p>
-    </header>
-
-    <div class="q-col">
+  <article class="q-page qr">
+    <header class="qr-head split mx-auto max-w-content px-m">
+      <div>
+        <h1 class="q-title">
+          The sitting guide
+          <span class="q-pen">read it at your own pace</span>
+        </h1>
+        <p class="q-lede">{GUIDE.dek}</p>
+        <button type="button" class="qr-print fam-pill fam-pill--ghost" data-print>
+          Print it
+        </button>
+      </div>
       <nav aria-label="Chapters">
         <ol class="qr-toc">
           {chapters.map((c) => (
             <li>
               <a href={`#${c.id}`}>
-                <span>{c.numeral}</span>
+                <span class="qr-toc__num">{c.numeral}</span>
                 {c.title}
               </a>
             </li>
           ))}
+          <li>
+            <a href={`#${day.id}`}>
+              <span class="qr-toc__num" />
+              {day.title}
+            </a>
+          </li>
         </ol>
       </nav>
+    </header>
 
-      {chapters.map((c) => {
-        return (
-          <section class="qr-ch" id={c.id} aria-labelledby={`${c.id}-title`}>
+    {chapters.map((c) => (
+      <section
+        class="qr-ch split mx-auto max-w-content px-m"
+        id={c.id}
+        aria-labelledby={`${c.id}-title`}
+      >
+        <div class="qr-ch__head">
+          <h2 class="qr-ch__title" id={`${c.id}-title`}>
+            <span class="sr-only">Chapter {c.numeral}: </span>
             <span class="qr-ch__num" aria-hidden="true">
               {c.numeral}
             </span>
-            <h2 class="qr-ch__title" id={`${c.id}-title`}>
-              <span class="sr-only">Chapter {c.numeral}: </span>
-              {c.title}
-            </h2>
-            <p class="qr-ch__lede">{c.lede}</p>
-            <div class="qr-ch__photo">
-              <FamilyPhoto
-                image={photos[c.id as keyof typeof photos]}
-                standIn={STAND_IN_GUIDE[c.id as keyof typeof STAND_IN_GUIDE]}
-                width={960}
-                sizes="(min-width: 44rem) 40rem, 100vw"
-              />
-            </div>
-            <ul class="qr-notes">
-              {c.notes.map((n) => (
-                <li class="qr-note">
-                  <h3 class="qr-note__heading">{n.heading}</h3>
-                  <p class="qr-note__body">{n.body}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+            {c.title}
+          </h2>
+          <p class="qr-ch__lede">{c.lede}</p>
+        </div>
+        <div class="qr-ch__photo">
+          <FamilyPhoto
+            image={photos[c.id as keyof typeof photos]}
+            standIn={STAND_IN_GUIDE[c.id as keyof typeof STAND_IN_GUIDE]}
+            width={720}
+            sizes="(min-width: 110rem) 48rem, (min-width: 64rem) 43vw, 100vw"
+          />
+        </div>
+        <ul class="qr-notes">
+          {c.notes.map((n) => (
+            <li class="qr-note">
+              <h3 class="qr-note__heading">{n.heading}</h3>
+              <p class="qr-note__body">{n.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
-      <section class="qr-close" aria-labelledby="qr-close-title" data-final-cta>
+    <section
+      class="qr-day split mx-auto max-w-content px-m"
+      id={day.id}
+      aria-labelledby={`${day.id}-title`}
+    >
+      <div>
+        <h2 class="qr-ch__title" id={`${day.id}-title`}>
+          {day.title}
+          <span class="q-pen">{day.pen}</span>
+        </h2>
+        <p class="qr-ch__lede">{day.lede}</p>
+      </div>
+      <ul class="qr-ticks">
+        {day.items.map((item) => (
+          <li>
+            <label>
+              <input type="checkbox" />
+              <span>{item}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="qr-close" aria-labelledby="qr-close-title" data-final-cta>
+      <div class="split mx-auto max-w-content px-m">
         <h2 class="q-title" id="qr-close-title">
           Let us plan your portrait
           <span class="q-pen">together</span>
         </h2>
-        <p>
-          A complimentary consultation, with no obligation. Tell me who it is for and we will take
-          it from there.
-        </p>
-        <div class="q-pills">
-          <a class="fam-pill" href="/contact/">
-            {BOOK_HEADLINE_PLAIN}
-          </a>
+        <div>
+          <p>
+            A complimentary consultation, with no obligation. Tell me who it is for and we will take
+            it from there.
+          </p>
+          <div class="q-pills">
+            <a class="fam-pill" href="/contact/">
+              {BOOK_HEADLINE_PLAIN}
+            </a>
+          </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </article>
 </BaseLayout>
+
+<script>
+  // One listener for the whole visit: a page swap (ClientRouter) keeps the document.
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element | null)?.closest('[data-print]')) window.print();
+  });
+</script>

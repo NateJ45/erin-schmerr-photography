@@ -108,7 +108,7 @@
   font-style: normal;
   font-size: clamp(1.9rem, 3vw, 2.6rem);
   line-height: 0.9;
-  color: #2f4a40;
+  color: var(--secondary-accent);
 }
 .fo__sub {
   max-width: 40ch;
@@ -118,45 +118,6 @@
   color: var(--color-muted-foreground);
 }
 
-/* The promises: short lines between hairlines, sentence case (no tracked capitals). */
-.fo-promises {
-  max-width: 26rem;
-  margin: 1.75rem 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-border, #d9cdbd);
-}
-.fo-promises li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--color-border, #d9cdbd);
-  font-size: 0.98rem;
-}
-/* On a phone the three promises sit on one or two lines, separated by dots, so the request
-   starts sooner (2026-12-06). */
-@media (width < 64rem) {
-  .fo-promises {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0;
-    margin-top: 1.25rem;
-    border-top: 0;
-  }
-  .fo-promises li {
-    padding: 0;
-    border-bottom: 0;
-    font-size: 0.92rem;
-    color: var(--color-muted-foreground);
-  }
-  .fo-promises li + li::before {
-    content: '·';
-    margin-inline: 0.5rem;
-    color: var(--color-border, #d9cdbd);
-  }
-}
 @media (width >= 64rem) {
   .fo--body .fo__head {
     padding-top: 0;
@@ -175,10 +136,4 @@
   .fo--body .fo__photo {
     margin-top: 0;
   }
-}
-.fo__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
 }
