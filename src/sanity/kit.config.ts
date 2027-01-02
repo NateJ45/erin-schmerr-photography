@@ -17,7 +17,7 @@
 
 import type { KitConfig } from './kit/types';
 import { genericRules } from '../lib/studio-checkup';
-import { stillNeededRule } from '../lib/still-needed';
+import { stillNeededRule, stockPicturesRule } from '../lib/still-needed';
 import { qualityRules } from '../lib/studio-checkup-quality';
 import { addressRules } from '../lib/studio-checkup-addresses';
 import { RESERVED_SLUGS } from '../lib/reservedSlugs';
@@ -139,6 +139,8 @@ export const kitConfig: KitConfig = {
       // stock ones, and each "is this right?" box still switched off. The same list as Home's
       // "Still needed from you", so this stands in for the kit's unconfirmedRule().
       stillNeededRule(),
+      // Every free stock picture still showing, one by one: none may be left when the site opens.
+      stockPicturesRule(),
       // Links, headings, long Google text, pages nobody can reach, private
       // pages (PORTS.md card 122). The site's addresses are in page-addresses.ts.
       ...qualityRules({

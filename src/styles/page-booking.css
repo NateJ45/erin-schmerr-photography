@@ -69,6 +69,7 @@
 }
 .bk-next__step {
   display: grid;
+  align-content: start; /* a step with fewer lines keeps its heading level with the others */
   gap: 0.4rem;
   padding-top: 1rem;
   border-top: 1px solid rgb(47 74 64 / 0.35);

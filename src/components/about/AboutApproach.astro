@@ -70,10 +70,9 @@ const frames: StreamFrame[] = given.length
     }))
   : image?.asset
     ? [{ key: 'approach', image, standIn: 'p05' }]
-    : STAND_IN_SESSION.slice(0, 3).map(([standIn, caption], i) => ({
+    : STAND_IN_SESSION.slice(0, 3).map(([standIn], i) => ({
         key: `stand-in-${i}`,
         standIn,
-        caption,
         half: i > 0,
       }));
 ---

@@ -123,16 +123,23 @@
 
 .e-ps {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  /* The page's edge, the panel, the photographs: the panel's words start under the logo. */
+  grid-template-columns: var(--page-edge) minmax(0, 4fr) minmax(0, 8fr);
   /* The panel's own fixed pair (sage, sage ink), so no palette column can split them. */
   background: #dfe7df;
   color: #2f4a40;
 }
 .e-ps--flip {
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr) var(--page-edge);
 }
 .e-ps--flip .e-ps__panel {
+  grid-column: 2;
   order: 2;
+  padding-right: 0;
+  padding-left: clamp(28px, 4vw, 56px);
+}
+.e-ps--flip .e-ps__stream {
+  grid-column: 1;
 }
 .e-ps__panel {
   position: sticky;
@@ -141,7 +148,8 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: clamp(28px, 4vw, 56px);
+  grid-column: 2;
+  padding: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0;
 }
 .e-ps__panel :is(h2, h3, .e-title) {
   color: #2f4a40; /* the panel's ink, whatever a heading rule says */
@@ -210,11 +218,12 @@
   .e-ps--flip {
     grid-template-columns: 1fr;
   }
+  .e-ps .e-ps__panel,
   .e-ps--flip .e-ps__panel {
-    order: 0;
-  }
-  .e-ps__panel {
     position: static;
+    grid-column: 1;
+    order: 0;
+    padding-inline: var(--page-edge);
   }
   .e-ps__row:not(.e-ps__row--pair) figure {
     max-height: none;

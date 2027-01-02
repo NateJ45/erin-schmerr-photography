@@ -39,10 +39,9 @@ const frames: StreamFrame[] = given.length
       caption: [figureLabel(i), f.caption].filter(Boolean).join(' '),
       half: i > 0,
     }))
-  : STAND_IN_SESSION.slice(0, 3).map(([standIn, caption], i) => ({
+  : STAND_IN_SESSION.slice(0, 3).map(([standIn], i) => ({
       key: `stand-in-${i}`,
       standIn,
-      caption,
       half: i > 0,
     }));
 ---

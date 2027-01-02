@@ -86,7 +86,7 @@ html.motion .ph__slide[data-on] {
   text-transform: uppercase;
   line-height: 0.9;
   letter-spacing: 0.01em;
-  font-size: clamp(3.2rem, 9vw, 8.6rem);
+  font-size: clamp(3.2rem, 9vw, 13rem);
   text-shadow: 0 2px 30px rgb(0 0 0 / 0.25);
   pointer-events: none;
 }
@@ -111,8 +111,8 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .ph__foot {
   position: absolute;
   z-index: 3;
-  left: clamp(16px, 2.4vw, 30px);
-  bottom: clamp(20px, 3vw, 36px);
+  left: var(--page-edge); /* under the logo, at every width */
+  bottom: clamp(20px, 3vw, 44px);
   max-width: min(26rem, calc(100% - 32px));
 }
 .ph__line {
@@ -127,7 +127,7 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .ph__pager {
   position: absolute;
   z-index: 3;
-  right: clamp(16px, 2.4vw, 30px);
+  right: var(--page-edge);
   bottom: clamp(24px, 3vw, 40px);
   display: flex;
   gap: 0.4rem;
@@ -171,17 +171,45 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .ph__pager .ph__pause[hidden] {
   display: none;
 }
-@media (max-width: 40rem) {
+/* On a phone, or any upright screen, the halves are tall, narrow strips with the faces in their
+   upper part, so everything said sits below them, stacked up from the foot (2027-01-01: the words
+   used to cross the faces). */
+@media (max-width: 40rem), (max-aspect-ratio: 1/1) {
+  .ph {
+    grid-template-rows: 1fr auto auto auto;
+  }
+  .ph__half {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  .ph__half[data-ph-half='right'] {
+    grid-column: 2;
+  }
+  .ph__words,
+  .ph__pager,
+  .ph__foot {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    transform: none;
+  }
   .ph__words {
-    font-size: clamp(3rem, 17vw, 5rem);
-    top: 44%;
+    grid-row: 2;
+    font-size: clamp(3rem, 17vw, 8rem);
   }
   .ph__pager {
-    right: auto;
-    left: 50%;
-    bottom: auto;
-    top: 44%;
-    transform: translate(-50%, 8.6em);
+    grid-row: 3;
+    justify-self: center;
+    margin-top: 0.5rem;
+  }
+  /* Its room is kept while the script loads, so the words above never jump. */
+  .ph__pager[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+  .ph__foot {
+    grid-row: 4;
+    margin: 0.9rem var(--page-edge) 20px;
   }
 }
 
@@ -227,7 +255,9 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   line-height: 1.6;
 }
 .meet__text .meet__lead {
+  max-width: 34ch;
   margin-top: 0;
+  text-wrap: balance;
   color: var(--foreground);
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.1vw, 1.85rem);
@@ -238,7 +268,8 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 
 .work {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  /* The page's left edge, the panel, the photographs: the panel's words start under the logo. */
+  grid-template-columns: var(--page-edge) minmax(0, 4fr) minmax(0, 8fr);
   /* The panel's own fixed pair (sage, sage ink), so no palette column can split them. */
   background: #dfe7df;
   color: #2f4a40;
@@ -251,7 +282,8 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   flex-direction: column;
   justify-content: space-between;
   min-height: 100svh;
-  padding: clamp(28px, 4vw, 56px);
+  grid-column: 2;
+  padding: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0;
 }
 .work__title {
   margin: 0;
@@ -384,8 +416,10 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   }
   .work__panel {
     position: static;
+    grid-column: 1;
     min-height: 0;
     gap: 1.5rem;
+    padding-inline: var(--page-edge);
   }
 }
 
@@ -558,7 +592,7 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 
 .wall {
   position: relative;
-  height: min(92svh, 860px);
+  height: min(92svh, 56vw);
   min-height: 480px;
   overflow: hidden;
   color: #fff;
@@ -580,7 +614,7 @@ html.motion .ph__words[data-in] span:nth-child(3) {
 .wall__words {
   position: absolute;
   z-index: 2;
-  left: clamp(16px, 5vw, 80px);
+  left: var(--page-edge);
   right: 16px;
   bottom: clamp(28px, 6vw, 80px);
   max-width: 30ch;
@@ -590,7 +624,7 @@ html.motion .ph__words[data-in] span:nth-child(3) {
   font-family: var(--font-poster);
   font-weight: 900;
   text-transform: uppercase;
-  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  font-size: clamp(2.6rem, 6vw, 7.5rem);
   line-height: 0.9;
   letter-spacing: 0.01em;
   color: inherit;
