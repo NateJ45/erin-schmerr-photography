@@ -34,6 +34,7 @@ import { createImageUrlBuilder } from '@sanity/image-url';
 // `./package.json`, so the deep import resolves at runtime through bundler
 // leniency while `astro check` reports it as a missing module.
 import type { SanityImageSource } from '@sanity/image-url';
+import { croppedSize, type PhotoCrop } from './photo-crop';
 import { withoutGaps } from './sanity-gaps';
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
@@ -200,7 +201,7 @@ export function urlFor(source: SanityImageSource | null | undefined) {
 }
 
 /**
- * Pull intrinsic width + height out of a Sanity image's asset ref.
+ * Pull the width + height of a Sanity image, as it is drawn, out of its asset ref.
  * Asset refs follow the pattern `image-{hash}-{W}x{H}-{ext}` (e.g.
  * `image-e05a4e2...-5712x4284-jpg`), so the dimensions can be extracted
  * with a single regex without an extra Sanity query.
@@ -217,8 +218,12 @@ export function urlFor(source: SanityImageSource | null | undefined) {
 export function parseSanityAssetDimensions(
   // Deliberately loose: callers pass the GROQ-projected image, whose `asset`
   // is a whole resolved asset document (and can be null on a broken ref), not
-  // the two-key reference this used to name. Only `_ref` / `_id` are read.
-  source: { asset?: { _ref?: string; _id?: string } | null } | null | undefined,
+  // the two-key reference this used to name. Only `_ref` / `_id` and the crop are read: a
+  // crop set in the Studio is already in the address urlFor() builds, so the size follows it.
+  source:
+    | { asset?: { _ref?: string; _id?: string } | null; crop?: PhotoCrop | null }
+    | null
+    | undefined,
 ): { width: number; height: number } | null {
   const ref = source?.asset?._ref ?? source?.asset?._id;
   if (!ref) return null;
@@ -227,5 +232,5 @@ export function parseSanityAssetDimensions(
   const width = Number(m[1]);
   const height = Number(m[2]);
   if (!width || !height) return null;
-  return { width, height };
+  return croppedSize({ width, height }, source?.crop);
 }

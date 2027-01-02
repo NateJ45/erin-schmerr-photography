@@ -12,6 +12,7 @@
 // no asset: FocusImage.astro draws it as a warm tonal gradient with a visible
 // "Placeholder" label, so it can never pass for a real photograph.
 // =============================================================================
+import { cropKeep } from './photo-crop.ts';
 
 /** A photo after PHOTO_PROJECTION, or a placeholder (no asset, a tone instead). */
 export interface PortfolioPhoto {
@@ -106,12 +107,14 @@ export function placeholderPhoto(n: number, alt = 'Placeholder photo'): Portfoli
   };
 }
 
-/** Width over height for a photo: the asset's own, else the placeholder's shape. */
+/** Width over height for a photo as it is drawn: the asset's own shape inside the Studio's
+ *  crop, else the placeholder's shape. */
 export function photoRatio(photo: PortfolioPhoto | null | undefined): number {
+  const keep = cropKeep(photo?.crop);
   const d = photo?.asset?.metadata?.dimensions;
-  if (d?.width && d?.height) return d.width / d.height;
+  if (d?.width && d?.height) return (d.width * keep.across) / (d.height * keep.down);
   const fromId = photo?.asset?._id?.match(/-(\d+)x(\d+)-[a-z0-9]+$/i);
-  if (fromId) return Number(fromId[1]) / Number(fromId[2]);
+  if (fromId) return (Number(fromId[1]) * keep.across) / (Number(fromId[2]) * keep.down);
   return photo?.placeholder?.ratio === 'landscape' ? 3 / 2 : 4 / 5;
 }
 

@@ -16,6 +16,7 @@
 // above-the-fold hero images.
 
 import { buildLadder } from '@/lib/imageLadder';
+import { objectPosition } from '@/lib/photo-crop';
 import { urlFor, parseSanityAssetDimensions } from '@/lib/sanity';
 
 import type { SanityImageObject } from '@/lib/pageBuilder.types';
@@ -106,12 +107,9 @@ const resolvedAlt = alt !== undefined ? alt : (source.alt ?? '');
 // Hotspot -> object-position (PORTS.md card 113). Many slots crop with CSS (object-fit: cover)
 // rather than with a fixed height, and CSS crops from the centre, so a face near the top of a
 // phone photo gets cut. The editor's hotspot says where the subject is; aim the CSS crop at it.
-// A no-op for images that are not cropped by CSS.
-const hs = (source as { hotspot?: { x?: number; y?: number } }).hotspot;
-const objectPosition =
-  hs && typeof hs.x === 'number' && typeof hs.y === 'number'
-    ? `object-position: ${(hs.x * 100).toFixed(1)}% ${(hs.y * 100).toFixed(1)}%`
-    : undefined;
+// A no-op for images that are not cropped by CSS. With a crop set as well, the point is moved
+// into the cropped photo first (src/lib/photo-crop.ts).
+const aim = objectPosition(source.hotspot, source.crop);
 ---
 
 <img
@@ -125,5 +123,5 @@ const objectPosition =
   fetchpriority={fetchpriority}
   sizes={sizes ?? `(max-width: ${width}px) 100vw, ${width}px`}
   class={className}
-  style={objectPosition}
+  style={aim ? `object-position: ${aim}` : undefined}
 />
