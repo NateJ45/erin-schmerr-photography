@@ -101,7 +101,8 @@ export function MiniListCard({
         <div className="lt-minilist__sure">
           <p>
             <strong>Take {howMany(people.length)} off the list?</strong> Do this once your email has
-            gone. Their addresses are deleted from here.
+            gone. {people.length === 1 ? 'The address is' : 'Their addresses are'} deleted from
+            here.
           </p>
           <div className="lt-minilist__acts">
             <button
