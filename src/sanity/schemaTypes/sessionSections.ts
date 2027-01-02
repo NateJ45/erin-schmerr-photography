@@ -1027,7 +1027,6 @@ export const sessionsClose = defineType({
       title: 'A word in handwriting (optional)',
       type: 'string',
       description: 'One short word, written by hand after the heading.',
-      initialValue: 'Begin',
       validation: (Rule) => Rule.max(12),
     }),
     photoField('photo', 'The photo beside it (not shown on a phone)'),
