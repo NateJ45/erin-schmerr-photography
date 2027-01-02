@@ -96,8 +96,8 @@ export const STAND_IN_MINIS: StandInId[] = ['p06', 'p04', 'p11'];
 /** The sessions on the Sessions page, in order. */
 export const STAND_IN_OFFERS: StandInId[] = ['p09', 'p13', 'p07'];
 
-/** The booking page's "Family and children" card. */
-export const STAND_IN_BOOKING: StandInId = 'p17';
+/** The booking page's "Families" card. */
+export const STAND_IN_BOOKING: StandInId = 'p05';
 
 /** The sitting guide: its cover, then a picture for each chapter. */
 export const STAND_IN_GUIDE = {

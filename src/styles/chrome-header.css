@@ -432,7 +432,8 @@
 /* From 1024px everything in it is hidden, so it takes no room either: the booking pill ends on the
    page's right edge. (The menu's dialog lives in here and still opens over the page.) */
 @media (min-width: 1024px) {
-  .bq-header__end {
+  .bq-header__end,
+  .site-header__menu {
     display: contents;
   }
 }

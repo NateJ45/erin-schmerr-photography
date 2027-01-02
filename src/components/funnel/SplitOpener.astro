@@ -10,8 +10,9 @@
 // photo sits between the opener's words and the rest, cropped shorter so the form is not
 // pushed off the first screens.
 //
-//   default slot   after the line: the promises, a pill (the caller's markup)
+//   default slot   after the line: a list, a pill (the caller's markup)
 //   slot "body"    under the opener in the same track (the form on /contact/)
+//   slot "scenes"  more photographs laid over the first one, for a caller that swaps them
 //
 // The headline's `_word_` keeps the roman and turns sage (erin.css: `h1 em`). `pen` is a few
 // pen-script words after the headline, decorative (aria-hidden), never a sentence. No photo
@@ -78,6 +79,7 @@ const hasBody = Astro.slots.has('body');
       loading="eager"
       fetchpriority="high"
     />
+    <slot name="scenes" />
   </figure>
 
   {hasBody && (

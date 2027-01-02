@@ -93,6 +93,27 @@ test.describe('wayfinding', () => {
 
   // This site's footer (2026-11-20, Footer.astro) draws the footer columns as ONE stacked
   // list, whatever the footer style, so the starter's "two by two" check is replaced by this.
+  test('header: its two ends stand on the page edges, like everything under it', async ({
+    page,
+  }) => {
+    await page.goto(ROUTE, { waitUntil: 'load' });
+    for (const width of [1024, 1280, 1600]) {
+      await page.setViewportSize({ width, height: 800 });
+      const gap = await page.evaluate(() => {
+        const row = document.querySelector('.site-header__row')!;
+        const { paddingLeft, paddingRight } = getComputedStyle(row);
+        const box = row.getBoundingClientRect();
+        const logo = row.querySelector('.site-header__logo')!.getBoundingClientRect();
+        const pill = row.querySelector('.site-header__nav .bq-button')!.getBoundingClientRect();
+        return [
+          logo.left - box.left - parseFloat(paddingLeft),
+          box.right - parseFloat(paddingRight) - pill.right,
+        ].map((n) => Math.abs(Math.round(n)));
+      });
+      expect(gap, `${width}px`).toEqual([0, 0]);
+    }
+  });
+
   test('footer: one stacked page list, and the giant name fits a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     // At rest: with motion on, the footer's page list rises in a stagger as it scrolls in

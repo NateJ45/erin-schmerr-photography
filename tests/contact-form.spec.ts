@@ -144,7 +144,7 @@ test.describe('Consultation request, one chapter at a time', () => {
     await form.locator('#bk-occasion').focus();
     await page.keyboard.type('A birthday');
 
-    // Back never checks, and lands on chapter I's heading. Change to model or creative.
+    // Back never checks, and lands on chapter I's heading. Change to creative.
     await form.locator('[data-bk-chapter="1"] [data-bk-back]').focus();
     await page.keyboard.press('Enter');
     await expect(form.locator('[data-bk-chapter="0"] [data-bk-chapter-heading]')).toBeFocused();
@@ -201,8 +201,8 @@ test.describe('Consultation request, one chapter at a time', () => {
     ]);
     const payload = JSON.parse(req.postData() ?? '{}') as Record<string, string>;
     expect(payload.email).toBe('probe@example.com');
-    expect(payload.subject).toBe('Consultation request: Model or creative (Probe Person)');
-    expect(payload.message).toContain('For: Model or creative');
+    expect(payload.subject).toBe('Consultation request: Creative (Probe Person)');
+    expect(payload.message).toContain('For: Creative');
     expect(payload.message).toContain('Mood board: https://example.com/board');
     expect(payload.message).toContain('Rough timing or dates: October');
     expect(payload.message).toContain('An editorial story for my book.');
@@ -387,6 +387,57 @@ test.describe('Consultation request under reduced motion', () => {
     // The story is optional until "Something else" is chosen.
     await expect(form.locator('#bk-story-error')).toBeHidden();
     await expect(form.locator('[name="kind"]').first()).toBeFocused();
+  });
+});
+
+// 2027-01-02: somebody who pressed "Book a consultation" can begin at once, sees the photograph
+// follow what they choose, and is asked what fits it.
+test.describe('The first question', () => {
+  for (const [width, height] of [
+    [1280, 800],
+    [375, 812],
+  ] as const) {
+    test(`${width} by ${height}: it stands on the first screen`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const form = await ready(page);
+      await settle(page);
+      const first = await form.locator('.bk-card__frame').first().boundingBox();
+      expect(first!.y + first!.height).toBeLessThanOrEqual(height);
+    });
+  }
+
+  test('on a phone a choice brings "Continue" up', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const form = await ready(page);
+    const next = form.locator('[data-bk-chapter="0"] [data-bk-next]');
+    await expect(next).not.toBeInViewport();
+    await form.locator('.bk-card').first().click();
+    await expect(next).toBeInViewport({ ratio: 1 });
+  });
+
+  test('the tall photograph follows the choice', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const form = await ready(page);
+    const scenes = page.locator('.bk-scene');
+    const drawn = await scenes.evaluateAll((all) =>
+      all.map((s) => (s as HTMLElement).dataset.bkScene),
+    );
+    expect(drawn.length).toBeGreaterThan(0);
+    await expect(page.locator('.bk-scene:visible')).toHaveCount(0);
+    for (const kind of ['portrait', 'creative', 'other', 'family']) {
+      await form.locator(`[name="kind"][value="${kind}"]`).check();
+      // A kind with no photograph of hers keeps her portrait.
+      await expect(page.locator('.bk-scene:visible')).toHaveCount(drawn.includes(kind) ? 1 : 0);
+      if (drawn.includes(kind))
+        await expect(page.locator(`.bk-scene[data-bk-scene="${kind}"] img`)).toBeVisible();
+    }
+  });
+
+  test('"Creative" is asked for the idea before anything else', async ({ page }) => {
+    const form = await ready(page, '/contact/?topic=creative');
+    const fields = form.locator('[data-bk-chapter="1"] input:visible');
+    await expect(fields.first()).toHaveAccessibleName('What it starts from');
+    await expect(form.getByText('If you model')).toBeVisible();
   });
 });
 

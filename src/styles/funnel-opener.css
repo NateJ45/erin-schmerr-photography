@@ -28,12 +28,22 @@
 .fo--body .fo__photo {
   margin-top: clamp(2rem, 6vw, 3rem);
 }
+/* The first question belongs on the first screen (2027-01-02), so with a body the opener is two
+   lines of headline and two of text, and the photograph starts level with them. */
+.fo--body {
+  row-gap: 1.75rem;
+  padding-top: clamp(1rem, 1.6vw, 2.5rem);
+}
+.fo--body .fo__sub {
+  text-wrap: balance;
+}
 .fo__head {
   grid-area: head;
   min-width: 0;
 }
 .fo__photo {
   grid-area: photo;
+  position: relative;
   margin: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -145,6 +155,25 @@
     content: '·';
     margin-inline: 0.5rem;
     color: var(--color-border, #d9cdbd);
+  }
+}
+@media (width >= 64rem) {
+  .fo--body .fo__head {
+    padding-top: 0;
+  }
+  .fo--body .fo__eyebrow {
+    margin-bottom: 0.75rem;
+  }
+  .fo--body .fo__title {
+    max-width: none;
+    font-size: clamp(2.75rem, 4.4vw, 4rem);
+  }
+  .fo--body .fo__sub {
+    max-width: 58ch;
+    margin-top: 1rem;
+  }
+  .fo--body .fo__photo {
+    margin-top: 0;
   }
 }
 .fo__actions {

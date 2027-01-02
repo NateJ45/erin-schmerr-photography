@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { answerText, replyPromise } from './answers.ts';
 import { publicText } from './public-words.ts';
 import { GUIDE, guideChapters, splitTurn } from '../data/sitting-guide.ts';
-import { KIND_LINES, PROMISES, QUESTIONS, STEPS } from '../data/funnel.ts';
+import { KIND_LINES, QUESTIONS, STEPS } from '../data/funnel.ts';
 
 const headings = (a: Parameters<typeof guideChapters>[0]) =>
   guideChapters(a).flatMap((c) => c.notes.map((n) => n.heading));
@@ -55,8 +55,7 @@ describe('the sitting guide', () => {
 
 describe('the booking page', () => {
   it('says nothing unfinished, and a question with no words names whose answer it waits for', () => {
-    for (const line of [...PROMISES, ...Object.values(KIND_LINES)])
-      assert.ok(publicText(line), line);
+    for (const line of Object.values(KIND_LINES)) assert.ok(publicText(line), line);
     for (const s of STEPS) assert.ok(publicText(s.title) && publicText(s.body), s.title);
     for (const q of QUESTIONS) assert.ok(q.answer || publicText(q.a), q.q);
   });

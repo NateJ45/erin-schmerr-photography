@@ -693,7 +693,7 @@ export const bookingGuides = (contactName: string): Guide[] => [
       },
       {
         kind: 'p',
-        text: 'The four pictures people pick from are the ones on your Sessions page. Change them there, under `Sessions and prices`.',
+        text: 'The pictures people pick from are the ones on your Sessions page, and the one they pick shows large beside the form. Change them there, under `Sessions and prices`.',
       },
       { kind: 'p', text: 'Then press `Publish`.' },
       {

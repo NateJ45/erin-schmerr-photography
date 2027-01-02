@@ -18,7 +18,7 @@ test('each card shows the picture of the session it leads to', () => {
   assert.equal(id(p.other), 'close');
 });
 
-test('"Family and children" never borrows a picture that is not of a family', () => {
+test('"Families" never borrows a picture that is not of a family', () => {
   const covers = [photo('a'), photo('b'), photo('c')];
   assert.equal(bookingPhotos({ offers }, covers).family, null);
   assert.equal(bookingPhotos(null, covers).family, null);

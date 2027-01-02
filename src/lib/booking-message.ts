@@ -8,15 +8,17 @@
 // The contact backend only knows name, email, subject and message; the answers travel as
 // "Label: answer" lines, so nothing downstream had to change. Only the questions that belong
 // to the chosen kind are written: a visitor who looked at the family questions, then chose
-// "Model or creative", never sends half-filled family lines. Nothing here reaches Sanity.
+// "Creative", never sends half-filled family lines. Nothing here reaches Sanity.
 //
 // No imports on purpose: node runs this file directly in the unit tests.
 
-/** Chapter I: who the portrait is for. The value is what the form posts. */
+/** Chapter I: who the portrait is for, under the names Home and Sessions use (2027-01-02: two
+ *  sisters found no place for themselves between "Family and children" and "Portrait (just me)").
+ *  The value is what the form posts. */
 export const BOOKING_KINDS = {
-  family: 'Family and children',
-  portrait: 'Portrait (just me)',
-  creative: 'Model or creative',
+  family: 'Families',
+  portrait: 'Portraits',
+  creative: 'Creative',
   other: 'Something else',
 } as const;
 export type BookingKind = keyof typeof BOOKING_KINDS;
@@ -27,11 +29,11 @@ export const isKind = (v: unknown): v is BookingKind =>
 
 /** The fixed choices offered as chips. Free text everywhere else. */
 export const BOOKING_CHOICES = {
-  included: ['Parents', 'Children', 'Grandparents', 'Brothers and sisters', 'A pet'],
+  included: ['A couple', 'Parents', 'Children', 'Siblings', 'Grandparents', 'A pet'],
   setting: ['Outdoors', 'At our home', 'Not sure yet'],
   wall: ['One large piece', 'A small group', 'An album', 'Not sure yet'],
   agency: ['New face', 'Signed with an agency', 'Freelance'],
-  goal: ['Agency submission', 'Comp card', 'Brand or campaign', 'Something else'],
+  goal: ['The joy of it', 'My portfolio', 'A magazine', 'An agency', 'A brand'],
 } as const;
 
 interface Question {
@@ -44,16 +46,17 @@ interface Question {
 
 /** Every question after chapter I, in the order they appear on the page and in the email. */
 export const BOOKING_QUESTIONS: readonly Question[] = [
-  { name: 'childrenAges', label: 'Children’s ages', kinds: ['family'], max: 120 },
   { name: 'included', label: 'Who is included', kinds: ['family'], max: 200 },
+  { name: 'childrenAges', label: 'Children’s ages', kinds: ['family'], max: 120 },
   { name: 'setting', label: 'Outdoors or at home', kinds: ['family'], max: 60 },
   { name: 'hang', label: 'Where the portraits will hang', kinds: ['family'], max: 200 },
   { name: 'occasion', label: 'The occasion', kinds: ['portrait'], max: 200 },
   { name: 'wall', label: 'On the wall', kinds: ['portrait'], max: 60 },
   { name: 'wallNote', label: 'What they picture', kinds: ['portrait'], max: 300 },
-  { name: 'agency', label: 'Agency status', kinds: ['creative'], max: 60 },
-  { name: 'goal', label: 'The goal', kinds: ['creative'], max: 200 },
+  { name: 'idea', label: 'What it starts from', kinds: ['creative'], max: 300 },
+  { name: 'goal', label: 'What it is for', kinds: ['creative'], max: 200 },
   { name: 'moodboard', label: 'Mood board', kinds: ['creative'], max: 300 },
+  { name: 'agency', label: 'Modeling', kinds: ['creative'], max: 60 },
   {
     name: 'timing',
     label: 'Rough timing or dates',
