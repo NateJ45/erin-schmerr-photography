@@ -70,9 +70,10 @@ Direction E, picked by Nathan on 2026-12-02 (`docs/design-directions/2026-12-02-
 | Booking (rose)            | `#A8434F`       | 4.87 (white on it 5.86) |
 | Panel                     | Sage `#DFE7DF`  | sage ink on it 7.65     |
 | Panel ink, heading accent | `#2F4A40`       | about 9                 |
+| Error line                | `#B42318`       | 5.46 (white on it 6.57) |
 | Hairline                  | `#D9CDBD`       | decorative              |
 
-Rose on cream passes AA at 4.87:1 with little to spare: do not lighten it, and do not set it smaller than 14px. Rose on the soft band is 4.61:1 (the band was raised to `#EBE3D6` for it). Every pair is a measured surface in `src/lib/surfaces.ts`, held to AA by `surfaces.test.ts`.
+Rose on cream passes AA at 4.87:1 with little to spare: do not lighten it, and do not set it smaller than 14px. Rose on the soft band is 4.61:1 (the band was raised to `#EBE3D6` for it). Every pair is a measured surface in `src/lib/surfaces.ts`, held to AA by `surfaces.test.ts`. The error red (`--destructive`) is for the line under a box that needs fixing and the edge of that box, and for an urgent announcement; it is never a button, and never the rose.
 
 **One sage panel per page** (inner pages since 2026-12-02, PR A of the inner-page rebuild). The jewel cadence (`src/lib/jewel-cadence.ts`) no longer alternates colour bands: `assignJewels` gives the first row that may be a colour field the sage surface and every other row cream, and `jewelAt()` gives hand-built pages (the Stories, Press and Archive heads, the guide's pull, the booking path, a story's sticky panel) the same sage. The four keys stay (stored data and the measured surfaces name them): `magenta` is Sage `#DFE7DF` (sage ink), the one dealt; `wine` is Deep sage `#2F4A40` (cream ink, kept for the footer), `amber` is Linen `#E5D8C5`, `forest` is Walnut `#4A3A2F`. No rose band. How a band gets its colour is unchanged: never a colour field on a block (rule 9); `SectionRenderer` wraps the row in `<div class="jewel surface-jewel-*">` and `.jewel` re-points the tokens inside.
 

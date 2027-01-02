@@ -143,6 +143,26 @@ test('the only later light-scope override of a palette token is the recorded one
 });
 
 // ---------------------------------------------------------------------------
+// The red of an error line (2027-01-02). "Please tell me your name." is body text, and it can
+// stand on any ground a form stands on. The component library's own red read 3.96:1 on the
+// cream, and no axe run had met one: a page has no errors when it opens.
+// ---------------------------------------------------------------------------
+
+const light = scopeReader(tokensIn(css, LIGHT_SCOPE));
+
+for (const ground of ['--background', '--card', '--muted', '--accent', '--color-bg-soft']) {
+  test(`an error line on ${ground} meets AA body text`, () => {
+    const ratio = contrastRatio(light('--destructive'), light(ground));
+    assert.ok(ratio >= AA_BODY_TEXT, `${light('--destructive')} on ${light(ground)} is ${ratio}:1`);
+  });
+}
+
+test('the text on an urgent announcement has a colour, and it reads', () => {
+  const ratio = contrastRatio(light('--color-destructive-foreground'), light('--destructive'));
+  assert.ok(ratio >= AA_BODY_TEXT, `${ratio}:1`);
+});
+
+// ---------------------------------------------------------------------------
 // The pairs.
 // ---------------------------------------------------------------------------
 
