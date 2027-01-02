@@ -1,0 +1,233 @@
+/* Safe to edit by hand
+   =============================================================================
+   capture.css - the small forms that ask for an email and little else
+   =============================================================================
+   GuideCapture.astro ("Send me the guide") and MiniList.astro ("Put me on the list"), imported by
+   both, so the per-page purge keeps it only where one is drawn. Square inputs in card cream with a
+   hairline, ink on focus; the send is a pill of cta.css's family, rose only where the answer is a
+   step towards booking, ink on the mini session list.
+   ============================================================================= */
+
+.gc {
+  --gd-ink: var(--color-foreground);
+  --gd-muted: var(--color-muted-foreground);
+  --gd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- The capture --------------------------------------------------------------------- */
+.gc__form {
+  display: grid;
+  gap: 1.25rem;
+}
+.gc__form[hidden],
+.gc__done[hidden] {
+  display: none;
+}
+.gc__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.gc__field {
+  display: grid;
+  gap: 0.5rem;
+}
+.gc__label {
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--gd-ink);
+}
+.gc__optional {
+  color: var(--gd-muted);
+}
+.gc__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+/* On cream with hairlines (2026-12-02, PR C): the card cream in a hairline box, a muted-ink
+   rule along the foot so the edge clears 3:1, ink on hover and focus. */
+.gc__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-soft);
+  border-bottom-color: var(--color-muted-foreground);
+  border-radius: 0;
+  background: var(--color-card);
+  font-size: var(--text-base);
+  color: var(--color-foreground);
+  transition: border-color 0.2s ease;
+}
+.gc__input:hover,
+.gc__input:focus-visible {
+  border-color: var(--color-foreground);
+}
+.gc__input:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+.gc__input[aria-invalid='true'] {
+  border-color: var(--color-destructive);
+}
+.gc__send {
+  flex: none;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 300ms var(--gd-ease),
+    color 300ms var(--gd-ease);
+}
+.gc__send:hover {
+  background: var(--color-primary-dark);
+}
+.gc__send:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+.gc__send:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.gc__error {
+  font-size: var(--text-sm);
+  color: var(--color-destructive);
+}
+.gc__error[hidden],
+.gc__failed[hidden] {
+  display: none;
+}
+.gc__failed {
+  margin-top: 0.5rem;
+  color: var(--color-foreground);
+}
+.gc__failed a {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gc__note {
+  font-size: var(--text-sm);
+  color: var(--gd-muted);
+}
+.gc__done {
+  display: grid;
+  gap: 0.75rem;
+}
+.gc__done:focus {
+  outline: none;
+}
+.gc__done-title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  color: var(--gd-ink);
+}
+.gc__done-title em {
+  font-style: normal;
+  color: var(--color-link);
+}
+.gc__done-line {
+  color: var(--gd-muted);
+}
+.gc__done-line[hidden] {
+  display: none;
+}
+.gc__read {
+  justify-self: start;
+  color: var(--color-link);
+  font-size: var(--text-lg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gc__read:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+
+/* ---- The mini session list ------------------------------------------------------------- */
+.gc__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  line-height: 1.25;
+  color: var(--gd-ink);
+  text-wrap: balance;
+}
+/* Email, first name, button: one line where there is room, one under the other on a phone. */
+.gc__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 0.75rem;
+}
+.gc__line > .gc__field {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.gc__line > .gc__field--email {
+  flex: 2 1 15rem;
+}
+.gc__line .gc__input {
+  width: 100%;
+  flex: none;
+}
+.gc--list .gc__send {
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+.gc--list .gc__send:hover {
+  background: #4a3f38;
+}
+.gc--list .gc__done-title {
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.15;
+}
+/* A mini session tile leads straight into the box, which then sits well clear of the header. */
+.gc--list .gc__input {
+  scroll-margin-top: 40vh;
+}
+.gc__note {
+  max-width: 58ch;
+}
+/* The failed-send panel is always there for a screen reader; while it is shut it takes no row. */
+.gc__form > [data-dns]:has([data-dns-said][hidden]) {
+  position: absolute;
+}
+/* No-JavaScript answers from /api/minis/ (`:target`); the thank-you stands in for the form. */
+.gc__answer {
+  display: none;
+  scroll-margin-top: 30vh;
+}
+.gc__answer:target {
+  display: grid;
+  gap: 0.75rem;
+}
+.gc__answer--failed:target {
+  margin-top: 1.25rem;
+}
+.gc:has(.gc__answer--sent:target) .gc__form {
+  display: none;
+}
+@media (max-width: 40rem) {
+  .gc__line > *,
+  .gc__line > .gc__field--email {
+    flex: 1 1 100%;
+  }
+}

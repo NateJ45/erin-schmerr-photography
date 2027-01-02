@@ -4,7 +4,7 @@
 //   - the pager picks a pair for both halves and marks it aria-current; Pause shows only with motion;
 //   - reduced motion and JavaScript off show the first pair at rest;
 //   - the sage panel is sticky beside the session at 1280 and static above it at 375;
-//   - with no mini dates the block is one line and a quiet button; with dates, each tile names
+//   - with no mini dates the block is one line and one email box (/api/minis/); with dates, each tile names
 //     its status (on /styleguide/sections/);
 //   - nothing scrolls sideways at 320px.
 // CI renders DEFAULT_HOME_SECTIONS from the committed snapshot (no homePage there), so these
@@ -87,30 +87,92 @@ test('the sage panel is sticky at 1280 and static at 375', async ({ page }) => {
   await expect(panel).toHaveCSS('position', 'static');
 });
 
-test('with no mini dates: one line and a button that asks for the next', async ({ page }) => {
+test('with no mini dates: one box that puts an email on the list', async ({ page }) => {
+  const posted: Record<string, unknown>[] = [];
+  await page.route('**/api/minis/', async (route) => {
+    posted.push(route.request().postDataJSON());
+    await route.fulfill({ json: { ok: true } });
+  });
   await page.goto('/');
   const minis = page.locator('#minis');
   await expect(minis.locator('.minis__tile')).toHaveCount(0);
   await expect(minis.getByRole('heading', { level: 2 })).toBeVisible();
-  const ask = minis.getByRole('link', { name: 'Ask about the next dates' });
-  await expect(ask).toHaveAttribute('href', /^\/contact\/\?topic=family&about=Mini/);
-  // Not a booking yet, so not rose (DESIGN.md: rose is for booking only).
-  await expect(ask).not.toHaveCSS('background-color', 'rgb(168, 67, 79)');
+  // Nothing here leads into the booking form: nobody can book a date that is not set.
+  await expect(minis.locator('a[href^="/contact/"]')).toHaveCount(0);
+  const send = minis.getByRole('button', { name: 'Put me on the list' });
+  // Not a booking, so not rose (DESIGN.md: rose is for booking only).
+  await expect(send).not.toHaveCSS('background-color', 'rgb(168, 67, 79)');
+
+  const email = minis.getByLabel('Your email');
+  await email.fill('megan at example');
+  await send.click();
+  await expect(minis.getByText('That email address does not look right.')).toBeVisible();
+  await expect(email).toBeFocused();
+  expect(posted).toHaveLength(0);
+
+  await email.fill('megan@example.com');
+  await minis.getByLabel('First name').fill('Megan');
+  await send.click();
+  await expect(minis.getByText('You are on the list.').first()).toBeVisible();
+  await expect(send).toBeHidden();
+  expect(posted).toHaveLength(1);
+  expect(posted[0]).toMatchObject({ email: 'megan@example.com', name: 'Megan', page: '/' });
 });
 
-test('each mini tile is one link with one status chip', async ({ page }) => {
+test('when the list cannot be reached it says so, and the email is still there', async ({
+  page,
+}) => {
+  let answer: 'drop' | 'ok' = 'drop';
+  await page.route('**/api/minis/', (route) =>
+    answer === 'drop' ? route.abort() : route.fulfill({ json: { ok: true } }),
+  );
+  await page.goto('/');
+  const minis = page.locator('#minis');
+  const email = minis.getByLabel('Your email');
+  await email.fill('megan@example.com');
+  await minis.getByRole('button', { name: 'Put me on the list' }).click();
+  await expect(minis.getByText('That did not send.').first()).toBeVisible();
+  await expect(email).toHaveValue('megan@example.com');
+  answer = 'ok';
+  await minis.getByRole('button', { name: 'Try again' }).click();
+  await expect(minis.getByText('You are on the list.').first()).toBeVisible();
+});
+
+test('without JavaScript the box still answers, on the same page', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto('/');
+  const form = page.locator('#minis form');
+  await expect(form).toHaveAttribute('action', '/api/minis/');
+  await expect(form).toHaveAttribute('method', 'post');
+  await expect(page.locator('#minis-sent')).toBeHidden();
+  await page.goto('/#minis-sent');
+  await expect(page.locator('#minis-sent')).toBeVisible();
+  await expect(form).toBeHidden();
+  await page.goto('/#minis-failed');
+  await expect(page.locator('#minis-failed')).toBeVisible();
+  await expect(form).toBeVisible();
+  await context.close();
+});
+
+test('each mini tile is one link with one status chip: an open date books, the rest lead to the list', async ({
+  page,
+}) => {
   await page.goto('/styleguide/sections/');
   const tags = page.locator('.minis__tag');
   await expect(tags).toHaveText(['Fully booked', 'Spots open', 'Waitlist']);
   const links = page.locator('a.minis__link');
   await expect(links).toHaveCount(3);
+  const goes = ['#mini-list-email', /^\/contact\/\?topic=family&about=Autumn/, '#mini-list-email'];
   for (let i = 0; i < 3; i++) {
     const link = links.nth(i);
-    await expect(link).toHaveAttribute('href', /^\/contact\/\?topic=(family|portrait|creative)/);
+    await expect(link).toHaveAttribute('href', goes[i]);
     await expect(link.locator('a')).toHaveCount(0);
     const box = await link.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
+  await links.nth(0).click();
+  await expect(page.locator('#mini-list-email')).toBeFocused();
 });
 
 test('nothing scrolls sideways at 320px', async ({ page }) => {

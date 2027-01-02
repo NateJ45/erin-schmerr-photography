@@ -247,7 +247,7 @@ const SPECS = {
   'mini-dates': {
     page: 'Home page',
     title: 'Your next mini dates, each with a place and a photograph',
-    why: 'Until then the home page says minis run a few dates a year, and shows no dates.',
+    why: 'Until then the home page says minis run a few dates a year, and takes the email of anyone who wants to hear when.',
     parts: (docs) => {
       const s = block(docs, 'homePage', 'miniSessions');
       if (!s) return [];

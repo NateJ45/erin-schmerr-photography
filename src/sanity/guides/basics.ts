@@ -75,6 +75,10 @@ export const startGuides: Guide[] = [
           ['`Waiting for you`', 'People who wrote to you and have no answer yet.'],
           ['`Mini dates`', 'The dates on the front page, and which are open.'],
           [
+            '`People waiting for mini dates`',
+            'Who asked to hear about the next ones. It shows once somebody has.',
+          ],
+          [
             '`Needs you`',
             'Drafts you have not published, and photos with no description. The button on a row opens it at the right spot.',
           ],

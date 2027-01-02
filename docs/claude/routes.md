@@ -55,6 +55,8 @@ Every core route except `/`, `/contact`, `/privacy`, `/404` and the Studio and p
 | `/api/rsvp/` (SSR)                                    | GET an event's state, POST a reply                                                      |
 | `/api/form/` (SSR)                                    | the form builder: GET ready, POST a form; stored in D1, emailed (card 194)              |
 | `/api/booking/` (SSR)                                 | the booking request without JS: POST, handed to `/api/contact/`, 303 to `#booking-sent` |
+| `/api/minis/` (SSR)                                   | the mini session list: POST an email, JSON or a plain form (303 to `#minis-sent`)       |
+| `/api/studio/mini-list/` (SSR)                        | that list for the Studio's Home card: GET, and POST to take people off; members only    |
 | `/api/studio/board/` (SSR)                            | the Report tool's numbers: signed-in only, `siteSeries` through `SITE_DATA` (card 218)  |
 | `/api/studio/newsletter/`, `/api/studio/rsvps/` (SSR) | the Studio's protected mail routes                                                      |
 | `/api/studio/form-recipients/` (SSR)                  | where form messages go: administrators only, addresses kept in D1 (card 174)            |

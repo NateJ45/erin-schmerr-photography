@@ -8,6 +8,8 @@
 //   Waiting     new booking requests, from the Messages tool. The only rose on Home
 //   MiniDates   the home page's three tiles as they stand
 //
+// StillNeeded.tsx and MiniList.tsx beside this file are two more of them.
+//
 // Home draws its columns as one list on a phone, so each card carries its place there (`order`).
 // A failed read is one calm line, never an error.
 // =============================================================================

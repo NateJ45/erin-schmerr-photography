@@ -330,8 +330,9 @@ One sender for everything the site emails (`src/lib/mail-send.ts`), one database
 "RSVPs open here soon", and the Studio's Newsletter card and buttons say "not set up yet". Nothing breaks.
 
 **This site (2027-01-02):** step 1 is done. The database is `erin-schmerr-photography-contact`, bound as `CONTACT_DB` in
-`wrangler.jsonc` with migrations 0001 to 0005 applied, so every booking request is stored and listed in the Studio under
-`Requests`. Steps 2 and 3 wait for her domain. To read the latest from here:
+`wrangler.jsonc` with migrations 0001 to 0006 applied, so every booking request is stored and listed in the Studio under
+`Requests`. 0006 is this site's own: `mini_list`, the people who want to hear about the next mini session dates
+(`src/lib/mini-list.ts`; Studio, Home, "People waiting for mini dates"). Steps 2 and 3 wait for her domain. To read the latest from here:
 `npx wrangler d1 execute erin-schmerr-photography-contact --remote --command "SELECT id, received_at, name, subject, notified FROM contact_submissions ORDER BY id DESC LIMIT 10"`.
 
 **1. The database** (skip if the forms already have one):

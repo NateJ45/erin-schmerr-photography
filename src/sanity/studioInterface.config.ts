@@ -31,6 +31,7 @@ import { largeArtFrom } from '../lib/studio-large-art';
 import { FramesArt } from './lightTable/Empty';
 import { MiniDates, Stories, Waiting } from './lightTable/HomeCards';
 import { Lockup } from './lightTable/Lockup';
+import { MiniList } from './lightTable/MiniList';
 import { StillNeeded } from './lightTable/StillNeeded';
 import { SESSIONS_SLUG } from './components/SessionsPageBuilderInput'; // scaffold: sessions
 import { SITE_BLOCK_TYPES } from './schemaTypes/sections';
@@ -218,7 +219,7 @@ export const studioInterfaceConfig: StudioInterfaceConfig = {
     thumbnail: false,
     cards: [
       [Stories, 'needs', 'recent'],
-      [Waiting, StillNeeded, MiniDates, 'website', 'visitors', 'newsletter'],
+      [Waiting, StillNeeded, MiniList, MiniDates, 'website', 'visitors', 'newsletter'],
     ],
     actions: [
       { title: 'New story', target: { create: 'story' }, icon: PrintsIcon, main: true },

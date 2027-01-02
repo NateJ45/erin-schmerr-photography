@@ -579,7 +579,7 @@ export const bookingGuides = (contactName: string): Guide[] => [
         head: ['Status', 'What visitors see'],
         rows: [
           ['`Open: "Book now"`', 'They can ask for a place.'],
-          ['`Fully booked`', 'The date stays up, marked as booked.'],
+          ['`Fully booked`', 'The date stays up, marked as booked. It leads to the list below.'],
           ['`Not open yet: "Join the list"`', 'They can ask to hear when it opens.'],
         ],
       },
@@ -593,6 +593,24 @@ export const bookingGuides = (contactName: string): Guide[] => [
         tone: 'tip',
         title: 'Change the mark when a date fills.',
         text: 'The website does not count bookings, so it will not say `Fully booked` until you do.',
+      },
+      { kind: 'h', text: 'Write to the people who are waiting' },
+      {
+        kind: 'p',
+        text: 'Under the dates, a visitor can leave an email address to hear when the next ones are out. The website promises each of them one email from you, and then no more.',
+      },
+      {
+        kind: 'steps',
+        items: [
+          'Publish the new dates first.',
+          'On Home, find `People waiting for mini dates` and press `Copy the addresses`.',
+          'Start a new email. Paste the addresses into **Bcc**, not To, so nobody sees the others. Send it.',
+          'Back on Home, press `I have written to them`, then `Yes, take them off`.',
+        ],
+      },
+      {
+        kind: 'p',
+        text: 'If somebody asks to come off sooner, open `See who is on it` and press `Remove` beside the name.',
       },
       { kind: 'seealso', items: ['sessions-and-prices', 'messages'] },
     ],
